@@ -2,7 +2,7 @@
 
 Status of every 3.11 feature after the C# rewrite, verified against SPT 4.1.6 (server `731d7a2`, EFT 0.16.9.40743). The 3.11 source is the `SPT310` branch (`c240d1e`, "WIP 3.11").
 
-Smoke test on 2026-11-26 with the author's install (about 26 other mods): 62 features applied, 1 applied with a warning, 0 failed, 1 disabled by config (`Flea.DisablePlayerSales`). The running server served the expected recipes, grids, stacks and globals, and of the 100 cheapest flea offers in the barter-items category, 90 asked for items (the cash ones were the cheapest items, as in 3.11). Not tested yet: a raid, a craft, a trade, an insurance return and Fence's assort. The web editor was tested in headless Edge on 2026-11-27: editing settings, a craft change, a data list and a price; review, save (with comments kept in config.jsonc), discard, and drafts surviving navigation and page reloads. The 4.1 sanity pass of the same day (decisions 3, 14, 15 and 18 to 22, and the flea price fix) ran on the server: 64 features applied, 1 with a warning (6), 0 failed, and the served flea prices match (22). The Progression and Miscellaneous pass of the same day (decisions 23 to 27, including the backpack fix) also ran on the server: 62 features applied, 0 warnings, 0 failures, with Crafting disabled in the user's config. The startup report grouped the moved features correctly, and served items/globals confirmed the changes; see the sanity-check section below.
+Smoke test on 2026-11-26 with the author's install (about 26 other mods): 62 features applied, 1 applied with a warning, 0 failed, 1 disabled by config (`Flea.DisablePlayerSales`). The running server served the expected recipes, grids, stacks and globals, and of the 100 cheapest flea offers in the barter-items category, 90 asked for items (the cash ones were the cheapest items, as in 3.11). Not tested yet: a raid, a craft, a trade, an insurance return and Fence's assort. The web editor was tested in headless Edge on 2026-11-27: editing settings, a craft change, a data list and a price; review, save (with comments kept in config.jsonc), discard, and drafts surviving navigation and page reloads. The 4.1 sanity pass of the same day (decisions 3, 14, 15 and 18 to 22, and the flea price fix) ran on the server: 64 features applied, 1 with a warning (6), 0 failed, and the served flea prices match (22). The Progression and Miscellaneous pass of the same day (decisions 23 to 27, including the backpack fix) also ran on the server: 62 features applied, 0 warnings, 0 failures, with Crafting disabled in the user's config. The startup report grouped the moved features correctly, and served items/globals confirmed the changes; see the sanity-check section below. The Scav case pass of the same day (decisions 30 to 32) ran the real modules offline on vanilla data and read the running server's items and handbook. Its follow-up, by the user's decision, added `Flea.BsgBlacklistHardening` and the prestige armbands and WTT dogtags to the scav case blacklist. The Crafting pass of the same day (decisions 6 to 8 revised, 33 to 36 added) ran the real `CraftingModule` offline on the recipes the running server serves and on vanilla 4.1.6 recipes.
 
 Legend: **ported** = same behaviour as 3.11; **ported, new mechanism** = same intent, different 4.1 API; **decide** = needs a design decision from you; **dropped** = not carried over.
 
@@ -15,27 +15,26 @@ These are the items that could not be ported cleanly. The port picked the option
 3. **Gym with severe muscle pain.** Resolved, nothing to decide. The client gives `exp × (1 − GymEffectivity)` per workout (`WorkoutBehaviour.cs:336` in the 0.16.9 decompile), so `GymEffectivity` is the share lost: vanilla 1 for severe pain (no training), 0.5 for mild pain. The 3.11 value **0.75** is the "25% efficiency" its comment promised. The setting's description now says so.
 4. **"sellingOnFlea".** The 3.11 comment said false meant "no selling on flea". Its code did nothing when false and set the sell chance to 0 when true. The port keeps the code's behaviour under an honest name, `Flea.DisablePlayerSales` (default **false**, i.e. player offers sell as in vanilla). In 3.11 most items could not be listed anyway, because of the pacifist blacklist.
 5. **Disabling the flea.** In 3.11, `disableFleaMarketCompletely` returned early and skipped every economy option, including the price rebalance and the barter economy. Now `Flea.Disabled` skips only the Flea section, and **Economy (handbook prices) still applies**.
-6. **eTG-change recipe.** The 4.1 vanilla recipe no longer uses CALOK-B, so `Need CALOK-B: 2` has nothing to apply to. The output count of 2 still applies. This is the one warning in the startup report.
-7. **Recipes that now have two variants.** These four craft changes are pinned to the first recipe in 4.1's `production.json`, which is what 3.11's first-match lookup would pick. The other recipe id is in each entry's `Note` in `data/crafts.jsonc`.
-   - Emergency water ration (Water collector, not Kitchen)
-   - 0.6L water bottle (Water collector, not Kitchen)
-   - Hawk gunpowder (the matches recipe)
-   - Printed circuit board (the gas analyzer recipe)
-8. **Vanilla recipe drift.** Many recipes changed between 3.11 and 4.1 vanilla (for example, 23x75 Zvezda moved to Workbench level 3 with 7 rounds). Changes that replace all requirements override the new vanilla recipe. Relative ones (`AllCounts`, `Need`, `Count`) now apply to the new vanilla values. `/softcore/crafts` shows vanilla, the change and the running server side by side for this review.
+6. **eTG-change recipe. Resolved (user decision of 2026-11-27).** The recipe has had no CALOK-B since at least SPT 3.11.4, so 3.11's `Need CALOK-B: 2` found nothing; 3.11 still applied the output count of 2, because it set the count first. The port skips a change as a whole when one of its operations fails, so until now eTG-change stayed at 1. The `Need` is removed; the count of 2 applies again.
+7. **Products with two recipes. Resolved (user decisions of 2026-11-27).** The port had pinned four changes to the first matching recipe in 4.1's `production.json`. The Crafting sanity check below compared them with what 3.11 actually changed on SPT 3.11.4 data:
+   - Emergency water ration and 0.6L water bottle: 3.11 changed the Kitchen recipes. The port pinned new 4.1 Water collector recipes instead, which made 16 bottles from 1 bottle (a self-feeding loop, every 12 s) and 3 rations from 1 Grand juice. **Both changes are dropped**; every water recipe stays at its vanilla or live value.
+   - Hawk gunpowder: 3.11.4's first match was the OFZ recipe, which has no matches, so 3.11's matches → thermite swap did nothing. The port pinned the matches recipe, where it would have taken effect for the first time. **The entry is removed**, as 3.11 effectively had it.
+   - Printed circuit board: the gas analyzer recipe, the same one 3.11 changed. Unchanged.
+8. **Recipe drift. Corrected and partly resolved (2026-11-27).** None of the pinned recipes changed between SPT 3.11.4 and 4.1.6; in all 204 recipes the two versions share, only three lock flags and one empty quest requirement differ (the Zvezda example previously given here was already in 3.11.4). The drift comes from HideoutBackport, which replaces 24 of the pinned recipes with their live 1.2 versions before Softcore runs. Relative operations (`AllCounts`, `Need`, `Count`) then apply to live values. The user's fixes and the remaining cases are in the Crafting sanity section below. `/softcore/crafts` calls the recipe before Softcore "vanilla"; in an install with HideoutBackport that is live 1.2's recipe, not SPT's.
 9. **Secure container recipe times.** As in 3.11, container recipes are added before the hideout speed-up, so `Hideout.CraftSpeed` divides them: Alpha 56 s, Beta 108 s, Epsilon 350 s, Gamma 612 s. The other new recipes keep their written times, for example CALOK-B 48 s. That asymmetry was in 3.11 too.
-10. **Unfinished recipes.** P22, PNB, SJ9 and SJ12 were defined in 3.11 but never registered, and all four produce 3-(b-TG), apparently copy-paste work in progress. They are in `data/recipes.jsonc` with `Disabled: true`.
+10. **Unfinished recipes.** P22, PNB, SJ9 and SJ12 were defined in 3.11 but never registered, and all four produce 3-(b-TG), apparently copy-paste work in progress. They are in `data/recipes.jsonc` with `Disabled: true`. Live 1.2 (HideoutBackport) now has its own PNB recipe.
 11. **Cultist circle container progression: checked, no further edit needed.** 3.11 redirected a waist-pouch-to-Kappa direct reward to require Kappa instead. SPT 4.1.6 has no waist-pouch direct reward, so that rewrite has nothing to do. The completed Hideout audit found only two secure-container output swaps among all 43 direct rewards: Unheard Gamma to normal Gamma, and Kappa to desecrated Kappa, neither creating a container from cheaper non-container inputs. Native random/task reward validation also rejects the secure-container base class. No new progression bypass was found in those paths; actual rituals have not been played.
 12. **Collector start conditions.** In 4.1, Collector has 136 quest prerequisites. All of them are replaced by a single level ≥ `Progression.CollectorStartLevel` (10). The added Gamma hand-over condition now has an empty `parentId`; 3.11 used `5448bf274bdc2dfc2f8b456a`, a base class id, which looked like a copy-paste.
 13. **Fence MedicalSupplies workaround.** 3.11 kept MedicalSupplies out of `itemTypeLimits` and `preventDuplicateOffersOfCategory` because it broke Fence. The port keeps the workaround, untested on 4.1.
 14. **BSG flea blacklist.** 3.11 used a hardcoded snapshot from 3.10.2 (353 items) to blacklist Fence items and to warn about "BSG blacklist unlocker" mods. The port reads the list at every start from SPT's vanilla `SPT_Data/database/templates/items.json` (`Core/BsgFleaBlacklist.cs`, about 0.1 s): 719 items in 4.1, every 3.10.2 entry still among them. Items added by mods count if they aren't sellable when Softcore loads. The startup report shows it as General → "BSG flea blacklist", and it warns again when another mod already unlocked vanilla-banned items, or when SPT's `enableBsgList` is off (SPT then unlocks everything at 200000, before Softcore, so other mods' unlocks can't be told apart and only that warning is shown). One behaviour change from 3.11: barter requests now skip BSG-banned items even when a mod unlocked them, unless a Softcore allow-list opened them; 3.11 only warned. Fence uses the same list.
 15. **Stale list contents.** Checked against 4.1 on 2026-11-27:
-    - Quest keys: rebuilt from Better Keys NG 1.8.0 (the installed version, the same data as its GitLab main), using every key that its `db/*.json` gives a quest. Added: Military checkpoint (Trust Regain), Health Resort universal utility room (Wet Job - Part 5), Knossos LLC facility (Hidden Layer, Offensive Reconnaissance), Pinewood hotel room 206 (Debtor) and Corpse room (Keepers Word, Labyrinth).
+    - Quest keys: rebuilt from Better Keys NG 1.8.0 (the installed version, the same data as its GitLab main), using every key that its `db/*.json` gives a quest. Added: Military checkpoint (Trust Regain), Health Resort universal utility room (Wet Job - Part 5), Knossos LLC facility (Hidden Layer, Offensive Reconnaissance) and Pinewood hotel room 206 (Debtor). The Corpse room key (Keeper's Word, Labyrinth) was added here first and moved to `MarkedKeys` by the user's decision of 2026-11-27: it is a marked key. Its handbook price is set to 666,666 (vanilla 6,666) in `data/prices.jsonc`, the user's decision of the same day. Offline on vanilla data that gives a flea multiplier of 3 (SPT's 1.5 × the marked key 2), so a flea base of 1,999,998 and offers of about 2.6M, between the RB marked keys (750,000) and Dorm room 314 (5.4M). The handbook price also sets what traders pay (Therapist and Prapor buy keys: about 527,000 at Therapist LL4), insurance cost and its cultist circle sacrifice value; SPT's loot data spawns about one per Labyrinth raid (six spots of about 17% each). The key stays out of the scav case, because SPT 4.1.6 puts it on its own reward blacklist, like the Rusted bloody key.
     - Not added: the 11 keys 3.11 had commented out "for balancing", plus the second Machinery key id (`KEY_MACHINERY_TECH`), which is kept out like the first. Also not added: the key to the closed premises of the Health Resort (a quest item) and Mysterious room marked (already in `MarkedKeys`).
     - Kept although Better Keys lists no quest for them: Kiba Arms inner grate and outer door, Object #21WS, Rogue USEC barrack, Water treatment plant storage room and Missam forklift. Remove them if they were only ever there as quest keys.
-    - Better Keys has no entry at all for 41 of 4.1's 241 keys, mostly safes and car keys plus the Labyrinth key, so a quest key among them would be missed. It also counts the Rusted bloody key as a marked key; Softcore's `MarkedKeys` doesn't.
+    - Better Keys has no entry at all for 41 of 4.1's 241 keys, mostly safes and car keys plus the Labyrinth key, so a quest key among them would be missed. It also counts the Rusted bloody key as a marked key. Since the user's decision of 2026-11-27, `MarkedKeys` has it too, with the same 666,666 handbook price as the Corpse room key (vanilla 6,666; flea base 1,999,998). It was on no flea list before, so it wasn't offered at all. It is a single-use Streets key for The Door, Building Foundations and Key Partner that spawns on Streets and on many bots. Softcore's own scav case list and SPT's reward blacklist both keep it out of the scav case.
     - Handbook categories: none added or removed since 3.11.4, and no item moved between an allowed and a blocked category. 24 items are new in allowed categories. 22 of them are BSG flea-banned and stay off the flea: dogtag variants, posters, figurines and the BattlePass crates. The other two, Labrys research notes and the Thumb drive with military data, are now offered.
     - The examine exceptions: see (25).
-    - The 29 individual flea allow-list entries are checked in the Hideout and flea-list sanity section below. The scav-case reward blacklist still needs its separate audit.
+    - The 29 individual flea allow-list entries are checked in the Hideout and flea-list sanity section below. The scav-case reward blacklist is checked in the Scav case sanity section below.
 16. **Numbers in descriptions.** These numbers were originally computed for 3.x. In 4.1 the euro is worth 134 roubles, and the vanilla handbook price of a Physical Bitcoin is 1,444,322 (Softcore sets 100,000). The trader payout percentages and Fence comparison are now checked in the Traders and Insurance sanity section below; the skill-independent payout rises by five percentage points per loyalty level, not five percent. The bitcoin farm examples are now checked against the 4.1.6 server formula in the Hideout sanity section below, and the shared help text gives current times and the native storage cap.
 17. **Overlap with your other mods.** Not checked: `acidphantasm-itemlimitsbegone` (raid item limits), `DrakiaXYZ-GildedKeyStorage` (key and case slots), `LootNormalizer`, `LacyPvETweaks` (recipes and quest tweaks, off in your config) and `SkillDistribution`.
 18. **Secure container variants.** 4.1 has three secure containers 3.11 didn't size:
@@ -90,9 +89,22 @@ These are the items that could not be ported cleanly. The port picked the option
     - Discard switch: **observed** in the SPT-remapped EFT 0.16.9.40743 `Assembly-CSharp.dll` (SHA-256 `ee25cee1259777b38ed8b3e7841fdc2db3c98540b1469fa539b1ff183476e436`), `EFT.ItemFactory.GetDiscardLimits` at RVA `0x476EAC` returns an empty dictionary when `DiscardLimitsEnabled` is false; `EFT.InventoryLogic.Item..ctor` at RVA `0x554C14` does not apply a template's nonnegative discard limit when that switch is false. **Inferred:** switching it off covers later mod-added templates as well, unlike the early per-item loop. This controls anti-RMT discard restrictions, not which equipment is lost on death or raid item quantity caps.
     - Applied: the three existing restriction options remain separate. `RemoveDiscardLimit` sets `globals.Configuration.DiscardLimitsEnabled = false`; when disabled it does not force the switch back on. `RemoveRaidItemLimits` still sets `RestrictionsInRaid = []`. Case-filter edits, container sizes, SICC/special-slot filters, examination and currency stacks run in the late pass; ammo/skill multipliers and bot-ammo division run only in the early pass. Flea-listing quantity limits and backpack nesting were not added to Softcore or changed by this refactor.
 29. **Other mods that Softcore now overrides (load-order move, 2026-11-27).** Since the main pass moved to 699999, three installed mods that used to overwrite Softcore now run before it, and Softcore's settings win. Details in "Load order (2026-11-27)".
-    - HideoutBackport (`com.zezinho.hideoutbackport`, `Preload + 1`, sorted after Softcore by GUID) copies absolute production times from its `data/production.json`. Before the move, 199 of 218 vanilla recipes were served at vanilla time although the report said "Craft speed applied". Now every recipe is sped up, starting from HideoutBackport's times.
+    - HideoutBackport (`com.zezinho.hideoutbackport`, `Preload + 1`, sorted after Softcore by GUID) copies absolute production times from its `data/production.json`. Before the move, 199 of 218 vanilla recipes were served at vanilla time although the report said "Craft speed applied". Now every recipe is sped up, starting from HideoutBackport's times. It replaces ingredients and outputs too, so Softcore's craft changes apply to live 1.2 recipes; see the Crafting sanity section.
     - ItemPropertyBackport (`Preload + 4`) writes newer-EFT values into 307 items, e.g. M855 `StackMaxSize: 80`. Before, 152 of 208 vanilla ammo types had its stack size instead of Softcore's ×10. Now ×10 applies to its value: M855 stacks to **800**, not 600. Its `db/prices.json` also overwrote Softcore's ammo-box handbook prices with 1000 and its flea prices were summed by the SPT bug (Vulkan-5 at 479,874.5 = 260,138 + 146,491 × 1.5). Now they come out at handbook × 1.5. Its flea ban of VOG-25 no longer beats Softcore's allow-list.
     - archangelwtf-contentbackportprestiges (`Preload + 3`) clears Collector's start conditions and adds 12 of its own (loyalty 4 with six traders, Fence standing 3, four quests). Before the move this replaced Softcore's "start at level 10" (**inferred** from the code and priorities; the served quest was not captured). Now Softcore replaces those 12 with level ≥ `Progression.CollectorStartLevel`. If the backport's requirements should win, `Progression.CollectorRedone: false` does that, but it also drops Softcore's extra Collector hand-over.
+30. **Scav case reward pool in 4.1.** The 3.11 rules (keep what no trader sells, or what costs 10,000 ₽ or more) also let in content that is new since 3.11: 38 posters (16 rare, 22 superrare), the prestige armbands, the Labyrinth items (four keys, the Labrys access keycard and research notes) and five new figurines. In the modded install, 43 of the 44 WTT dogtags that WTT-ContentBackport means to blacklist were in the common pool as well (**inferred**, see "Mods and load order" in the Scav case section). **User decision of 2026-11-27:** all five prestige armbands and those 43 WTT-ContentBackport dogtags are now in `RewardItemBlacklist` (the dogtags by hex id, which resolves without a warning when WTT isn't installed); the posters stay in the pool. The Knossos LLC facility key, the Labrys access keycard and the Labrys research notes stay in the pool (user decisions of 2026-11-27). Nothing in this decision is open any more.
+31. **Scav case inputs at the 4.1 flea price level.** Pevko, vodka, moonshine and the intelligence folder are craft ingredients, so decision 22 puts their flea base at handbook × 2.3 (whiskey × 1.5), with offers × 1.3 on top. A flea-bought Pevko (about 39,600 ₽) now brings back about 0.77 of its price in handbook value per launch; in 3.11 (handbook × 1.3, 17,216 ₽) it brought back about 1.8. Launches still pay with crafted or looted alcohol. **Unchanged.** Details in "Value per launch".
+32. **BSG-banned items inside the pacifist categories.** Softcore keeps BSG-banned items out of barter requests and Fence with fixed lists that later mods don't touch, and the flea listings outside the pacifist categories are protected by `Dynamic.Blacklist.Custom`. The 64 vanilla BSG-banned items inside the allowed categories (bitcoin, Lega medal, both textbooks, current converter, GPS amplifier, microcontroller board, posters, new figurines, ...) and 96 such mod items were kept off the flea only by their `CanSellOnRagfair` flag, as in 3.11, so a mod that set that flag before the flea generated its offers, at any priority, listed them. **Resolved by the user's decision of 2026-11-27:** the separate option `Flea.BsgBlacklistHardening` (default on) puts the BSG list, minus the items Softcore's allow-lists open, on `Dynamic.Blacklist.Custom` right after the allow-lists. SPT then never lists those items and resets their flag when its ragfair validation meets them (`RagfairServerHelper.cs:58-63`). Off restores the 3.11 behaviour. In the current install it changes nothing that is served: no mod unlocks such an item there.
+33. **Bitcoin farm with HideoutBackport. Resolved (user decision of 2026-11-27): `Hideout.BitcoinSpeed` stays 2.** Live 1.2's bitcoin recipe takes 300,000 seconds, SPT 4.1.6's 145,000. HideoutBackport copies the live time, so the farm in the author's install makes coins at half the rate the bitcoin table assumed (served 150,000 s per coin at 1 GPU). The setting's help text and the bitcoin table in the Hideout section now give both bases.
+34. **Craft changes on live 1.2 recipes.** The user's decisions of 2026-11-27 for the recipes HideoutBackport replaced:
+    - SOST: `Count: 150` added. Softcore replaces the inputs with 150 HP + Eagle, but live cut the output from 150 to 90; 150 restores 3.11's one-for-one upgrade.
+    - Water filter: `Need` 2 → **8** gas-mask filters. Live makes 4 water filters from 10 gas-mask filters, so 2 gave 0.5 per water filter instead of 3.11's 2. 8 keeps 3.11's ratio on live data. **On SPT 4.1.6 data without HideoutBackport** (1 water filter from 4) this raises the cost to 8, twice vanilla's.
+    - FLIR RS-32: the SAS → Vulcan swap is removed. Live has no SAS drive in this recipe, so the swap failed and the whole change was skipped. `AllCounts: 1` applies again.
+    - Surv12: **removed**. Live already replaced the Surv12 input with one CMS kit (and two splints with one aluminium splint), so "two CMS kits instead of a Surv12" found no Surv12 and was skipped with a warning.
+    - UHF RFID reader: **removed**. Softcore's replacement re-added the Snatch quest requirement that live removed; live's recipe, open to everyone, now applies (SPT 4.1.6's without HideoutBackport).
+    - Still open, no change: `AllCounts: 2` on the VPX module raises live's one RAM stick to two while lowering the phones from three to two.
+35. **Recipes added after the main pass miss the speed-ups.** HideoutBackport adds its new crafts whose items exist only later at 999999, and CratesInAirdrop adds its contraband box → 4 ammo box craft at 1000001. In the author's install that is the Nut can (1 hour, from a can of Majaica) and the contraband box (10 s). **Left as is**; a late-pass speed-up of recipes that appear after the main pass would cover them.
+36. **New recipes that live 1.2 has too. Resolved (user decision of 2026-11-27): Softcore's three are removed.** HideoutBackport adds live recipes for three of Softcore's new products under other ids, so both existed side by side. Output per craft, and output value as a multiple of the input value at handbook prices: Zagustin (live 1 at 0.62 ×, Softcore 3 at 1.08 ×), AHF1-M (live 2 at 1.65 ×, Softcore 1 at 1.16 ×) and Perfotoran (live 1 at 1.70 ×, Softcore 2 at 0.98 ×). Without HideoutBackport these three products have no recipe at all. A craft of a removed recipe that is still running in a profile can no longer be collected.
 
 ## Confirmed balance boundaries (2026-11-27)
 
@@ -131,6 +143,7 @@ Keys that are new since SPT 3.11.4 or could carry further features. Entries alre
   - `insurance.simulateItemsBeingTaken` (true): false disables simulated item and attachment theft for all insurance providers; it does not enable returns on maps whose insurance is disabled. `minAttachmentRoublePriceToBeTaken` (15,000) has the unit mismatch documented below; it should not be exposed as a reliable rouble threshold without fixing that upstream path.
   - `trader.fence.partialRefreshTimeSeconds` (240), `partialRefreshChangePercent` (15), `regenerateAssortsOnRefresh` (false), and `itemCategoryRoublePriceLimit`: stock cadence, regenerating on each assort request, and per-direct-parent price caps. These existed in 3.11 too. Softcore's allow-list does not override these caps, the server item/reward blacklists, or seasonal filtering.
   - `trader.updateTime`, `updateTimeDefault` (3600), `tradersResetFromServerStart` (true), and `purchasesAreFoundInRaid` (false): restock cadence and trader-purchase FIR status. Enabling FIR purchases would weaken Softcore's loot/craft-only flea-barter loop; nothing changed.
+- `scavcase.json`: identical in 3.11.4 and 4.1.6, no new keys. Softcore sets only `rewardItemValueRangeRub`, `rewardItemParentBlacklist` and `rewardItemBlacklist`; the money and ammo rewards (`moneyRewards`, `ammoRewards`) and the three switches stay native. `ammoRewardBlacklist` is read by neither version. New server behaviour without a setting: each launch gives Charisma and Hideout Management points; see the Scav case section.
 - Removed in 4.1 and not used by Softcore: `hideout.json` → `expCraftAmount` and `cultistCircle.bonusAmountMultiplier`.
 - Unchanged since 3.11.4: in `globals.json`, the RagFair block, the muscle pain effects, the Hideout Management skill settings and the skill values `SkillExpBuffs` multiplies; `hideout/settings.json` (GPU boost rate 0.041225, fuel flow rate 0.00132); and `bot.json` → `secureContainerAmmoStackCount` (20, which `BotAmmoStackFix` turns into 2).
 
@@ -227,7 +240,7 @@ This pass compares the current Hideout module with the original TypeScript chang
 
 ### Hideout targets, timing and native settings
 
-- All ten Hideout features target fields that SPT 4.1.6 still consumes. The base bitcoin, moonshine and purified-water recipes have the same production times, inputs, output counts and storage limits as 3.11.4. The five `hideout/settings.json` values also match, including GPU coefficient 0.041225 and generator fuel flow 0.0013194444444444445 resources/second.
+- All ten Hideout features target fields that SPT 4.1.6 still consumes. The base bitcoin, moonshine and purified-water recipes have the same production times, inputs, output counts and storage limits as 3.11.4 in SPT's data; HideoutBackport's live 1.2 bitcoin recipe takes twice as long (decision 33). The five `hideout/settings.json` values also match, including GPU coefficient 0.041225 and generator fuel flow 0.0013194444444444445 resources/second.
 - SPT has 220 production recipe records versus 204 in the compared 3.11.4 file. `CraftSpeed` reaches all 217 records other than the three products with their own speed setting, plus the four Progression container recipes inserted earlier. It does not multiply the separately added Crafting recipes a second time. Recipe ingredients, tools, quantities, unlock conditions and native collection limits remain untouched by Hideout.
 - A nominal speed divisor is not a guaranteed final client duration. `HideoutHelper.GetAdjustedCraftTimeWithSkills` applies skill reductions and a five-second floor. Thirteen vanilla records would be below five seconds after the default /100, including two-second gas-mask filters and one-second contraband box/case openings; the native floor still applies. Developer profiles have their own special time path and are not a balance reference.
 - `overrideCraftTimeSeconds` and `overrideBuildTimeSeconds` are later upper caps, not multipliers or unconditional replacements. `PostDbLoadService` applied `min(Softcore time, override)` after the early module; since the load-order move it applies the cap at 200000 and Softcore divides the capped time. A low positive craft cap can also change bitcoin/water/moonshine balance. Both overrides remain -1 in native defaults.
@@ -243,6 +256,15 @@ The non-developer server formula is `recipe productionTime / (1 + (GPU count - 1
 | 10 | 29h 22m 40s | 3h 39m 42s | 6.55 | 517,804 ₽ |
 | 25 | 20h 14m 46s | 1h 32m 57s | 15.49 | 1,223,901 ₽ |
 | 50 | 13h 20m 13s | 47m 23s | 30.39 | 2,400,728 ₽ |
+
+With HideoutBackport, the live 1.2 base time is 300,000 seconds (decision 33), and the same settings give:
+
+| Installed GPUs | Live 1.2 time per coin | Softcore time per coin | Softcore coins / 24 h | Gross sale / 24 h at Therapist LL4 |
+|---|---|---|---|---|
+| 1 | 83h 20m | 41h 40m | 0.58 | 45,504 ₽ |
+| 10 | 60h 46m 54s | 7h 34m 33s | 3.17 | 250,272 ₽ |
+| 25 | 41h 53m 19s | 3h 12m 18s | 7.49 | 591,552 ₽ |
+| 50 | 27h 35m 37s | 1h 38m 2s | 14.69 | 1,160,352 ₽ |
 
 - Sale estimates use the existing 100,000 ₽ handbook bitcoin and Softcore Therapist LL4's 79% payout, not 100,000 ₽ cash per coin. They exclude GPU acquisition, construction, fuel and manual collection. The formula and assumptions are documented, not measured in-game income.
 - Coin capacity remains three, or five with the native elite Hideout Management bonus. At 50 GPUs, three slots fill in about 2h 22m; leaving the farm uncollected stops production instead of banking a full day's theoretical output. GPU capacity remains native 10/25/50 across farm levels. Shared setting help now states the storage pause and current time examples.
@@ -314,7 +336,171 @@ The table distinguishes dedicated recipe/barter uses from inherited preferences.
 
 The focused offline C# harness passed **835 assertions** covering every affected production record and construction stage, preservation of requirements/quantities/locks/limits, disabled and neutral Hideout options, native fuel/filter updates, Cultist direct/normal/override timing, all secure containers' random-reward exclusion, all 29 native flea validators and listing/request separation. It also verifies the new skill-buff default leaves every action-skill value untouched and that explicitly enabling it still runs the retained implementation. The **44 config/catalog checks**, **6,456 Trader/Insurance checks** and **12,228 late-item checks** all passed again after the description updates (**19,563 assertions/checks total**). The non-deploy build completed with **zero warnings and zero errors**; generated JSONC comments match the shared setting descriptions.
 
-No gameplay result is claimed from these calculations. Still deferred: actual hideout collection/resource yields, randomized rewards/Fence generation, a monitored Progressive Bot System ammunition/loadout pass, other-mod compatibility, and the separate Crafting and ScavCase audits. Theta, the key case, examination exceptions, bot-ammo division, attachment-threshold behavior and flea-price exception values are unchanged.
+No gameplay result is claimed from these calculations. Still deferred: actual hideout collection/resource yields, randomized rewards/Fence generation, a monitored Progressive Bot System ammunition/loadout pass, other-mod compatibility, and the separate Crafting audit (since done: see the Scav case and Crafting sanity sections). Theta, the key case, examination exceptions, bot-ammo division, attachment-threshold behavior and flea-price exception values are unchanged.
+
+## Scav case sanity check (2026-11-27)
+
+### Scope
+
+This pass compares `ScavCaseModule` and `data/scavcase.jsonc` with the 3.11 `ScavCaseOptionsChanger`, with SPT 3.11.4 (`ScavCaseRewardGenerator.ts`, `HideoutController.ts`, `configs/scavcase.json`, `configs/item.json`, trader assorts) and with SPT 4.1.6 source and data. A scratch harness ran the real Economy and ScavCase modules on vanilla 4.1.6 data with ScavCase switched on (it is off in the user's config). It then rebuilt the pools the way `ScavCaseRewardGenerator.CacheDbItems`, `GetFilteredItemsByPrice` and `GetRandomAmmo` filter them. A Python copy of the same logic matched the harness exactly (2,172 items removed; 954, 601 and 291 items per tier). It was then run on the running server's served `/client/items` and `/client/handbook/templates`. Trader assorts there came from vanilla data plus the mods' assort files, not from the live trader tables, so the modded counts are estimates. No trader route, profile, launch or game session was used, and no code, data or config changed.
+
+### What SPT changed
+
+- `configs/scavcase.json` is identical in 3.11.4 and 4.1.6: tiers, money and ammo rewards, parent blacklist and switches. There are no new keys.
+- The five vanilla launches in `production.json` have the same ids, inputs, times and reward counts.
+- `ScavCaseRewardGenerator` is a direct port of the TypeScript. It has the same filters, caches its pool at the first launch after a server start, and sorts items into tiers by handbook price (`RagfairPriceService.GetStaticPriceForItem` → `HandbookHelper.GetTemplatePrice`), not by flea price. The 4.1 flea price level (22) therefore moves nothing between tiers.
+- New in 4.1.6: every launch gives 1 Charisma and 1 Hideout Management point, scaled by `SkillProgressRate` 0.4 (`HideoutController.ScavCaseProductionStart`, `HideoutController.cs:695-697`). 3.11.4's `scavCaseProductionStart` gives none. With Softcore's /10 times, a Pevko launch every 4.2 minutes adds 0.4 to each skill, about 5.7 points an hour from skill level 9 up; lower levels gain several times more (`ProfileHelper.AdjustSkillExpForLowLevels`). Left as is.
+- `configs/item.json`, whose lists the reward filter reads: `blacklist` gains 8 (Key 01 to 04, BBQ-S43 gas torch, VOG-30 shrapnel, map piece, thumb drive with military data), `rewardItemBlacklist` gains 13 (among them the Rusted bloody key, the four EOD and Unheard dogtags, the PMC Origins figurine and the Chained Labrys), `bossItems` gains 2. Nothing was removed.
+- Launch time is still the recipe time minus the Crafting skill reduction, times Fence's `ScavCaseTimeModifier` (0.5 at standing 6, up to 9 at −7), or 40 seconds for developer accounts.
+
+### Softcore's data in 4.1
+
+- Every name in `scavcase.jsonc` resolves and the harness run had no warnings. The 53 reward blacklist ids and the 46 always-kept classes are exactly 3.11's. The six parent classes are SPT's seven minus Essential mod, as in 3.11.
+- 38 of the 53 explicit blacklist entries are excluded anyway now: by SPT's 4.1 `rewardItemBlacklist` (armbands, Unheard items, story items, special dogtags, contraband boxes), by having no handbook price (the Arena crates), by the random-loot-container class (the opened case and box) or by SPT's seasonal list (the ornaments). They are harmless and stay. The 15 that still do something: the encrypted and decrypted flash drives, the microcontroller board, the advanced current converter, both textbooks, the backup hideout and Primorsky skybridge keys, Shatun's, Grumpy's, Voron's and Leon's hideout keys, the ARENA armband, the tripwire kit and the special yellow RSP-30 cartridge.
+- 3.11's config comment promised other counts than its code: Pevko 2 to 3 commons, moonshine 2 to 3 / 0 to 3 / 1 to 2, intel 2 to 3 / 3 to 5 / 0 to 1. The data has Pevko 3 / 0 / 0, moonshine 1 to 3 / 0 to 3 / 0 to 2 and intel 3 / 3 to 5 / 1, and the port keeps the data. The C# setting text gives no counts.
+
+### Reward pool on vanilla 4.1.6 data
+
+| Tier | Vanilla range (₽) | Vanilla items / mean | Softcore range (₽) | Softcore items / mean | Mean in 3.11's comment |
+|---|---|---|---|---|---|
+| Common | 100–10,000 | 1,688 / 3,394 | 1–20,000 | 954 / 9,811 | 7,941 |
+| Rare | 1,001–100,000 | 2,307 / 18,496 | 20,001–60,000 | 601 / 34,435 | 36,415 |
+| Superrare | 10,001–1,200,000 | 1,121 / 62,755 | 60,001–1,200,000 | 291 / 156,582 | 157,978 |
+
+Means are handbook prices after Softcore's handbook edits. The tiers still land where 3.11's comment put them.
+
+- Items new since 3.11 (ids missing from the 3.11 ItemTpl enum): 70, 25 and 42 per tier, plus 38 posters of the new Flyer class (30,000 to 100,000 ₽; 2.7% of the rare and 7.6% of the superrare pool). Notable in superrare: Labrys research notes (750,000), the key case (496,000; Therapist and Ref sell it), the Knossos LLC facility, observation room, torture room and Labyrinth keys (123,304 each), the Labrys access keycard, the Prestige 3 and 4 armbands (100,000), five new figurines (75,000) and the AK-50 parts. Common gets many cosmetic variants no trader sells (moustaches, sunglasses, training masks, balaclava and helmet colours). See decision 30.
+- BSG flea-banned items in the pool: 194, 84 and 87 per tier. The scav case never used the BSG list, in 3.11 neither.
+- Secure containers stay out through the MOB_CONTAINER parent class. Other cases drop as in 3.11: 16 superrare, including the weapon case, SICC, key tool, money case and medicine case. The item case and the THICC cases cost more than 1,200,000 ₽ and fall outside every tier.
+- Ammo rewards (10% per pick, native settings): the stack is a random number between 10 and `StackMaxSize`, so the ×10 ammo stacks give about ten times vanilla's rounds, as in 3.11. The ×10 also lifts seven single-stack rounds to the minimum stack of 10: a superrare ammo pick can be exactly 10 VOG-25 (33,750 ₽ each), 10 M433 HEDP or 10 flares (red: 30,000 ₽ each), about 0.9% per superrare pick. ItemPropertyBackport's stack sizes get the ×10 as well, e.g. up to 800 M855.
+- Money: 5% per pick, at most one per tier, 2,000 to 200,000 roubles; native and unchanged.
+
+### Value per launch
+
+A simulation of `PickRandomRewards`, 40,000 runs per launch, adding up the handbook value of what comes out. Weapons and armour count at their own handbook price, without the parts of the default preset they come with, so those launches are worth somewhat more.
+
+| Launch | Time (/10) | Input handbook (₽) | Mean reward (₽) | Median (₽) | Input flea base at the 4.1 level (₽) |
+|---|---|---|---|---|---|
+| Pevko | 4.2 min | 13,243 | 30,506 | 29,654 | 30,459 |
+| Vodka | 12.8 min | 25,000 | 53,072 | 50,110 | 57,500 |
+| Whiskey | 13.5 min | 50,000 | 98,322 | 95,048 | 75,000 |
+| Moonshine | 28 min | 200,000 | 229,630 | 169,080 | 460,000 |
+| Intelligence folder | 32 min | 588,000 | 328,053 | 271,368 | 1,352,400 |
+
+Vanilla 4.1 for comparison, with vanilla tiers, pool and handbook: 2,500 ₽ → 15,516; 15,000 ₽ → 41,910; 95,000 ₽ → 131,175; moonshine → 269,911; intelligence folder (handbook 69,000) → 211,989.
+
+- No trader sells the alcohol, in 4.1.6 or 3.11.4; the intelligence folder is a Peacekeeper LL3 barter. The inputs come from raids, from crafts (moonshine from 2 sugar and purified water, 10 vodka from a moonshine and 5 water bottles, 10 Pevko per craft, 3 whiskey from 2 vodka and other ingredients) and from the flea.
+- Change against 3.11, from decision 22: a flea offer (base × 1.3) for Pevko, vodka, moonshine or the intelligence folder now costs more than the handbook value its launch returns; whiskey (97,500 against 98,322) about breaks even (decision 31). Crafted or looted alcohol still returns 2.0 to 2.3 times its handbook value for Pevko, vodka and whiskey.
+- The intelligence folder launch returns about 56% of the folder's own handbook price, because Softcore's handbook fix sets the folder to 588,000. 3.11 had the same fix.
+- Charisma elite's scav case discount only lowers currency requirements (**observed**: `EFT.Hideout.ScavCaseProducer.UpdateScavCaseDiscount`, RVA 0x4EBD4C, SPT-remapped Assembly-CSharp.dll of EFT 0.16.9.40743, SHA-256 `ee25cee1259777b38ed8b3e7841fdc2db3c98540b1469fa539b1ff183476e436`, sets `CountModifier` only when `CurrencyUtil.IsCurrencyId`). With alcohol-only launches the elite bonus does nothing, as in 3.11.
+
+### Mods and load order
+
+- Since the move to 699999, Better rewards also sees the items that content mods add at `Preload + 2` to `+ 4`. Estimated pool with the user's mods: common 1,539 items (629 from mods), rare 812 (211), superrare 502 (209); WTT-Armory 522 and WTT-ContentBackport 509 of them, a few from CSGas and the Manimal maps. At `Preload + 1` the filter saw no mod items: the common tier then had about 2,076 items, 1,122 from mods, mostly cheap WTT attachments that traders sell and that Better rewards now removes. Rare and superrare are the same before and after, because only the buyable-and-cheap rule depends on the mod items, and it stops at `MinPriceForBuyable` (10,000 ₽).
+- Items added after 699999 skip Better rewards but still go through SPT's filters at the first launch. `CustomItemService` closes at 600000. Whether an installed mod writes items directly into the templates after 699999 was not checked (unknown).
+- WTT dogtags: WTT-ContentBackport adds 44 dogtag ids (43 of its own and the vanilla "dogtagt") to `ItemConfig.Blacklist` at 100002 (**observed**: `WTTContentBackport.Helpers.BackportJunkDisabler.AddItemsToRewardItemBlacklist`, RVA 0x2F5C, WTT-ContentBackport.dll SHA-256 `ff3ea2bb3e9651213381601cd5744629958678311e8cebd802bb062f52eeae8b`). SPT 4.1.6's `ItemFilterService` copies that list once, when it is constructed (`ItemFilterService.cs:13`). `ItemHelper` needs it, and WTT's own `WTTCustomItemServiceExtended` needs `ItemHelper` when WTT's main class loads at 100000 (**observed**: its constructor, RVA 0x60AC, WTT-ServerCommonLib.dll SHA-256 `5ef4ca27d442fcd15d7ff70128346ad6e23053115b973e6b07dbe30fbb5a8e20`). **Inferred**: the copy is taken before WTT adds the dogtags, so neither Better rewards nor SPT's generator skips them. 43 of them land in the common pool at 900 to 1,200 ₽. A drop was not observed. They are now in `RewardItemBlacklist` (decision 30). The same goes for anything else a mod adds to `ItemConfig.Blacklist` during startup. `RewardItemBlacklist` is read live, so PrestigePerks' prestige coin, added at 100010, stays out (**observed**: `PrestigePerks.Items.PrestigeCoinLoot.OnLoadAsync`, RVA 0x13460, PrestigePerks.dll SHA-256 `0e51c64ac3aa63f9867c16ca22957b605a311a8232ddf2760a005fa657f78b71`).
+- HideoutBackport copies scav case times in its early pass at 100001 (**observed**: `HideoutBackport.Services.HideoutBackportService.ApplyCrafts`, RVA 0x31FC, SHA-256 `9328b48fb752d74eaee3dd416e30249f96a9c15252de0915bc368a48823ee2f6`), before Softcore. Its five times equal vanilla's, so nothing changes; the running server serves vanilla times with ScavCase off. Its late pass at 999999 only adds pending crafts, no scav case launches. Those crafts come after Softcore's craft speed-up (**inferred**, not checked).
+- PrestigePerks' artisan perk patches `HideoutController.GetScavCaseTime` with a postfix (**observed**: `PrestigePerks.Patches.ScavCaseTimePatch.Postfix`, RVA 0x11068), so its reduction multiplies on top of Softcore's /10 and Fence's modifier, with a 5-second minimum (`PerkArtisan.CraftTime`).
+- CraftQueue queues scav case launches and applies the Charisma discount to currency only. WTT's `WTTHideoutControllerExtended` adds only its own recipe handling, nothing for the scav case.
+
+### BSG flea blacklist after the load-order move
+
+- The vanilla part comes from SPT_Data's `items.json` on disk at every start: 719 items, the same at any load order and with any mod. All 353 entries of 3.11's hardcoded 3.10.2 list are among them.
+- Mod items count when they are unsellable at 699999: 2 at `Preload + 1`, 522 now.
+- Softcore now notices every unlock done before 699999 (ItemPropertyBackport's 142 at 100004). At `Preload + 1` it saw only mods up to its own slot.
+- Where Softcore uses the list, no later mod can undo it: barter requests (`Barter.ItemTplBlacklist`, filled once) and Fence (`fence.Blacklist`).
+- Flea listings use the pacifist categories, not the BSG list, as in 3.11. Items outside the categories are on `Dynamic.Blacklist.Custom` whatever their flag, and SPT even resets the flag: `RagfairServerHelper.IsItemValidRagfairItem` sets `CanSellOnRagfair = false` for custom-blacklisted items (`RagfairServerHelper.cs:58-63`). That is why ItemPropertyBackport's 142 unlocks (ammo boxes, helmets, rifles) are served unsellable. On the running server only 3 BSG-banned vanilla items are served sellable, all Softcore's own key allow-lists: the backup hideout key, the Knossos LLC facility key and the corpse room key.
+- BSG-banned items inside the pacifist categories relied on their flag alone; `Flea.BsgBlacklistHardening` now covers them (decision 32).
+- The scav case doesn't use the list, in 3.11 neither.
+
+### Verification and limits
+
+The harness (Release, `SptDeploy=false`) and the simulations are offline calculations on vanilla 4.1.6 data; the modded figures use served data and assort files. After the user's blacklist additions the harness removes 2,174 items on vanilla data (the Prestige 3 and 4 armbands were the only additions in the vanilla pool; superrare 291 → 289), and the modded estimate drops to 1,496 common and 500 superrare items. The regression suite gained 13 assertions for `Flea.BsgBlacklistHardening` (366 in total, all passing): with the option on, every BSG-banned item the allow-lists don't open is blacklisted, including bitcoin inside the pacifist categories, and stays blacklisted when a later mod unlocks it; allow-listed keys such as the Knossos LLC facility key stay listed; with the option off, nothing changes. The 44 config/catalog checks pass with the new setting's generated comment, and the Release build has 0 warnings. Not tested: a launch on a server, an actual WTT dogtag drop, PrestigePerks' perk, and two parallel launches with elite Crafting (`ScavCaseProducer` raises its limit with `EliteExtraProductions`). ScavCase stays disabled in the user's config. Nothing was committed.
+
+## Crafting sanity check (2026-11-27)
+
+### Scope
+
+This pass checks the crafting engine first: SPT 4.1.6's production code against 3.11.4's TypeScript (`HideoutController`, `HideoutHelper`, `ProfileHelper`), the EFT 0.16.9 client's recipe handling, every installed mod that touches recipes, and Softcore's own `CraftingModule`. It then checks every craft change and new recipe against SPT 3.11.4, SPT 4.1.6 and the recipes the author's running server serves. A scratch harness ran the real `CraftingModule`, the Progression container recipes and the `Hideout.CraftSpeed` division on two bases. One was SPT 4.1.6's `production.json`. The other was the served recipes (Crafting is off in the user's config), with their times restored to the pre-speed-up values and without the two recipes that mods add after Softcore. Values below compare the handbook value of the consumed items with the handbook value of the output, using the served handbook (Softcore's price fixes included). Only safe routes were read (`/client/hideout/production/recipes`, `/client/items`, `/client/handbook/templates`, `/client/items/prices`, `/client/globals`, `/client/hideout/settings`, `/client/locale/en`). No trader route, profile, craft or game session was used.
+
+### Engine: SPT server
+
+- Starting, progressing, finishing, cancelling and deleting a craft work as in 3.11.4:
+  - The tools are kept in the production and returned on collection.
+  - The result is found in raid.
+  - Stackable outputs are split into valid stacks, and non-stackable ones are given `count` times.
+  - `GetAdjustedCraftTimeWithSkills` subtracts 0.75% per Crafting level (`ProductionTimeReductionPerLevel`), with a five-second floor.
+  - Fuel-dependent areas still run at `generatorSpeedWithoutFuel` (7%) without power, and `needFuelForAllProductionTime` crafts stop.
+- Crafting experience is scaled now. 3.11.4 added the alternating-recipe bonus (`expCraftAmount` 10) and the time-based point unscaled. 4.1.6 calls `AddSkillPointsToPlayer(..., useSkillProgressRateMultiplier: true)`, so the bonus (`craftingExpAmount` 12.5) and the point per `hoursForSkillCrafting` are multiplied by `SkillProgressRate` (0.4) and by the low-level adjustment (`HideoutController.cs:868-963`, `ProfileHelper.cs:539-590`). Intellect still gets `0.5 × round(points / 15)`, unscaled. Softcore's ratio in decision 19 is unaffected.
+- The recipe and requirement schema has the same keys in 3.11.4, 4.1.6 and live 1.2's data: 12 recipe keys, and Item, Tool, Area, Resource, QuestComplete and GameVersion requirements. There are no new `production.json` keys. The `hideout.json` changes are the ones already listed under "4.1 settings Softcore doesn't use yet".
+
+### Engine: client
+
+- **Observed** in EFT 0.16.9.40743's SPT-remapped `Assembly-CSharp.dll` (SHA-256 `ee25cee1259777b38ed8b3e7841fdc2db3c98540b1469fa539b1ff183476e436`):
+  - `EFT.Hideout.ProducingItemController.CalculateProductionTime` (RVA `0x1E46A1`) returns recipe time × the producer's reduction coefficient.
+  - `EFT.Hideout.ItemsProducerBase.get_ReductionCoefficient` (RVA `0x1E3FD4`) is 1 − the skill reduction.
+
+  There is no five-second floor there, and `TakeProduction` on the server does not check the progress. **Inferred:** the time a player waits is the recipe time minus the Crafting reduction, even below five seconds. With `CraftSpeed` 100, 23 recipes are at five seconds or less.
+- **Observed:** `EFT.Hideout.BaseHideoutScheme.CheckItemDuplicates` (RVA `0x4EBAE0`) logs an error for a recipe that lists the same item twice. `Swap` and `Add` could create one; Softcore's results have none, on either base.
+- **Observed:** `EFT.Hideout.AreaData.SetProductionSchemes` (RVA `0x4EF34C`) shows a recipe at the area levels its Area requirement allows. It hides the recipe for other game editions (GameVersion) and sends `isCodeProduction` recipes to the decryption panel. Softcore's `AreaLevel` edits act through the Area requirement, as before.
+
+### Engine: installed mods
+
+- **HideoutBackport** (SHA-256 `9328b48fb752d74eaee3dd416e30249f96a9c15252de0915bc368a48823ee2f6`). **Observed:**
+  - `HideoutBackportService.ApplyCrafts` (RVA `0x31FC`, priority 100001) replaces every recipe that its live 1.2 data contains with the live version: ingredients, tools, outputs and times. Quest gates stay, unless live opened the craft to everyone (Virtex, VOG-17, UHF RFID reader). It also adds live's new crafts and removes two retired ones (a fuel and a weapon repair kit recipe).
+  - `AddPendingCraftsAsync` (RVA `0x3B7C`) adds, at 999999, the new crafts whose items load later.
+  - `AmmoBoxCraftPatch.Postfix` (RVA `0x4038`) fills crafted ammo boxes with their rounds.
+
+  In the author's install, all 218 remaining vanilla recipes have a live version (24 of those Softcore pins differ from 4.1.6), 13 new crafts arrive early and 1 late, and 22 are skipped for missing quests or items. Live's bitcoin recipe takes 300,000 s (decision 33). Live's expeditionary fuel tank costs 2 Zibbo and 2 Crickent lighters plus a water bottle, where 4.1.6 asks for 10 of each lighter.
+- **Recipes from other mods.** These all come before Softcore and get the speed-up:
+  - SkillsExtended adds a lockpick and a PDA recipe at 100000 (**observed**: `SkillsExtended.Core.DatabaseImporter.AddCraftsToDatabase`, RVA `0x12E54`, SHA-256 `41a1263faee3fa62603e0c884f3ed480782d61b133e84799c52587d3ccbd460c`).
+  - Scorpion adds two quest-locked Intelligence center recipes at 300000 (**observed**: `Scorpion.AddCustomTraderHelper.AddTraderProductions`, RVA `0x2310`, SHA-256 `6b71e0b412bc818fc5ef68ebdce5b7e51ca482fbcebb6d135ee9b4a55fc5d88b`).
+  - SPT's `hideoutCraftsToAdd` adds eight crate recipes at 200000.
+
+  CratesInAirdrop adds a contraband box → 4 × 7N40 ammo box craft at 1000001, after Softcore (**observed**: `CratesInAirdrop.CratesInAirdrop.OnLoadAsync`, RVA `0x2260`, SHA-256 `4735193469914d00559e09d19d5b03e9fdacc16bd7b7d62ec716055de426ad66`); see decision 35.
+- **Time and collection:**
+  - PrestigePerks' artisan perk multiplies the server's craft time after the skill reduction, and leaves times of five seconds or less alone (**observed**: `PrestigePerks.Patches.CraftTimePatch.Postfix`, RVA `0x10FF0`, SHA-256 `0e51c64a…`). At Softcore's speed it therefore shortens few crafts.
+  - CraftQueue (SHA-256 `487a0992785ddf90b5b5c906595841622dfe7fb8d9c548a003b72ea5508fe1df`) queues and collects crafts through SPT's `HideoutController` and reads the recipe table live, so it sees Softcore's recipes. Its profit column uses flea prices.
+  - Tyfon.UIFixes puts tools back where they came from.
+  - LacyPvETweaks' recipe options are all off in the user's config.
+
+### Engine: Softcore
+
+- `CraftChanges` runs in the main pass at 699999, before `Hideout.CraftSpeed`. Every recipe edit above has happened by then, except the two late additions. It finds each recipe by id and checks the product. An entry whose `Need`, `Swap` or `AreaLevel` target is missing is skipped as a whole, with a warning; 3.11 applied the operations before the failing one (decision 6).
+- New recipes resolve on both bases: 9 added, 4 disabled, and 4 container recipes for Progression. Their written times are not divided (decision 9).
+
+### Craft changes on both bases
+
+| Entry | Status after this pass |
+|---|---|
+| Toilet paper, Clin, paracord, Majaica, M.U.L.E., SJ6, maps, military circuit board, spark plug, Piranha, BP, M855A1 (`Count`) | Apply on both. Live raised the Clin and Piranha outputs, lowered BP (120 → 60) and M855A1 (120 → 90), and changed the paracord, M.U.L.E. and maps inputs. Softcore's counts still raise the outputs (Piranha 120 → 150, BP 60 → 180, M855A1 90 → 180). |
+| Corrugated hose, LEDX, gas analyzer, VOG-25 Khattabka, broken LCD, OFZ, RGD-5, Zarya (`AllCounts`) | Apply on both. Live lowered the gas analyzer inputs and the Khattabka output (8 → 5), moved RGD-5 and Zarya to Workbench 1 and dropped Zarya's smoke grenade. |
+| VPX (`AllCounts: 2`) | Applies; on live data it raises one RAM stick to two (decision 34). |
+| AFAK, defibrillator, CMS, Grizzly, military flash drive, intelligence folder, Virtex, graphics card, PCB, Geiger counter, GreenBat, Zvezda, rechargeable battery, thermite, .45 AP, PSTM, AP-20 | Apply on both. Live made the graphics card much cheaper (733,170 → 298,032 ₽ of inputs), opened the Virtex to everyone, and changed the GreenBat, CMS and .45 AP recipes. Relative changes apply on top of live's recipe; full replacements (Geiger counter, GreenBat, Zvezda, .45 AP, AP-20) override it. |
+| eTG-change | `Need` removed, `Count: 2` applies (decision 6). |
+| Water filter | `Need` 8 (decision 34). |
+| FLIR RS-32 | Swap removed, `AllCounts: 1` applies (decision 34). |
+| SOST | `Count: 150` added (decision 34). |
+| Surv12, UHF RFID reader | Removed (decision 34). |
+| Emergency water ration, 0.6L water, Hawk gunpowder | Removed (decision 7). |
+
+### Balance checks
+
+- Money loops: in the final recipe set, one craft turns trader cash into more than its cost in trader payout (at Softcore's best payout, 79% of handbook). It is vanilla's 2 M67 + 1 M18 → 2 Eagle gunpowder:
+  - about 29,000 ₽ more per 59-second craft, with or without the Crafting section;
+  - bounded by the traders' per-restock limits: Peacekeeper sells 10 M67 for cash, enough for five crafts.
+
+  The water bottle loop was the only self-feeding loop Softcore added, and it is gone. Barter loops through traders or the flea were not modelled.
+- Of the recipes HideoutBackport changed that Softcore doesn't touch, 36 changed their handbook value ratio by more than 35%. The biggest:
+  - the expeditionary fuel tank (0.46 → 2.06), which matters with 10× fuel consumption;
+  - Ripstop (0.92 → 2.76), Cordura (1.10 → 2.20) and weapon parts (1.32 → 2.41);
+  - many ammo crafts, which now give fewer rounds (for example PP 180 → 120, BCP FMJ 120 → 60).
+
+  **Not changed**; they are live's balance.
+
+### Verification and limits
+
+After the user's decisions, the harness (Release, `SptDeploy=false`) reported all 42 changes applied on both bases, and 9 new and 4 container recipes added, with no duplicate requirements. The regression suite passed 366 assertions and the config check 44. The served base is a reconstruction: its times come from HideoutBackport's or SPT's data, not from a capture taken before Softcore ran. Quest unlocks, trader availability and payouts are data calculations, not crafts in game.
 
 ## Feature by feature
 
@@ -355,6 +541,7 @@ Old config keys are given as `section.key` from `config/config.json5`, new ones 
 - `priceRebalance.itemFixes`: ported to `data/prices.jsonc`. Each entry's `Note` gives the 4.1 vanilla handbook price. A missing item now skips that entry only; 3.11 aborted the whole list.
 - `pacifistFleaMarket`: ported (`PacifistListings`, `data/flea.jsonc` → `ListingCategories`).
 - `pacifistFleaMarket.whitelist`, `questKeys`, `markedKeys`: ported (`AllowListedItems`, `QuestKeys`, `MarkedKeys` and their price multipliers); see (15).
+- New, no 3.11 equivalent: `BsgBlacklistHardening` keeps BSG's flea-banned items off the flea even when another mod unlocks them; see (32).
 - `barterEconomy`: ported, new mechanism (`BarterOnly`, `data/flea.jsonc` → `BarterRequestClasses` and `BarterRequestPrices`).
   - 3.11 blocked quest items and flea-banned items from being requested by setting their flea price to 0; 4.1 has `Barter.ItemTplBlacklist` for that.
   - The blocked classes are now computed from the database (every class node not in the allow-list). 3.11 used a hardcoded list, which in 4.1 misses RocketLauncher, Rocket, DialogItem and others.
@@ -377,8 +564,8 @@ Old config keys are given as `section.key` from `config/config.json5`, new ones 
 
 ### Crafting (`craftingChanges` → `Crafting`)
 
-- `craftingRebalance`: ported to `data/crafts.jsonc`, 47 entries pinned by recipe id; see (6), (7) and (8). Two TS entries were already commented out in 3.11 (5.7x28 SS190, .366 APM) and are not ported.
-- `additionalCraftingRecipes`: ported to `data/recipes.jsonc`, 12 recipes, plus 4 disabled ones; see (10).
+- `craftingRebalance`: ported to `data/crafts.jsonc`, pinned by recipe id; see (6), (7), (8) and (34). 47 entries at first; after the user's decisions of 2026-11-27 (both water changes, Hawk gunpowder, Surv12 and the UHF RFID reader dropped) 42 remain. Two TS entries were already commented out in 3.11 (5.7x28 SS190, .366 APM) and are not ported.
+- `additionalCraftingRecipes`: ported to `data/recipes.jsonc`, 12 recipes, plus 4 disabled ones; see (10). Zagustin, AHF1-M and Perfotoran were removed by the user's decision of 2026-11-27 (36), so 9 remain.
 
 ### Insurance (`insuranceChanges` → `Insurance`)
 

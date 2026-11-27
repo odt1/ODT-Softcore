@@ -634,6 +634,69 @@ Check(
     "Invalid scav launch retains vanilla launches"
 );
 
+// 16: BSG blacklist hardening keeps banned items off the flea whatever their flag; allow-list openings stay.
+var fleaData = Read<FleaData>(System.IO.Path.Combine(source, "data/flea.jsonc"));
+var banned = BsgFleaBlacklist.FromDatabase(templates.Items);
+var bitcoin = ItemTpl.BARTER_PHYSICAL_BITCOIN;
+var knossos = ItemTpl.KEY_KNOSSOS_LLC_FACILITY;
+Check(banned.Contains(bitcoin) && banned.Contains(knossos), "Bitcoin and Knossos key are BSG-banned in vanilla");
+foreach (var hardening in new[] { true, false })
+{
+    var fleaTemplates = new TemplateTable
+    {
+        Items = Read<Dictionary<MongoId, TemplateItem>>(
+            System.IO.Path.Combine(data, "database/templates/items.json")
+        ),
+        Quests = [],
+        Handbook = templates.Handbook,
+        Character = [],
+        CustomisationStorage = [],
+        Prestige = null!,
+        RepeatableQuests = null!,
+        Customization = [],
+        Dialogue = null!,
+        Profiles = [],
+        Prices = [],
+        DefaultEquipmentPresets = [],
+        Achievements = [],
+        CustomAchievements = [],
+        LocationServices = null!,
+    };
+    var fleaState = new SoftcoreState { Flea = Clone(fleaData), FleaBannedItems = [.. banned] };
+    fleaState.Config.Flea.BarterOnly = false;
+    fleaState.Config.Flea.BsgBlacklistHardening = hardening;
+    var fleaRagfair = Read<RagfairConfig>(System.IO.Path.Combine(data, "configs/ragfair.json"));
+    // No ItemHelper offline: class multipliers are the only part of the price code that needs it.
+    fleaRagfair.Dynamic.GenerateBaseFleaPrices.ItemTypeMultiplierOverride.Clear();
+    var fleaRun = Runner();
+    new FleaModule(
+        fleaState,
+        fleaTemplates,
+        Read<GlobalTable>(System.IO.Path.Combine(data, "database/globals.json")),
+        fleaRagfair,
+        null!
+    ).Apply(fleaRun);
+    var custom = fleaRagfair.Dynamic.Blacklist.Custom;
+    var opened = fleaRun
+        .Items(fleaData.AllowListed.Concat(fleaData.QuestKeys).Concat(fleaData.MarkedKeys), "test")
+        .ToHashSet();
+    var result = fleaRun.Results.Single(r => r.Feature == "BSG blacklist hardening");
+    Check(
+        result.Status == (hardening ? FeatureStatus.Applied : FeatureStatus.Disabled),
+        "Hardening runs only when enabled"
+    );
+    Check(!custom.Contains(knossos), "Allow-listed BSG-banned key stays on the flea");
+    Check(custom.Contains(bitcoin) == hardening, "Banned item inside the pacifist categories is blacklisted only with hardening");
+    Check(
+        !hardening || banned.Where(id => !opened.Contains(id)).All(custom.Contains),
+        "Hardening blacklists every banned item the allow-lists don't open"
+    );
+    Check(opened.Where(banned.Contains).All(id => !custom.Contains(id)), "No allow-list opening is blacklisted");
+    // A mod unlocking the item after Softcore doesn't get it offered.
+    fleaTemplates.Items[bitcoin].Properties!.CanSellOnRagfair = true;
+    Check(custom.Contains(bitcoin) == hardening, "Later unlock leaves the hardened blacklist intact");
+}
+
 // 14: actual disabled startup still exposes an unchanged vanilla recipe snapshot.
 var disabled = new SoftcoreConfig();
 disabled.General.Enabled = false;

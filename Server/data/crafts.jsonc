@@ -26,26 +26,15 @@
     {
       "Recipe": "600ab813d19f85018a7489c4",
       "Product": "BARTER_WATER_FILTER",
+      "Note": "2 gas-mask filters per water filter, as in 3.11. Set for live 1.2 (HideoutBackport: 4 water filters from 10 gas-mask filters); on SPT 4.1.6 data (1 from 4) it raises the cost to 8",
       "Need": {
-        "BARTER_GAS_MASK_AIR_FILTER": 2
+        "BARTER_GAS_MASK_AIR_FILTER": 8
       }
-    },
-    {
-      "Recipe": "67f4ec82690e0a541a021d3d",
-      "Product": "DRINK_EMERGENCY_WATER_RATION",
-      "Note": "4.1 has 2 recipes for this product; pinned to the first (WaterCollector), the one 3.11's first-match lookup picks on 4.1 data. Others: 61c77cc6fcc1673f08540e9b (Kitchen)",
-      "Count": 3
     },
     {
       "Recipe": "629e1b3a0694b45420210cad",
       "Product": "BARTER_CAN_OF_MAJAICA_COFFEE_BEANS",
       "Count": 3
-    },
-    {
-      "Recipe": "67f4ebb7d0fb51b8c705e80e",
-      "Product": "DRINK_BOTTLE_OF_WATER_06L",
-      "Note": "4.1 has 2 recipes for this product; pinned to the first (WaterCollector), the one 3.11's first-match lookup picks on 4.1 data. Others: 5dc1f4d9e078d303d91b44c7 (Kitchen)",
-      "Count": 16
     },
     {
       "Recipe": "6012ee7e44a0465ee67a58de",
@@ -55,9 +44,7 @@
     {
       "Recipe": "64b6b5c1c3abf20a9660daad",
       "Product": "STIM_ETGCHANGE_REGENERATIVE_STIMULANT_INJECTOR",
-      "Need": {
-        "MEDICAL_CALOKB_HEMOSTATIC_APPLICATOR": 2
-      },
+      "Note": "3.11 also set CALOK-B to 2, but the recipe has had no CALOK-B since at least SPT 3.11.4; 3.11 applied only the count",
       "Count": 2
     },
     {
@@ -68,17 +55,6 @@
       },
       "Swap": {
         "MEDICAL_ARMY_BANDAGE": "MEDICAL_CALOKB_HEMOSTATIC_APPLICATOR"
-      }
-    },
-    {
-      "Recipe": "5ede0053879619077751cff1",
-      "Product": "MEDICAL_SURV12_FIELD_SURGICAL_KIT",
-      "Note": "two CMS kits instead of a Surv12",
-      "Need": {
-        "MEDICAL_SURV12_FIELD_SURGICAL_KIT": 2
-      },
-      "Swap": {
-        "MEDICAL_SURV12_FIELD_SURGICAL_KIT": "MEDICAL_CMS_SURGICAL_KIT"
       }
     },
     {
@@ -164,52 +140,13 @@
     {
       "Recipe": "60048c82a7903e00382d9593",
       "Product": "SPECIALSCOPE_FLIR_RS32_2259X_35MM_60HZ_THERMAL_RIFLESCOPE",
-      "Swap": {
-        "INFO_SAS_DRIVE": "SPECIALSCOPE_ARMASIGHT_VULCAN_MG_35X_BRAVO_NIGHT_VISION_SCOPE"
-      },
+      "Note": "3.11 also swapped the SAS drives for a Vulcan MG scope; live 1.2 (HideoutBackport) has no SAS drive in this recipe",
       "AllCounts": 1
-    },
-    {
-      "Recipe": "5ee4a093a297eb185236194f",
-      "Product": "BARTER_UHF_RFID_READER",
-      "Note": "quest: Snatch",
-      "Requirements": [
-        {
-          "Area": "IntelligenceCenter",
-          "Level": 2
-        },
-        {
-          "Item": "BARTER_BROKEN_GPHONE_X_SMARTPHONE",
-          "Count": 1
-        },
-        {
-          "Item": "SPECITEM_SIGNAL_JAMMER",
-          "Count": 1
-        },
-        {
-          "Tool": "BARTER_FLAT_SCREWDRIVER_LONG"
-        },
-        {
-          "Tool": "BARTER_FLAT_SCREWDRIVER"
-        },
-        {
-          "Quest": "63966fccac6f8f3c677b9d89"
-        }
-      ]
     },
     {
       "Recipe": "61c226d91b8c294cd411c881",
       "Product": "BARTER_GAS_ANALYZER",
       "AllCounts": 1
-    },
-    {
-      "Recipe": "5dd3c9c8449c0c31795b0f0b",
-      "Product": "BARTER_GUNPOWDER_HAWK",
-      "Note": "4.1 has 2 recipes for this product; pinned to the first (Workbench), the one 3.11's first-match lookup picks on 4.1 data. Others: 5dd3c5a67da3785e63275437 (Workbench)",
-      "Swap": {
-        "BARTER_CLASSIC_MATCHES": "BARTER_CAN_OF_THERMITE"
-      },
-      "AreaLevel": 2
     },
     {
       "Recipe": "603cf23a420e7f487e175d7f",
@@ -219,7 +156,7 @@
     {
       "Recipe": "5ffcac4e1285295b7441ee01",
       "Product": "BARTER_PRINTED_CIRCUIT_BOARD",
-      "Note": "4.1 has 2 recipes for this product; pinned to the first (Workbench), the one 3.11's first-match lookup picks on 4.1 data. Others: 5de951483c52683d810b4a10 (Workbench)",
+      "Note": "the gas analyzer recipe, the one 3.11 changed; the other one (5de951483c52683d810b4a10, from a DVD) stays vanilla",
       "Swap": {
         "BARTER_GAS_ANALYZER": "BARTER_GEIGERMULLER_COUNTER"
       },
@@ -346,6 +283,7 @@
     {
       "Recipe": "5d78d81757c9b8484a2bcb99",
       "Product": "AMMO_556X45_SOST",
+      "Note": "150 HP to 150 SOST; live 1.2 (HideoutBackport) cut the output to 90",
       "Requirements": [
         {
           "Area": "Workbench",
@@ -362,7 +300,8 @@
         {
           "Tool": "BARTER_PLIERS_ELITE"
         }
-      ]
+      ],
+      "Count": 150
     },
     {
       "Recipe": "5d558968f934db006d2d5b32",

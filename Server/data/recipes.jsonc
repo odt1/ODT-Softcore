@@ -178,34 +178,6 @@
       ]
     },
     {
-      "Id": "63da4dbee8fa73e225000002",
-      "Group": "crafts",
-      "Area": "MedStation",
-      "Product": "STIM_ZAGUSTIN_HEMOSTATIC_DRUG_INJECTOR",
-      "Count": 3,
-      "Time": 105,
-      "NeedFuel": false,
-      "Note": "Zagustin",
-      "Requirements": [
-        {
-          "Area": "MedStation",
-          "Level": 3
-        },
-        {
-          "Item": "STIM_PROPITAL_REGENERATIVE_STIMULANT_INJECTOR",
-          "Count": 2
-        },
-        {
-          "Item": "MEDICAL_CALOKB_HEMOSTATIC_APPLICATOR",
-          "Count": 1
-        },
-        {
-          "Item": "STIM_AHF1M_STIMULANT_INJECTOR",
-          "Count": 1
-        }
-      ]
-    },
-    {
       "Id": "63da4dbee8fa73e225000003",
       "Group": "crafts",
       "Area": "MedStation",
@@ -324,30 +296,6 @@
         },
         {
           "Item": "FOOD_ALYONKA_CHOCOLATE_BAR",
-          "Count": 1
-        }
-      ]
-    },
-    {
-      "Id": "63da4dbee8fa73e225000007",
-      "Group": "crafts",
-      "Area": "MedStation",
-      "Product": "STIM_AHF1M_STIMULANT_INJECTOR",
-      "Count": 1,
-      "Time": 47,
-      "NeedFuel": false,
-      "Note": "AHF1",
-      "Requirements": [
-        {
-          "Area": "MedStation",
-          "Level": 2
-        },
-        {
-          "Item": "DRUGS_AUGMENTIN_ANTIBIOTIC_PILLS",
-          "Count": 1
-        },
-        {
-          "Item": "DRUGS_MORPHINE_INJECTOR",
           "Count": 1
         }
       ]
@@ -524,34 +472,6 @@
         },
         {
           "Item": "FOOD_ALYONKA_CHOCOLATE_BAR",
-          "Count": 1
-        }
-      ]
-    },
-    {
-      "Id": "63da4dbee8fa73e225000014",
-      "Group": "crafts",
-      "Area": "MedStation",
-      "Product": "STIM_PERFOTORAN_BLUE_BLOOD_STIMULANT_INJECTOR",
-      "Count": 2,
-      "Time": 45,
-      "NeedFuel": false,
-      "Note": "Perfotran",
-      "Requirements": [
-        {
-          "Area": "MedStation",
-          "Level": 3
-        },
-        {
-          "Item": "STIM_ZAGUSTIN_HEMOSTATIC_DRUG_INJECTOR",
-          "Count": 1
-        },
-        {
-          "Item": "STIM_XTG12_ANTIDOTE_INJECTOR",
-          "Count": 1
-        },
-        {
-          "Item": "STIM_PROPITAL_REGENERATIVE_STIMULANT_INJECTOR",
           "Count": 1
         }
       ]

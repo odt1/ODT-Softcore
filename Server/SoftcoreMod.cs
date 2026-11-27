@@ -119,11 +119,16 @@ public sealed class SoftcoreMod(
         }
 
         state.FleaBannedItems = blacklist.Items;
+        var flea = state.Config.Flea;
+        var keptOutOf =
+            flea.Enabled && !flea.Disabled && flea.BsgBlacklistHardening
+                ? "flea offers (except its allow-lists), barter requests and Fence's assort"
+                : "barter requests and Fence's assort";
         if (!ragfairConfig.Dynamic.Blacklist.EnableBsgList)
         {
             // PostDbLoadService (200000) has already unlocked everything, so other mods' unlocks can't be told apart.
             run.Warn(
-                "SPT's ragfair enableBsgList is off, so SPT made every item sellable on the flea before Softcore ran. Softcore still keeps BSG's flea-banned items out of barter requests and Fence's assort."
+                $"SPT's ragfair enableBsgList is off, so SPT made every item sellable on the flea before Softcore ran. Softcore still keeps BSG's flea-banned items out of {keptOutOf}."
             );
         }
         else if (blacklist.Unlocked.Count > 0)
@@ -133,7 +138,7 @@ public sealed class SoftcoreMod(
                 blacklist.Unlocked.Take(5).Select(id => Refs.ItemName(id))
             );
             run.Warn(
-                $"{blacklist.Unlocked.Count} of them are already sellable on the flea, so another mod unlocked them ({examples}, ...). Softcore still keeps them out of barter requests and Fence's assort."
+                $"{blacklist.Unlocked.Count} of them are already sellable on the flea, so another mod unlocked them ({examples}, ...). Softcore still keeps them out of {keptOutOf}."
             );
         }
 

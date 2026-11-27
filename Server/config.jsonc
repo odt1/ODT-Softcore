@@ -47,6 +47,8 @@
     // Marked room keys are offered.
     "MarkedKeys": true,
     "MarkedKeysPriceMultiplier": 2,
+    // BSG's flea-banned items are never offered, even when another mod makes them sellable, whatever its load order. Items the allow-lists above open stay on the flea.
+    "BsgBlacklistHardening": true,
     // Core: offers ask for found-in-raid or crafted items (meds, barter items, food, info) of similar value instead of money.
     "BarterOnly": true,
     // Share of offers still buyable for cash. 0 is a true barter economy (except the cheapest items); 5 to 15 makes item deadlocks rarer.
@@ -131,7 +133,7 @@
     "CultistCircleSpeed": 10,
     // Crafting time needed per Crafting skill point (vanilla 8 h) is divided by this, to make up for the faster crafts. Hideout Management gets a fixed amount per finished craft and isn't affected. SPT 4.1 stores the result in whole seconds.
     "HideoutSkillExpMultiplier": 10,
-    // Base time divided by this. SPT 4.1.6: 1 GPU 40h 16m 40s, 50 GPUs about 13h 20m 13s per bitcoin. Softcore defaults: 20h 8m 20s and about 47m 23s. Production pauses when native coin storage is full (normally three).
+    // Base time divided by this. SPT 4.1.6: 1 GPU 40h 16m 40s, 50 GPUs about 13h 20m 13s per bitcoin. Softcore defaults: 20h 8m 20s and about 47m 23s. HideoutBackport's live base time is about twice as long (Softcore defaults: 41h 40m and about 1h 38m). Production pauses when native coin storage is full (normally three).
     "BitcoinSpeed": 2,
     // Each GPU after the first adds this to the production-speed multiplier: time = base / (1 + (GPUs - 1) x rate). SPT 4.1.6 uses 0.041225.
     "GpuBoostRate": 0.5,
@@ -141,12 +143,12 @@
     "MusclePainGymEffectivity": 0.75
   },
 
-  // Crafting: Rebalanced vanilla recipes and a dozen new ones.
+  // Crafting: Rebalanced vanilla recipes and nine new ones.
   "Crafting": {
     "Enabled": false,
     // Rebalance of vanilla recipes around component rarity, usefulness, trader prices and plain lore logic.
     "CraftChanges": true,
-    // Ophthalmoscope, Zagustin, Obdolbos, CALOK-B, Adrenaline, 3-(b-TG), AHF1, OLOLO, L1, Trimadol, Meldonin, Perfotoran. Secure container recipes belong to Progression.
+    // Ophthalmoscope, Obdolbos, CALOK-B, Adrenaline, 3-(b-TG), OLOLO, L1, Trimadol, Meldonin. Secure container recipes belong to Progression.
     "NewRecipes": true
   },
 

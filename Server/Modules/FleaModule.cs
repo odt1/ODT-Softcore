@@ -87,6 +87,13 @@ public sealed class FleaModule(
                 )
         );
 
+        // After the allow-lists: the items they open are the only BSG-banned ones left on the flea.
+        run.Feature(
+            "BSG blacklist hardening",
+            options.BsgBlacklistHardening,
+            () => HardenBsgBlacklist(opened)
+        );
+
         // Barters: after the allow-lists, because items they make sellable become valid barter requests too.
         var barter = ragfairConfig.Dynamic.Barter;
         run.Feature("Barter-only economy", options.BarterOnly, () => BarterOnly(opened, run));
@@ -170,6 +177,20 @@ public sealed class FleaModule(
         }
 
         return $"{banned} items blacklisted";
+    }
+
+    /// <summary>
+    /// Without this, BSG-banned items inside the pacifist categories stay off the flea only through their
+    /// CanSellOnRagfair flag, which any mod can set, before or after Softcore. On the custom blacklist they are never
+    /// offered, and SPT's RagfairServerHelper.IsItemValidRagfairItem resets the flag to false when it meets them.
+    /// </summary>
+    private string HardenBsgBlacklist(HashSet<MongoId> opened)
+    {
+        var blacklist = ragfairConfig.Dynamic.Blacklist.Custom;
+        var added = state
+            .FleaBannedItems.Where(id => !opened.Contains(id))
+            .Count(blacklist.Add);
+        return $"{added} items added to the flea blacklist, {opened.Count(state.FleaBannedItems.Contains)} opened by the allow-lists";
     }
 
     private string AllowOnFlea(

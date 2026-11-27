@@ -9,7 +9,7 @@ Version 4.0.0 is a from-scratch C# port for SPT 4.1 of the 3.11 TypeScript mod (
 Flea market and economy:
 
 - Flea base prices come from the handbook (trader) prices through SPT's own flea price generation, at SPT's level by default (handbook × 1.5, more for craft ingredients and keycards, never below what traders pay); SPT 3.x's "live" price snapshot is gone, and everything else is balanced around this.
-- "Pacifist" flea market and Fence: meds, barter items, food and info items. The flea also has explicit craft/barter, quest-equipment, headset and key exceptions.
+- "Pacifist" flea market and Fence: meds, barter items, food and info items. The flea also has explicit craft/barter, quest-equipment, headset and key exceptions. BSG's flea-banned items stay off it even when another mod unlocks them.
 - Barter-only economy: offers ask for found-in-raid or crafted items of similar value, with a wide random variance, so even an AA battery or a Crickent lighter is worth looting.
 - The flea opens at level 5; offers are pristine; prices sit a bit above value.
 
@@ -17,7 +17,7 @@ Hideout and crafting:
 
 - 100x faster construction and crafts, 10x faster moonshine, purified water and cultist circle, and a much stronger bitcoin farm. Fuel consumption is 10x to compensate.
 - Progressive stash and secure containers: new profiles start with a level 1 stash and a waist pouch, and work up to Gamma through expensive but fair container crafts. The Collector quest is reworked so it no longer requires every other quest.
-- A rebalance of about 50 vanilla recipes and a dozen new ones (Ophthalmoscope, Zagustin, CALOK-B, Adrenaline, 3-(b-TG), AHF1, OLOLO, L1, Trimadol, Meldonin, Perfotoran, and Obdolbos for your own underground lab).
+- A rebalance of about 40 vanilla recipes and nine new ones (Ophthalmoscope, CALOK-B, Adrenaline, 3-(b-TG), OLOLO, L1, Trimadol, Meldonin, and Obdolbos for your own underground lab).
 - Scav case: alcohol-only launches with targetable value tiers and a reward pool cleaned of junk.
 
 Traders, insurance and the rest:

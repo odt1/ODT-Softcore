@@ -45,6 +45,16 @@
       "Item": "BARTER_CASE_KEY",
       "Price": 650480,
       "Note": "Skier contraband case key, 32524 x20, 4.1 vanilla handbook 32524"
+    },
+    {
+      "Item": "KEY_CORPSE_ROOM",
+      "Price": 666666,
+      "Note": "Labyrinth marked key, 4.1 vanilla handbook 6666"
+    },
+    {
+      "Item": "KEY_RUSTED_BLOODY",
+      "Price": 666666,
+      "Note": "Marked key (Streets), 4.1 vanilla handbook 6666"
     }
   ]
 }

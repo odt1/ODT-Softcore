@@ -44,7 +44,7 @@ public sealed class SoftcoreConfig
     )]
     public HideoutOptions Hideout { get; set; } = new();
 
-    [Section("Crafting", "Rebalanced vanilla recipes and a dozen new ones.", Data = "crafts")]
+    [Section("Crafting", "Rebalanced vanilla recipes and nine new ones.", Data = "crafts")]
     public CraftingOptions Crafting { get; set; } = new();
 
     [Section(
@@ -230,6 +230,13 @@ public sealed class FleaOptions
 
     [Setting("Marked key price", Unit = "x", Min = 0, DependsOn = "MarkedKeys")]
     public double MarkedKeysPriceMultiplier { get; set; } = 2;
+
+    [Setting(
+        "BSG blacklist hardening",
+        "BSG's flea-banned items are never offered, even when another mod makes them sellable, whatever its load order. Items the allow-lists above open stay on the flea.",
+        DependsOn = "!Disabled"
+    )]
+    public bool BsgBlacklistHardening { get; set; } = true;
 
     [Setting(
         "Barter-only economy",
@@ -490,7 +497,7 @@ public sealed class HideoutOptions
 
     [Setting(
         "Bitcoin farm speed",
-        "Base time divided by this. SPT 4.1.6: 1 GPU 40h 16m 40s, 50 GPUs about 13h 20m 13s per bitcoin. Softcore defaults: 20h 8m 20s and about 47m 23s. Production pauses when native coin storage is full (normally three).",
+        "Base time divided by this. SPT 4.1.6: 1 GPU 40h 16m 40s, 50 GPUs about 13h 20m 13s per bitcoin. Softcore defaults: 20h 8m 20s and about 47m 23s. HideoutBackport's live base time is about twice as long (Softcore defaults: 41h 40m and about 1h 38m). Production pauses when native coin storage is full (normally three).",
         Unit = "x",
         Min = 0.01
     )]
@@ -534,7 +541,7 @@ public sealed class CraftingOptions
 
     [Setting(
         "New recipes",
-        "Ophthalmoscope, Zagustin, Obdolbos, CALOK-B, Adrenaline, 3-(b-TG), AHF1, OLOLO, L1, Trimadol, Meldonin, Perfotoran. Secure container recipes belong to Progression.",
+        "Ophthalmoscope, Obdolbos, CALOK-B, Adrenaline, 3-(b-TG), OLOLO, L1, Trimadol, Meldonin. Secure container recipes belong to Progression.",
         Data = "recipes"
     )]
     public bool NewRecipes { get; set; } = true;
