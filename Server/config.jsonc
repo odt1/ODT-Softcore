@@ -152,7 +152,7 @@
 
   // Scav case: Alcohol-only launches with targetable value tiers, and a reward pool without junk.
   "ScavCase": {
-    "Enabled": true,
+    "Enabled": false,
     // Filters cheap or useless items (cheap weapon-specific mods, iron sights, gas blocks, mounts, ...) and boss, quest and broken items out of the reward pool. Safe to use on its own.
     "BetterRewards": true,
     // Alcohol-only launches (Pevko, vodka, whiskey, moonshine, intel) and new reward tiers: common under 20k, rare 20k to 60k, superrare 60k to 1.2M.
@@ -174,7 +174,7 @@
     "StashLoyaltyReduction": 1,
     // New profiles start with a waist pouch and work up to Gamma through expensive but fair container crafts (recipes of group "containers"). Beta is no longer sold by Peacekeeper.
     "ProgressiveSecureContainers": true,
-    // Collector starts at the level below with no quest prerequisites, but also asks for two Gamma containers.
+    // Collector starts at the level below with no quest prerequisites, but also asks for two [REDACTED] end-game items.
     "CollectorRedone": true,
     "CollectorStartLevel": 10,
     // Waist pouch 4x2, Alpha 3x3, Beta 4x3, Epsilon 5x3, Gamma 5x4, Kappa 5x5; the Unheard Gamma and the desecrated Kappa get the same sizes as Gamma and Kappa (item data).

@@ -247,7 +247,7 @@ public sealed class ProgressionModule(
             : $"{changed} rewards";
     }
 
-    /// <summary>Collector starts at a level with no quest prerequisites, and also asks for two Gamma containers.</summary>
+    /// <summary>Collector starts at a level with no quest prerequisites, and also asks for two [REDACTED] end-game items.</summary>
     private string CollectorRedone(int startLevel)
     {
         var collector = templates.Quests[CollectorQuest];

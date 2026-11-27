@@ -603,7 +603,7 @@ public sealed class ProgressionOptions
 
     [Setting(
         "Collector redone",
-        "Collector starts at the level below with no quest prerequisites, but also asks for two Gamma containers."
+        "Collector starts at the level below with no quest prerequisites, but also asks for two [REDACTED] end-game items."
     )]
     public bool CollectorRedone { get; set; } = true;
 
