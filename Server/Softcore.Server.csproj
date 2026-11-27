@@ -1,0 +1,38 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <!-- References, deploy and packaging come from build/Spt.Server.targets. -->
+  <PropertyGroup>
+    <SptModKind>Server</SptModKind>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Library</OutputType>
+    <RootNamespace>Softcore</RootNamespace>
+    <!-- Blazor pages (/softcore) and the built-in /configs editor integration need SPTushonka.Server.Web. -->
+    <SptServerWeb>true</SptServerWeb>
+  </PropertyGroup>
+
+  <!-- Runtime files: the user-facing config and the balance data. -->
+  <ItemGroup>
+    <None Update="config.jsonc" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="data\**" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <!--
+    Dev data link. Debug builds drop softcore.devpath next to the dll, holding the absolute path of this project folder.
+    The mod then reads and writes config.jsonc and data\ here instead of in the install, so edits made in the web UI
+    land in the repo and the next deploy cannot overwrite them. Release builds never contain the file.
+  -->
+  <Target
+    Name="SoftcoreWriteDevPath"
+    AfterTargets="CopyFilesToOutputDirectory"
+    Condition="'$(Configuration)' == 'Debug'"
+  >
+    <WriteLinesToFile
+      File="$(OutDir)softcore.devpath"
+      Lines="$(MSBuildProjectDirectory)"
+      Overwrite="true"
+      WriteOnlyWhenDifferent="true"
+    />
+    <ItemGroup>
+      <FileWrites Include="$(OutDir)softcore.devpath" />
+    </ItemGroup>
+  </Target>
+</Project>

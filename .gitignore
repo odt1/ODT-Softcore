@@ -1,6 +1,9 @@
-node_modules/
-*.code-workspace
+bin/
+obj/
 dist/
-*.js
-*.map
-types/
+*.user
+.vs/
+.idea/
+*.binlog
+**/Properties/launchSettings.json
+*.bak

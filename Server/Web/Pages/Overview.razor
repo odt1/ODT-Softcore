@@ -1,0 +1,98 @@
+@page "/softcore"
+@inherits SessionPage
+
+<PageTitle>Softcore</PageTitle>
+
+<MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween" Wrap="Wrap.Wrap" Class="mb-4">
+    <MudStack Spacing="0">
+        <MudText Typo="Typo.h4">Softcore @ModInfo.Version</MudText>
+        <MudText Typo="Typo.body2" Style="color:var(--mud-palette-text-secondary)">
+            A survival RPG rebalance: economy, crafting, hideout and progression. Pick a section to change how it plays.
+        </MudText>
+    </MudStack>
+    <MudStack Row="true" Spacing="2">
+        @if (!Session.Config.Value.General.Enabled)
+        {
+            <MudChip T="string" Color="Color.Error" Icon="@Icons.Material.Filled.PowerOff">Softcore is off</MudChip>
+        }
+        <MudChip T="string" Color="Color.Success" Variant="Variant.Outlined" Href="/softcore/report">@Count(FeatureStatus.Applied) applied</MudChip>
+        @if (Count(FeatureStatus.Warning) > 0)
+        {
+            <MudChip T="string" Color="Color.Warning" Variant="Variant.Outlined" Href="/softcore/report">@Count(FeatureStatus.Warning) with warnings</MudChip>
+        }
+        @if (Count(FeatureStatus.Failed) > 0)
+        {
+            <MudChip T="string" Color="Color.Error" Variant="Variant.Outlined" Href="/softcore/report">@Count(FeatureStatus.Failed) failed</MudChip>
+        }
+    </MudStack>
+</MudStack>
+
+<MudText Typo="Typo.overline">Settings</MudText>
+<MudGrid Spacing="3" Class="mb-6">
+    @foreach (var section in SettingsCatalog.Sections)
+    {
+        var on = section.Key == "General" ? Session.Config.Value.General.Enabled : section.EnabledField.Get(Session.Config.Value) is true;
+        var changed = section.Fields.Count(field => field.Differs(Session.Config.Value, DraftSession.Defaults));
+        <MudItem xs="12" sm="6" lg="4">
+            <MudCard Outlined="true" Class="sc-card" @onclick="@(() => Navigation.NavigateTo($"/softcore/settings/{section.Key}"))">
+                <MudCardContent>
+                    <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
+                        <MudIcon Icon="@SoftcoreUi.SectionIcon(section.Key)" Color="@(on ? Color.Primary : Color.Default)" />
+                        <MudText Typo="Typo.h6" Style="flex:1">@section.Title</MudText>
+                        <MudChip T="string" Size="Size.Small" Variant="Variant.Text" Color="@(on ? Color.Success : Color.Default)">@(on ? "On" : "Off")</MudChip>
+                    </MudStack>
+                    <MudText Typo="Typo.body2" Class="mt-2" Style="color:var(--mud-palette-text-secondary)">@section.Summary</MudText>
+                    <MudText Typo="Typo.caption" Class="mt-2" Style="color:var(--mud-palette-text-secondary)">
+                        @section.Fields.Count settings@(changed > 0 ? $", {changed} not at the Softcore default" : "")
+                    </MudText>
+                </MudCardContent>
+            </MudCard>
+        </MudItem>
+    }
+</MudGrid>
+
+<MudText Typo="Typo.overline">Balance data</MudText>
+<MudGrid Spacing="3" Class="mb-6">
+    @foreach (var file in Session.Files.Where(file => file.Key != "config"))
+    {
+        <MudItem xs="12" sm="6" lg="3">
+            <MudCard Outlined="true" Class="sc-card" @onclick="@(() => Navigation.NavigateTo(file.Page))">
+                <MudCardContent>
+                    <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
+                        <MudIcon Icon="@SoftcoreUi.FileIcon(file.Key)" Color="Color.Primary" />
+                        <MudText Typo="Typo.subtitle1" Style="flex:1">@file.Title</MudText>
+                        @if (file.IsDirty)
+                        {
+                            <MudChip T="string" Size="Size.Small" Color="Color.Warning" Variant="Variant.Text">edited</MudChip>
+                        }
+                    </MudStack>
+                    <MudText Typo="Typo.caption" Style="color:var(--mud-palette-text-secondary)">@Summary(file.Key)</MudText>
+                </MudCardContent>
+            </MudCard>
+        </MudItem>
+    }
+</MudGrid>
+
+<MudAlert Severity="Severity.Info" Variant="Variant.Outlined" Dense="true">
+    Softcore changes the game database once, when the server starts. Saved changes apply after a server restart, and the game reads its data at launch, so restart it too.
+    Files: @Web.Files.Root@(Web.Files.IsDevLink ? " (dev link to the project folder)" : "").
+</MudAlert>
+
+@code {
+    [Inject] private NavigationManager Navigation { get; set; } = default!;
+
+    private int Count(FeatureStatus status) => Web.State.Results.Count(result => result.Status == status);
+
+    private string Summary(string key) =>
+        key switch
+        {
+            "crafts" => $"{Session.Crafts.Value.Crafts.Count} vanilla recipes changed",
+            "recipes" => $"{Session.Recipes.Value.Recipes.Count(recipe => !recipe.Disabled)} recipes added ({Session.Recipes.Value.Recipes.Count(recipe => recipe.Group == "containers")} secure containers)",
+            "prices" => $"{Session.Prices.Value.HandbookPrices.Count} handbook prices",
+            "flea" => $"{Session.Flea.Value.ListingCategories.Count} categories, {Session.Flea.Value.AllowListed.Count} allow-listed items, {Session.Flea.Value.BarterRequestClasses.Count} barter classes",
+            "traders" => $"{Session.Traders.Value.SellPrices.TraderBonus.Count} sell price bonuses, {Session.Traders.Value.Barters.Count} barter edits",
+            "scavcase" => $"{Session.ScavCase.Value.Recipes.Count} launches, {Session.ScavCase.Value.ValueRanges.Count} value tiers",
+            "items" => $"{Session.Items.Value.Grids.SecureContainers.Count + Session.Items.Value.Grids.HideoutContainers.Count + Session.Items.Value.Grids.Stashes.Count} grid sizes, {Session.Items.Value.StackSizes.Count} stack sizes",
+            _ => "",
+        };
+}

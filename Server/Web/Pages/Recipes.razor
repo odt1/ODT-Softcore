@@ -1,0 +1,186 @@
+@page "/softcore/recipes"
+@inherits SessionPage
+
+<PageTitle>Softcore: new recipes</PageTitle>
+
+<MudStack Spacing="3">
+        <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween">
+            <MudStack Spacing="0">
+                <MudText Typo="Typo.h4">New recipes</MudText>
+                <MudText Typo="Typo.body2" Style="color:var(--mud-palette-text-secondary)">
+                    @SoftcoreFiles.RecipesFile. Group "containers" belongs to Progression → Progressive secure containers and gets the Hideout craft speed-up; other groups belong to Crafting → New recipes and keep the time written here.
+                </MudText>
+            </MudStack>
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" OnClick="AddRecipe" Style="white-space:nowrap; flex-shrink:0">New recipe</MudButton>
+        </MudStack>
+
+        <MudGrid Spacing="3">
+            <MudItem xs="12" lg="6">
+                <MudTable T="NewRecipe" Items="@RecipeList" Dense="true" Hover="true" FixedHeader="true" Height="75vh" RowsPerPage="500"
+                          OnRowClick="@(args => Select(args.Item))" RowClassFunc="@((row, _) => row == _selected ? "mud-selected-item" : "")" Style="cursor:pointer">
+                    <HeaderContent>
+                        <MudTh>Group</MudTh>
+                        <MudTh>Area</MudTh>
+                        <MudTh>Product</MudTh>
+                        <MudTh>Count</MudTh>
+                        <MudTh>Time</MudTh>
+                        <MudTh></MudTh>
+                    </HeaderContent>
+                    <RowTemplate>
+                        <MudTd>@context.Group</MudTd>
+                        <MudTd>@context.Area</MudTd>
+                        <MudTd title="@context.Product">@(Web.Find(RefKind.Item, context.Product)?.Name ?? context.Product)</MudTd>
+                        <MudTd>@context.Count</MudTd>
+                        <MudTd Style="white-space:nowrap">@SoftcoreWeb.FormatTime(context.Time)</MudTd>
+                        <MudTd>
+                            @if (context.Disabled)
+                            {
+                                <MudChip T="string" Size="Size.Small">disabled</MudChip>
+                            }
+                        </MudTd>
+                    </RowTemplate>
+                </MudTable>
+            </MudItem>
+
+            <MudItem xs="12" lg="6">
+                @if (_selected is null)
+                {
+                    <MudPaper Class="pa-5" Outlined="true"><MudText>Pick a recipe on the left, or add a new one.</MudText></MudPaper>
+                }
+                else
+                {
+                    <MudPaper Class="pa-4" Outlined="true">
+                        <MudStack Spacing="2">
+                            <MudText Typo="Typo.caption" Style="color:var(--mud-palette-text-secondary)">id @_selected.Id</MudText>
+                            <MudStack Row="true" Spacing="2" Wrap="Wrap.Wrap">
+                                <MudTextField T="string" Label="Group" Value="@_selected.Group" ValueChanged="@(value => Edit(() => _selected.Group = value ?? "crafts"))" Variant="Variant.Outlined" Margin="Margin.Dense" Style="max-width:160px" />
+                                <MudSelect T="string" Label="Area" Value="@_selected.Area" ValueChanged="@(value => Edit(() => _selected.Area = value ?? ""))" Dense="true" Variant="Variant.Outlined" Margin="Margin.Dense" Style="max-width:220px">
+                                    @foreach (var area in _areas)
+                                    {
+                                        <MudSelectItem T="string" Value="@area">@area</MudSelectItem>
+                                    }
+                                </MudSelect>
+                                <ItemPicker Label="Product" Value="@_selected.Product" ValueChanged="@(value => Edit(() => _selected.Product = value ?? ""))" Style="min-width:360px" />
+                            </MudStack>
+                            <MudStack Row="true" Spacing="2" Wrap="Wrap.Wrap" AlignItems="AlignItems.Center">
+                                <MudNumericField T="int" Label="Count" Value="@_selected.Count" ValueChanged="@(value => Edit(() => _selected.Count = value))" Min="1" Variant="Variant.Outlined" Margin="Margin.Dense" Style="max-width:120px" />
+                                <MudNumericField T="double" Label="Time (s)" Value="@_selected.Time" ValueChanged="@(value => Edit(() => _selected.Time = value))" Min="0" Variant="Variant.Outlined" Margin="Margin.Dense" Style="max-width:150px" />
+                                <MudText Typo="Typo.body2">@SoftcoreWeb.FormatTime(_selected.Time)</MudText>
+                                <MudSwitch T="bool" Label="Needs fuel" Value="@_selected.NeedFuel" ValueChanged="@(value => Edit(() => _selected.NeedFuel = value))" Color="Color.Primary" />
+                                <MudSwitch T="bool" Label="Disabled" Value="@_selected.Disabled" ValueChanged="@(value => Edit(() => _selected.Disabled = value))" Color="Color.Warning" />
+                            </MudStack>
+                            <MudText Typo="Typo.subtitle2">Requirements</MudText>
+                            <RequirementList Requirements="@_selected.Requirements" OnChange="Edited" />
+                            <MudTextField T="string" Label="Note" Value="@_selected.Note" ValueChanged="@(value => Edit(() => _selected.Note = value))" Lines="2" Variant="Variant.Outlined" Margin="Margin.Dense" />
+
+                            @foreach (var warning in _previewWarnings)
+                            {
+                                <MudAlert Severity="Severity.Warning" Dense="true">@warning</MudAlert>
+                            }
+
+                            <MudStack Row="true" Spacing="2">
+                                <MudButton Variant="Variant.Outlined" OnClick="Duplicate">Duplicate</MudButton>
+                                <MudButton Variant="Variant.Outlined" Color="Color.Error" OnClick="Delete">Delete</MudButton>
+                            </MudStack>
+                        </MudStack>
+                    </MudPaper>
+                }
+            </MudItem>
+        </MudGrid>
+    </MudStack>
+
+@code {
+    private readonly string[] _areas = Enum.GetNames<HideoutAreas>().Where(name => name != nameof(HideoutAreas.NotSet)).ToArray();
+
+    private NewRecipe? _selected;
+    private IReadOnlyList<string> _previewWarnings = [];
+
+    /// <summary>The draft list; edits change it in place.</summary>
+    private List<NewRecipe> RecipeList => Session.Recipes.Value.Recipes;
+
+    protected override void OnSessionChanged()
+    {
+        // A discard or reload replaces the draft, so the selected recipe may belong to the old one.
+        if (_selected is not null && !RecipeList.Contains(_selected))
+        {
+            Select(RecipeList.FirstOrDefault(recipe => recipe.Id == _selected.Id));
+        }
+    }
+
+    private void Select(NewRecipe? recipe)
+    {
+        _selected = recipe;
+        UpdatePreview();
+    }
+
+    private void Edit(Action edit)
+    {
+        lock (DraftSession.SyncRoot) { edit(); }
+        Edited();
+    }
+
+    private void Edited()
+    {
+        UpdatePreview();
+        Changed();
+    }
+
+    private void UpdatePreview() => _previewWarnings = _selected is null ? [] : Web.Preview(_selected).Warnings;
+
+    private void AddRecipe()
+    {
+        var recipe = new NewRecipe
+        {
+            Id = new MongoId().ToString(),
+            Group = "crafts",
+            Area = nameof(HideoutAreas.Workbench),
+            Product = "",
+            Count = 1,
+            Time = 3600,
+            Requirements = [new RequirementData { Area = nameof(HideoutAreas.Workbench), Level = 1 }],
+        };
+        lock (DraftSession.SyncRoot) { RecipeList.Add(recipe); }
+        Select(recipe);
+        Changed();
+    }
+
+    private void Duplicate()
+    {
+        if (_selected is null)
+        {
+            return;
+        }
+
+        var copy = new NewRecipe
+        {
+            Id = new MongoId().ToString(),
+            Group = _selected.Group,
+            Area = _selected.Area,
+            Product = _selected.Product,
+            Count = _selected.Count,
+            Time = _selected.Time,
+            NeedFuel = _selected.NeedFuel,
+            Continuous = _selected.Continuous,
+            ProductionLimit = _selected.ProductionLimit,
+            Locked = _selected.Locked,
+            Disabled = _selected.Disabled,
+            Note = _selected.Note,
+            Requirements = Web.Files.Clone(_selected.Requirements),
+        };
+        lock (DraftSession.SyncRoot) { RecipeList.Insert(RecipeList.IndexOf(_selected) + 1, copy); }
+        Select(copy);
+        Changed();
+    }
+
+    private void Delete()
+    {
+        if (_selected is null)
+        {
+            return;
+        }
+
+        lock (DraftSession.SyncRoot) { RecipeList.Remove(_selected); }
+        Select(null);
+        Changed();
+    }
+}

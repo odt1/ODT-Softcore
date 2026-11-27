@@ -1,0 +1,214 @@
+// Softcore settings. Every section has its own Enabled. Multipliers and speeds: 1 = vanilla. Values that can be null: null = vanilla.
+// Balance data (recipes, lists, sizes) lives in data/*.jsonc. The Softcore web editor (/softcore on the server's web page) writes this file, comments included.
+{
+  // General: Master switch and logging.
+  "General": {
+    // Off leaves the whole game vanilla.
+    "Enabled": true,
+    // Logs every applied feature to the server console.
+    "Debug": false
+  },
+
+  // Economy: Handbook (trader) prices are the base of every price: flea, traders, scav case tiers.
+  "Economy": {
+    "Enabled": true,
+    // Core of the mod: flea base prices come from the handbook (trader) prices through SPT's own flea price generation, not from the live-market dump SPT 3.x used. The three settings below tune it; Vanilla keeps SPT's values. Off leaves the generation exactly as SPT's ragfair.json has it.
+    "FleaPricesFromHandbook": true,
+    // Flea base price = handbook price Ã— this. SPT: 1.5. SPT's per-item and per-class exceptions stay (keycards Ã—2.5, Dorm room 314 marked key Ã—1.8).
+    "FleaBaseMultiplier": null,
+    // Added to the multiplier for items that hideout crafts use. SPT: 0.8. 0 turns it off.
+    "CraftIngredientMarkup": null,
+    // A flea base price below what the best trader pays for the item is raised to that. SPT: on.
+    "NeverBelowTraderPrice": true,
+    // Absolute handbook prices for single items (intelligence folder, military flash drive, ...).
+    "HandbookPriceFixes": true,
+    // Ammo boxes are worth the rounds inside them; the vanilla handbook prices them flat.
+    "AmmoBoxPricesFromContents": true,
+    // Handbook price of a Physical Bitcoin, 100k as in 0.12. Flea barter requests use the separate rule in the flea data.
+    "BitcoinPrice": 100000
+  },
+
+  // Flea market: A "pacifist", barter-only flea market: meds, barter items, food and info, paid for with found-in-raid items.
+  "Flea": {
+    "Enabled": true,
+    // The flea opens at level 99, i.e. never; the interface still shows trader offers. Overrides everything else in this section.
+    "Disabled": false,
+    // PMC level the flea opens at.
+    "OpenAtLevel": 5,
+    // Core: only meds, barter items, food and info items are offered (handbook categories in the flea data). Quest items never.
+    "PacifistListings": true,
+    // Exceptions for craft/barter ingredients, quest equipment, three headsets and legacy preferences. Also opens the PM (t) pistol, VOG-25 ammunition and a Mk47 barrel.
+    "AllowListedItems": true,
+    // Flea price multiplier of allow-listed items.
+    "AllowListedPriceMultiplier": 2,
+    // Random-spawn quest keys are offered.
+    "QuestKeys": true,
+    "QuestKeysPriceMultiplier": 2,
+    // Marked room keys are offered.
+    "MarkedKeys": true,
+    "MarkedKeysPriceMultiplier": 2,
+    // Core: offers ask for found-in-raid or crafted items (meds, barter items, food, info) of similar value instead of money.
+    "BarterOnly": true,
+    // Share of offers still buyable for cash. 0 is a true barter economy (except the cheapest items); 5 to 15 makes item deadlocks rarer.
+    "CashOfferPercent": 0,
+    // Â± percent between an offer's value and what it asks for. Higher = wilder, more varied trades, and more offers you happen to have an item for. Recommended 20 to 50.
+    "BarterPriceVariancePercent": 50,
+    // At most this many items asked per offer (2 = "2 for 1" barters at most).
+    "BarterMaxItemCount": 2,
+    // Too low a number made the 3.x server throw client errors on completed trades. Applied with the barter-only economy.
+    "OfferItemCount": { "Min": 10, "Max": 20 },
+    // Applied with the barter-only economy.
+    "NonStackableCount": { "Min": 1, "Max": 2 },
+    // Flea prices a bit above value, so looting and crafting beat buying. Variance still gives plenty of good deals.
+    "PriceMultiplier": 1.3,
+    // Offered items are always in perfect condition.
+    "PristineOnly": true,
+    // Be a man, don't change this: with the price variance, non-FIR barters are close to infinite money.
+    "FoundInRaidOnlyBarters": true,
+    // Sets the sell chance of your own offers to 0. 3.11 called this "sellingOnFlea" and documented the opposite; see PORTING.md.
+    "DisablePlayerSales": false
+  },
+
+  // Traders: Better sell prices, different buy categories, a pacifist Fence, fair case barters, Skier in euros.
+  "Traders": {
+    "Enabled": true,
+    // Traders pay more; each loyalty level adds 5 percentage points of handbook value (coefficients in the trader data).
+    "BetterSellPrices": true,
+    // Therapist replaces broad barter-item buying with medical supplies and household goods; her other categories stay. Ragman also buys valuables, Skier also buys info items.
+    "AlternativeBuyCategories": true,
+    // Fence sells only "pacifist" items too, and no presets; with high scav karma his prices get close to what Therapist pays you.
+    "PacifistFence": true,
+    "FenceOfferCount": 30,
+    // Fair prices and barters for hideout cases and the LEDX dogtag barter.
+    "FairCaseBarters": true,
+    // Skier trades, pays quest rewards and counts loyalty in euros. Existing profiles need their Skier salesSum divided by the euro price (see README).
+    "SkierUsesEuros": true,
+    // Multiplies per-restock purchase limits for the nine listed vanilla traders, including Ref. Does not change stock or offers added after Softcore; edition bonuses apply afterward.
+    "BuyLimitMultiplier": 2
+  },
+
+  // Insurance: Prapor is the reliable one; Therapist is cheap, good for quick returns of cheap quest loadouts or plain gambling.
+  "Insurance": {
+    "Enabled": true,
+    "Prapor": {
+      "Enabled": true,
+      "ReturnChancePercent": 80,
+      // With both return bounds at 0, returns are due after the raid and delivered on the next check. SPT's positive return-time override takes precedence.
+      "ReturnHoursMin": 0,
+      "ReturnHoursMax": 0,
+      // Share of each insured item's handbook value, rounded up to whole roubles; applied at every loyalty level.
+      "CostPercent": 25
+    },
+    "Therapist": {
+      "Enabled": true,
+      "ReturnChancePercent": 60,
+      // With both return bounds at 0, returns are due after the raid and delivered on the next check. SPT's positive return-time override takes precedence.
+      "ReturnHoursMin": 0,
+      "ReturnHoursMax": 0,
+      // Share of each insured item's handbook value, rounded up to whole roubles; applied at every loyalty level.
+      "CostPercent": 5
+    },
+    // How often the server checks for insurance returns.
+    "RunIntervalSeconds": 10,
+    // Returned items wait this long in messages. 0 uses each trader's own storage time.
+    "StorageDays": 30,
+    // Chance a surviving parent item skips all attachment-theft rolls. Other theft rolls can also spare attachments, so this is not the final retention percentage.
+    "AttachmentsKeptPercent": 50
+  },
+
+  // Hideout: Much faster construction and crafts, a stronger bitcoin farm, and more fuel use to compensate.
+  "Hideout": {
+    "Enabled": true,
+    // Construction times are divided by this.
+    "ConstructionSpeed": 100,
+    // Base craft times are divided by this, except bitcoin, moonshine and purified water, which have their own speeds. Secure container recipes get it too. SPT's five-second minimum and native time caps still apply.
+    "CraftSpeed": 100,
+    // Divides moonshine production time only; each bottle still consumes two sugar packs and one purified-water canister.
+    "MoonshineSpeed": 10,
+    // Divides production time. SPT drains filters by elapsed time, so faster production also uses less filter per canister.
+    "PurifiedWaterSpeed": 10,
+    // Divides normal, bonus and direct ritual times. SPT's craftTimeOverride takes precedence for normal/bonus rituals, but direct swaps use their own times.
+    "CultistCircleSpeed": 10,
+    // Crafting time needed per Crafting skill point (vanilla 8 h) is divided by this, to make up for the faster crafts. Hideout Management gets a fixed amount per finished craft and isn't affected. SPT 4.1 stores the result in whole seconds.
+    "HideoutSkillExpMultiplier": 10,
+    // Base time divided by this. SPT 4.1.6: 1 GPU 40h 16m 40s, 50 GPUs about 13h 20m 13s per bitcoin. Softcore defaults: 20h 8m 20s and about 47m 23s. Production pauses when native coin storage is full (normally three).
+    "BitcoinSpeed": 2,
+    // Each GPU after the first adds this to the production-speed multiplier: time = base / (1 + (GPUs - 1) x rate). SPT 4.1.6 uses 0.041225.
+    "GpuBoostRate": 0.5,
+    // Multiplies generator fuel drain, not water or air-filter drain. At default x10, before bonuses, full metal/expeditionary tanks last about 2h 6m / 1h 16m.
+    "FuelConsumptionMultiplier": 10,
+    // Share of workout experience lost with severe muscle pain: 1 = no training (vanilla), 0.75 = 25% efficiency, 0 = full efficiency. Mild muscle pain loses 0.5 in vanilla.
+    "MusclePainGymEffectivity": 0.75
+  },
+
+  // Crafting: Rebalanced vanilla recipes and a dozen new ones.
+  "Crafting": {
+    "Enabled": false,
+    // Rebalance of vanilla recipes around component rarity, usefulness, trader prices and plain lore logic.
+    "CraftChanges": true,
+    // Ophthalmoscope, Zagustin, Obdolbos, CALOK-B, Adrenaline, 3-(b-TG), AHF1, OLOLO, L1, Trimadol, Meldonin, Perfotoran. Secure container recipes belong to Progression.
+    "NewRecipes": true
+  },
+
+  // Scav case: Alcohol-only launches with targetable value tiers, and a reward pool without junk.
+  "ScavCase": {
+    "Enabled": true,
+    // Filters cheap or useless items (cheap weapon-specific mods, iron sights, gas blocks, mounts, ...) and boss, quest and broken items out of the reward pool. Safe to use on its own.
+    "BetterRewards": true,
+    // Alcohol-only launches (Pevko, vodka, whiskey, moonshine, intel) and new reward tiers: common under 20k, rare 20k to 60k, superrare 60k to 1.2M.
+    "Rebalance": true,
+    // Scav case times are divided by this.
+    "Speed": 10
+  },
+
+  // Progression: The stash grows with the hideout, secure containers are earned through crafts, Collector is reachable, and a few quests are less tedious.
+  "Progression": {
+    "Enabled": true,
+    // New profiles start with a level 1 stash, whatever the edition.
+    "ProgressiveStash": true,
+    // Stash sizes from the item data (50/100/150/200/250 rows).
+    "BiggerStash": true,
+    // Money requirements of stash upgrades are divided by this.
+    "StashCurrencyDivisor": 10,
+    // Trader loyalty requirements of stash upgrades are lowered by this many levels.
+    "StashLoyaltyReduction": 1,
+    // New profiles start with a waist pouch and work up to Gamma through expensive but fair container crafts (recipes of group "containers"). Beta is no longer sold by Peacekeeper.
+    "ProgressiveSecureContainers": true,
+    // Collector starts at the level below with no quest prerequisites, but also asks for two Gamma containers.
+    "CollectorRedone": true,
+    "CollectorStartLevel": 10,
+    // Waist pouch 4x2, Alpha 3x3, Beta 4x3, Epsilon 5x3, Gamma 5x4, Kappa 5x5; the Unheard Gamma and the desecrated Kappa get the same sizes as Gamma and Kappa (item data).
+    "BiggerSecureContainers": true,
+    // Easier Crisis (level 30), Drip-Out (10 items, 20 kills), Circulate (50 sales) and Colleagues 3 (keycards need not be found in raid).
+    "QuestTweaks": true
+  },
+
+  // Miscellaneous: Container sizes, special slots, examining, stacks, inventory restrictions, skill leveling and a fix for bots' ammo.
+  "Miscellaneous": {
+    "Enabled": true,
+    // Medicine case, Holodilnick, magazine case, item case, weapon cases and key tool get bigger.
+    "BiggerHideoutContainers": true,
+    // SICC takes everything the documents case takes, plus the key tool. An end-game item you can't easily buy anyway.
+    "SiccCaseBuff": true,
+    // Dogtag case, injector case, key tool, keycard holder and wallets fit the special slots.
+    "SmallCasesInSpecialSlots": true,
+    // Reverts BSG making almost every item examined by default.
+    "UnexaminedItems": true,
+    // Examine time of every item.
+    "ExamineTime": 0.2,
+    // Backpacks take cases and secure containers. Never again an unlootable medcase in 314.
+    "RemoveBackpackRestrictions": true,
+    // Disables the global anti-RMT discard limits, including items added by other mods; item templates are left unchanged.
+    "RemoveDiscardLimit": true,
+    // Ammo stack sizes are multiplied by this.
+    "AmmoStackMultiplier": 10,
+    // Roubles stack to 1M, euros and dollars to 100k, GP coins to 100.
+    "CurrencyStacks": true,
+    // No limits on how many of an item you can take into a raid.
+    "RemoveRaidItemLimits": true,
+    // Optional; disabled by default. Vitality, Sniper, Surgery and MagDrills x10, WeaponTreatment x100.
+    "SkillExpBuffs": false,
+    // Bosses spawned with a hidden container full of huge ammo stacks and were overweight; divides their secure-container ammo stack count by the ammo stack multiplier above.
+    "BotAmmoStackFix": true
+  }
+}

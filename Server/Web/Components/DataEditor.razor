@@ -1,0 +1,101 @@
+@* Edits any data-file object by reflection: scalars as inputs, reference lists as chips, lists of entries as rows or
+   panels, dictionaries as key/value rows, nested objects recursively. Labels, help and pickers come from the
+   [Setting] and [Ref] attributes in Core/SoftcoreData.cs. Edits the object in place. *@
+@using System.Collections
+@using System.Reflection
+
+@{
+    var properties = DataShapes.Properties(Value.GetType()).ToList();
+    var scalars = properties.Where(property => DataShapes.IsScalar(property.PropertyType)).ToList();
+}
+
+@if (scalars.Count > 0)
+{
+    @Block(TopLevel ? "General" : null, null,
+        @<div class="d-flex flex-wrap gap-3 align-start">
+            @foreach (var property in scalars)
+            {
+                var setting = property.GetCustomAttribute<SettingAttribute>();
+                <ValueInput Type="property.PropertyType" Value="@property.GetValue(Value)" ValueChanged="@(value => Set(property, value))"
+                            Label="@DataShapes.LabelOf(property)" Help="@DataShapes.HelpOf(property)" Ref="@DataShapes.RefOf(property)"
+                            Unit="@setting?.Unit" Min="@NumberOrNull(setting?.Min)" Max="@NumberOrNull(setting?.Max)"
+                            EmptyIsNull="@(property.PropertyType == typeof(string) && property.Name == "Note")" />
+            }
+        </div>)
+}
+
+@foreach (var property in properties.Except(scalars))
+{
+    var type = property.PropertyType;
+    var value = property.GetValue(Value);
+    var label = DataShapes.LabelOf(property);
+    var help = DataShapes.HelpOf(property);
+    if (value is null)
+    {
+        continue;
+    }
+
+    if (type == typeof(List<string>))
+    {
+        @Block(label, help, @<RefChips Items="@((List<string>)value)" Kind="@(DataShapes.RefOf(property) ?? RefKind.Item)" OnChange="Changed" />)
+    }
+    else if (type == typeof(List<RequirementData>))
+    {
+        @Block(label, help, @<RequirementList Requirements="@((List<RequirementData>)value)" OnChange="Changed" />)
+    }
+    else if (DataShapes.ListElement(type) is { } element)
+    {
+        @Block(label, help, @<DataList List="@((IList)value)" Element="element" OnChange="Changed" />)
+    }
+    else if (DataShapes.DictionaryValue(type) is { } valueType)
+    {
+        @Block(label, help, @<DataDictionary Dictionary="@((IDictionary)value)" ValueType="valueType" KeyRef="@DataShapes.RefOf(property)" OnChange="Changed" />)
+    }
+    else
+    {
+        @Block(label, help, @<DataEditor Value="value" OnChange="Changed" />)
+    }
+}
+
+@code {
+    [Parameter, EditorRequired] public object Value { get; set; } = default!;
+    [Parameter] public EventCallback OnChange { get; set; }
+
+    /// <summary>A whole file: every field gets its own card.</summary>
+    [Parameter] public bool TopLevel { get; set; }
+
+    private static double? NumberOrNull(double? value) => value is { } number && !double.IsNaN(number) ? number : null;
+
+    private async Task Set(PropertyInfo property, object? value)
+    {
+        lock (DraftSession.SyncRoot) { property.SetValue(Value, value); }
+        await Changed();
+    }
+
+    private Task Changed() => OnChange.InvokeAsync();
+
+    private RenderFragment Block(string? label, string? help, RenderFragment content) =>
+        TopLevel
+            ? @<MudPaper Outlined="true" Class="pa-4 mb-3">
+                @if (label is not null)
+                {
+                    <MudText Typo="Typo.h6">@label</MudText>
+                }
+                @if (help is not null)
+                {
+                    <div class="sc-field-help mb-2">@help</div>
+                }
+                @content
+            </MudPaper>
+            : @<div class="mt-2 mb-2">
+                @if (label is not null)
+                {
+                    <MudText Typo="Typo.subtitle2">@label</MudText>
+                }
+                @if (help is not null)
+                {
+                    <div class="sc-field-help mb-1">@help</div>
+                }
+                @content
+            </div>;
+}

@@ -1,0 +1,76 @@
+@* Editor for a list of hideout requirements (Item + Count, Tool, Area + Level, Quest). Edits the list in place. *@
+@inject SoftcoreWeb Web
+
+<MudStack Spacing="1">
+    @foreach (var requirement in Requirements.ToList())
+    {
+        var kind = KindOf(requirement);
+        <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
+            <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" Style="min-width:64px">@kind</MudChip>
+            @switch (kind)
+            {
+                case "Item":
+                    <ItemPicker Value="@requirement.Item" ValueChanged="@(value => Edit(() => requirement.Item = value))" Style="min-width:360px" />
+                    <MudNumericField T="int?" Label="Count" Value="@requirement.Count" ValueChanged="@(value => Edit(() => requirement.Count = value))"
+                                     Min="1" Variant="Variant.Outlined" Margin="Margin.Dense" Style="max-width:110px" />
+                    break;
+                case "Resource":
+                    <ItemPicker Label="Resource item" Value="@requirement.Resource" ValueChanged="@(value => Edit(() => requirement.Resource = value))" Style="min-width:360px" />
+                    <MudNumericField T="int?" Label="Resource" Value="@requirement.Count" ValueChanged="@(value => Edit(() => requirement.Count = value))"
+                                     Min="1" Variant="Variant.Outlined" Margin="Margin.Dense" Style="max-width:110px" />
+                    break;
+                case "Tool":
+                    <ItemPicker Label="Tool" Value="@requirement.Tool" ValueChanged="@(value => Edit(() => requirement.Tool = value))" Style="min-width:360px" />
+                    break;
+                case "Area":
+                    <MudSelect T="string" Label="Area" Value="@requirement.Area" ValueChanged="@(value => Edit(() => requirement.Area = value))"
+                               Dense="true" Variant="Variant.Outlined" Margin="Margin.Dense" Style="min-width:220px">
+                        @foreach (var area in Areas)
+                        {
+                            <MudSelectItem Value="@area">@area</MudSelectItem>
+                        }
+                    </MudSelect>
+                    <MudNumericField T="int?" Label="Level" Value="@requirement.Level" ValueChanged="@(value => Edit(() => requirement.Level = value))"
+                                     Min="1" Max="3" Variant="Variant.Outlined" Margin="Margin.Dense" Style="max-width:110px" />
+                    break;
+                case "Quest":
+                    <MudTextField T="string" Label="Quest id" Value="@requirement.Quest" ValueChanged="@(value => Edit(() => requirement.Quest = value))"
+                                  Variant="Variant.Outlined" Margin="Margin.Dense" Style="min-width:260px" />
+                    <MudText Typo="Typo.body2">@QuestName(requirement.Quest)</MudText>
+                    break;
+                default:
+                    <MudText Typo="Typo.body2">Preserved native requirement (all fields retained).</MudText>
+                    break;
+            }
+            <MudIconButton Icon="@Icons.Material.Filled.Delete" Size="Size.Small" OnClick="@(() => Edit(() => Requirements.Remove(requirement)))" />
+        </MudStack>
+    }
+    <MudStack Row="true" Spacing="1">
+        <MudButton Size="Size.Small" Variant="Variant.Text" StartIcon="@Icons.Material.Filled.Add" OnClick="@(() => Add(new RequirementData { Item = "", Count = 1 }))">Item</MudButton>
+        <MudButton Size="Size.Small" Variant="Variant.Text" StartIcon="@Icons.Material.Filled.Add" OnClick="@(() => Add(new RequirementData { Tool = "" }))">Tool</MudButton>
+        <MudButton Size="Size.Small" Variant="Variant.Text" StartIcon="@Icons.Material.Filled.Add" OnClick="@(() => Add(new RequirementData { Area = "Workbench", Level = 1 }))">Area</MudButton>
+        <MudButton Size="Size.Small" Variant="Variant.Text" StartIcon="@Icons.Material.Filled.Add" OnClick="@(() => Add(new RequirementData { Quest = "" }))">Quest</MudButton>
+    </MudStack>
+</MudStack>
+
+@code {
+    [Parameter, EditorRequired] public List<RequirementData> Requirements { get; set; } = [];
+    [Parameter] public EventCallback OnChange { get; set; }
+
+    private static readonly string[] Areas = Enum.GetNames<HideoutAreas>().Where(name => name != nameof(HideoutAreas.NotSet)).ToArray();
+
+    private static string KindOf(RequirementData requirement) =>
+        requirement.Item is not null ? "Item" : requirement.Tool is not null ? "Tool" : requirement.Resource is not null ? "Resource" : requirement.Area is not null ? "Area" : requirement.Quest is not null ? "Quest" : requirement.Native?.Type ?? "Native";
+
+    private string QuestName(string? id) => MongoId.IsValidMongoId(id ?? "") ? Web.QuestName(new MongoId(id!)) : "";
+
+    private Task Add(RequirementData requirement) => Edit(() => Requirements.Add(requirement));
+
+    private Task Edit(Action edit)
+    {
+        lock (DraftSession.SyncRoot) { edit(); }
+        return Changed();
+    }
+
+    private Task Changed() => OnChange.InvokeAsync();
+}

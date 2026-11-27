@@ -1,0 +1,133 @@
+// Trader data (Traders section of config.jsonc). See README for the format.
+{
+  "SellPrices": {
+    "BaseCoefficient": 35,
+    "StepPerLevel": 5,
+    "TraderBonus": {
+      "PEACEKEEPER": 7,
+      "SKIER": 6,
+      "PRAPOR": 5,
+      "MECHANIC": 4,
+      "JAEGER": 3,
+      "RAGMAN": 2,
+      "THERAPIST": 1
+    }
+  },
+  "BuyCategories": [
+    {
+      "Trader": "THERAPIST",
+      "Add": [
+        "MEDICAL_SUPPLIES",
+        "HOUSEHOLD_GOODS"
+      ],
+      "Remove": [
+        "BARTER_ITEM"
+      ]
+    },
+    {
+      "Trader": "RAGMAN",
+      "Add": [
+        "JEWELRY"
+      ],
+      "Remove": []
+    },
+    {
+      "Trader": "SKIER",
+      "Add": [
+        "INFO"
+      ],
+      "Remove": []
+    }
+  ],
+  "FenceAllowedClasses": [
+    "DRINK",
+    "INFO",
+    "FOOD",
+    "DRUGS",
+    "MED_KIT",
+    "MEDICAL",
+    "BATTERY",
+    "ELECTRONICS",
+    "BUILDING_MATERIAL",
+    "HOUSEHOLD_GOODS",
+    "JEWELRY",
+    "LUBRICANT",
+    "OTHER",
+    "TOOL",
+    "MEDICAL_SUPPLIES",
+    "FUEL",
+    "STIMULATOR"
+  ],
+  "FenceExtraBlacklist": [
+    "INFO_ENCRYPTED_FLASH_DRIVE"
+  ],
+  "Barters": [
+    {
+      "Trader": "PEACEKEEPER",
+      "Item": "CONTAINER_THICC_ITEM_CASE",
+      "IfRequires": "INFO_TERRAGROUP_BLUE_FOLDERS_MATERIALS",
+      "DivideBy": 5,
+      "Add": 1
+    },
+    {
+      "Trader": "SKIER",
+      "Item": "CONTAINER_WEAPON_CASE",
+      "IfRequires": "DRINK_BOTTLE_OF_FIERCE_HATCHLING_MOONSHINE",
+      "SetCount": 4
+    },
+    {
+      "Trader": "THERAPIST",
+      "Item": "CONTAINER_ITEM_CASE",
+      "IfRequires": "MONEY_EUROS",
+      "SetCount": 7256
+    },
+    {
+      "Trader": "THERAPIST",
+      "Item": "CONTAINER_ITEM_CASE",
+      "IfRequires": "BARTER_OPHTHALMOSCOPE",
+      "SetCount": 8
+    },
+    {
+      "Trader": "THERAPIST",
+      "Item": "CONTAINER_ITEM_CASE",
+      "IfRequires": "BARTER_DOGTAG_USEC",
+      "SetCount": 20
+    },
+    {
+      "Trader": "THERAPIST",
+      "Item": "CONTAINER_LUCKY_SCAV_JUNK_BOX",
+      "IfRequires": "MONEY_ROUBLES",
+      "SetCount": 961138
+    },
+    {
+      "Trader": "THERAPIST",
+      "Item": "CONTAINER_LUCKY_SCAV_JUNK_BOX",
+      "IfRequires": "BARTER_DOGTAG_USEC",
+      "SetCount": 15
+    },
+    {
+      "Trader": "THERAPIST",
+      "Item": "CONTAINER_MEDICINE_CASE",
+      "IfRequires": "MONEY_ROUBLES",
+      "SetCount": 290610
+    },
+    {
+      "Trader": "THERAPIST",
+      "Item": "BARTER_LEDX_SKIN_TRANSILLUMINATOR",
+      "IfRequires": "BARTER_DOGTAG_USEC",
+      "DivideBy": 10
+    },
+    {
+      "Trader": "THERAPIST",
+      "Item": "CONTAINER_THICC_ITEM_CASE",
+      "IfRequires": "BARTER_LEDX_SKIN_TRANSILLUMINATOR",
+      "SetCount": 5
+    },
+    {
+      "Trader": "THERAPIST",
+      "Item": "CONTAINER_THICC_ITEM_CASE",
+      "IfRequires": "DRINK_BOTTLE_OF_FIERCE_HATCHLING_MOONSHINE",
+      "SetCount": 10
+    }
+  ]
+}

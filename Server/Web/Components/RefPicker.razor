@@ -1,0 +1,47 @@
+@* Search for an item, base class, trader, hideout area, handbook category or quest by English name or constant name.
+   Binds the data-file reference (constant name, or hex id for modded items). *@
+@inject SoftcoreWeb Web
+
+<MudAutocomplete T="RefOption"
+                 Label="@(Label ?? (Kind == RefKind.HandbookCategory ? "Handbook category" : Kind.ToString()))"
+                 Value="@_selected"
+                 ValueChanged="OnSelected"
+                 SearchFunc="SearchAsync"
+                 ToStringFunc="@(option => option?.Label ?? "")"
+                 MaxItems="50"
+                 CoerceText="true"
+                 ResetValueOnEmptyText="false"
+                 Dense="true"
+                 Variant="Variant.Outlined"
+                 Margin="Margin.Dense"
+                 Disabled="@Disabled"
+                 Error="@IsUnknown"
+                 HelperText="@(IsUnknown ? $"Unknown {Kind.ToString().ToLowerInvariant()}: {Value}" : null)"
+                 Style="@Style">
+    <ItemTemplate>
+        @context.Name<span class="sc-ref">@context.Ref@(context.ShortName.Length > 0 && Kind != RefKind.Item ? $" · {context.ShortName}" : "")</span>
+    </ItemTemplate>
+</MudAutocomplete>
+
+@code {
+    [Parameter] public RefKind Kind { get; set; } = RefKind.Item;
+    [Parameter] public string? Value { get; set; }
+    [Parameter] public EventCallback<string?> ValueChanged { get; set; }
+    [Parameter] public string? Label { get; set; }
+    [Parameter] public string? Style { get; set; }
+    [Parameter] public bool Disabled { get; set; }
+
+    private RefOption? _selected;
+
+    private bool IsUnknown => _selected is null && !string.IsNullOrWhiteSpace(Value);
+
+    protected override void OnParametersSet() => _selected = Web.Find(Kind, Value);
+
+    private Task<IEnumerable<RefOption>> SearchAsync(string text, CancellationToken cancellationToken) => Task.FromResult(Web.Search(Kind, text));
+
+    private async Task OnSelected(RefOption? option)
+    {
+        _selected = option;
+        await ValueChanged.InvokeAsync(option?.Ref);
+    }
+}

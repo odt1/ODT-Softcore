@@ -1,0 +1,436 @@
+// Changes to vanilla recipes (Crafting.CraftChanges). See README for the format and the order operations run in.
+{
+  "Crafts": [
+    {
+      "Recipe": "5d93b91286f77467310ca15d",
+      "Product": "BARTER_TOILET_PAPER",
+      "Note": "toilet paper craft was too good",
+      "Count": 1
+    },
+    {
+      "Recipe": "5df8fe0deddb880fd56f2d7d",
+      "Product": "BARTER_CLIN_WINDOW_CLEANER",
+      "Count": 4
+    },
+    {
+      "Recipe": "6012ea1a01328b2dec3c1a9d",
+      "Product": "BARTER_PARACORD",
+      "Count": 2
+    },
+    {
+      "Recipe": "5dcfe2582f9b3d566c7af977",
+      "Product": "BARTER_CORRUGATED_HOSE",
+      "AllCounts": 1,
+      "Count": 1
+    },
+    {
+      "Recipe": "600ab813d19f85018a7489c4",
+      "Product": "BARTER_WATER_FILTER",
+      "Need": {
+        "BARTER_GAS_MASK_AIR_FILTER": 2
+      }
+    },
+    {
+      "Recipe": "67f4ec82690e0a541a021d3d",
+      "Product": "DRINK_EMERGENCY_WATER_RATION",
+      "Note": "4.1 has 2 recipes for this product; pinned to the first (WaterCollector), the one 3.11's first-match lookup picks on 4.1 data. Others: 61c77cc6fcc1673f08540e9b (Kitchen)",
+      "Count": 3
+    },
+    {
+      "Recipe": "629e1b3a0694b45420210cad",
+      "Product": "BARTER_CAN_OF_MAJAICA_COFFEE_BEANS",
+      "Count": 3
+    },
+    {
+      "Recipe": "67f4ebb7d0fb51b8c705e80e",
+      "Product": "DRINK_BOTTLE_OF_WATER_06L",
+      "Note": "4.1 has 2 recipes for this product; pinned to the first (WaterCollector), the one 3.11's first-match lookup picks on 4.1 data. Others: 5dc1f4d9e078d303d91b44c7 (Kitchen)",
+      "Count": 16
+    },
+    {
+      "Recipe": "6012ee7e44a0465ee67a58de",
+      "Product": "STIM_MULE_STIMULANT_INJECTOR",
+      "Count": 2
+    },
+    {
+      "Recipe": "64b6b5c1c3abf20a9660daad",
+      "Product": "STIM_ETGCHANGE_REGENERATIVE_STIMULANT_INJECTOR",
+      "Need": {
+        "MEDICAL_CALOKB_HEMOSTATIC_APPLICATOR": 2
+      },
+      "Count": 2
+    },
+    {
+      "Recipe": "615c3d27966c85458e4c49cf",
+      "Product": "MEDKIT_AFAK_TACTICAL_INDIVIDUAL_FIRST_AID_KIT",
+      "Need": {
+        "MEDKIT_IFAK_INDIVIDUAL_FIRST_AID_KIT": 1
+      },
+      "Swap": {
+        "MEDICAL_ARMY_BANDAGE": "MEDICAL_CALOKB_HEMOSTATIC_APPLICATOR"
+      }
+    },
+    {
+      "Recipe": "5ede0053879619077751cff1",
+      "Product": "MEDICAL_SURV12_FIELD_SURGICAL_KIT",
+      "Note": "two CMS kits instead of a Surv12",
+      "Need": {
+        "MEDICAL_SURV12_FIELD_SURGICAL_KIT": 2
+      },
+      "Swap": {
+        "MEDICAL_SURV12_FIELD_SURGICAL_KIT": "MEDICAL_CMS_SURGICAL_KIT"
+      }
+    },
+    {
+      "Recipe": "5eeca8e327ccd70521107fdc",
+      "Product": "BARTER_PORTABLE_DEFIBRILLATOR",
+      "Need": {
+        "BARTER_PORTABLE_POWERBANK": 4
+      }
+    },
+    {
+      "Recipe": "600abc08e4022c380a7260a8",
+      "Product": "BARTER_LEDX_SKIN_TRANSILLUMINATOR",
+      "AllCounts": 1
+    },
+    {
+      "Recipe": "619eb0eb56579138ec08fed8",
+      "Product": "MEDICAL_CMS_SURGICAL_KIT",
+      "Need": {
+        "BARTER_MEDICAL_TOOLS": 2
+      }
+    },
+    {
+      "Recipe": "5d78d8a03fe9fc21602e16be",
+      "Product": "MEDKIT_GRIZZLY_MEDICAL_KIT",
+      "Count": 1
+    },
+    {
+      "Recipe": "5ede0502879619077751d00a",
+      "Product": "STIM_SJ6_TGLABS_COMBAT_STIMULANT_INJECTOR",
+      "Count": 3
+    },
+    {
+      "Recipe": "62a112fec1cce91d2c46a06e",
+      "Product": "INFO_TOPOGRAPHIC_SURVEY_MAPS",
+      "Count": 2
+    },
+    {
+      "Recipe": "62a116282c5e0c325b62d5ec",
+      "Product": "INFO_MILITARY_FLASH_DRIVE",
+      "Swap": {
+        "INFO_SECURE_FLASH_DRIVE": "BARTER_VPX_FLASH_STORAGE_MODULE"
+      },
+      "AllCounts": 1,
+      "Count": 1,
+      "AreaLevel": 2
+    },
+    {
+      "Recipe": "5e58e0c286f7740ba7486ca3",
+      "Product": "INFO_INTELLIGENCE_FOLDER",
+      "Need": {
+        "INFO_MILITARY_FLASH_DRIVE": 1
+      }
+    },
+    {
+      "Recipe": "5eda0ad40699b81bb9142aae",
+      "Product": "BARTER_VPX_FLASH_STORAGE_MODULE",
+      "AllCounts": 2
+    },
+    {
+      "Recipe": "5ed9ff023a68ec264e5233c2",
+      "Product": "BARTER_VIRTEX_PROGRAMMABLE_PROCESSOR",
+      "Need": {
+        "BARTER_MILITARY_CIRCUIT_BOARD": 1
+      }
+    },
+    {
+      "Recipe": "5eeca812c4c989140245ae0c",
+      "Product": "BARTER_GRAPHICS_CARD",
+      "Need": {
+        "BARTER_VPX_FLASH_STORAGE_MODULE": 1,
+        "BARTER_PC_CPU": 1,
+        "BARTER_PRINTED_CIRCUIT_BOARD": 1
+      },
+      "Swap": {
+        "BARTER_VPX_FLASH_STORAGE_MODULE": "BARTER_VIRTEX_PROGRAMMABLE_PROCESSOR"
+      }
+    },
+    {
+      "Recipe": "6002ed409f2c60461a2d0f5a",
+      "Product": "BARTER_MILITARY_CIRCUIT_BOARD",
+      "Count": 2
+    },
+    {
+      "Recipe": "60048c82a7903e00382d9593",
+      "Product": "SPECIALSCOPE_FLIR_RS32_2259X_35MM_60HZ_THERMAL_RIFLESCOPE",
+      "Swap": {
+        "INFO_SAS_DRIVE": "SPECIALSCOPE_ARMASIGHT_VULCAN_MG_35X_BRAVO_NIGHT_VISION_SCOPE"
+      },
+      "AllCounts": 1
+    },
+    {
+      "Recipe": "5ee4a093a297eb185236194f",
+      "Product": "BARTER_UHF_RFID_READER",
+      "Note": "quest: Snatch",
+      "Requirements": [
+        {
+          "Area": "IntelligenceCenter",
+          "Level": 2
+        },
+        {
+          "Item": "BARTER_BROKEN_GPHONE_X_SMARTPHONE",
+          "Count": 1
+        },
+        {
+          "Item": "SPECITEM_SIGNAL_JAMMER",
+          "Count": 1
+        },
+        {
+          "Tool": "BARTER_FLAT_SCREWDRIVER_LONG"
+        },
+        {
+          "Tool": "BARTER_FLAT_SCREWDRIVER"
+        },
+        {
+          "Quest": "63966fccac6f8f3c677b9d89"
+        }
+      ]
+    },
+    {
+      "Recipe": "61c226d91b8c294cd411c881",
+      "Product": "BARTER_GAS_ANALYZER",
+      "AllCounts": 1
+    },
+    {
+      "Recipe": "5dd3c9c8449c0c31795b0f0b",
+      "Product": "BARTER_GUNPOWDER_HAWK",
+      "Note": "4.1 has 2 recipes for this product; pinned to the first (Workbench), the one 3.11's first-match lookup picks on 4.1 data. Others: 5dd3c5a67da3785e63275437 (Workbench)",
+      "Swap": {
+        "BARTER_CLASSIC_MATCHES": "BARTER_CAN_OF_THERMITE"
+      },
+      "AreaLevel": 2
+    },
+    {
+      "Recipe": "603cf23a420e7f487e175d7f",
+      "Product": "BARTER_SPARK_PLUG",
+      "Count": 4
+    },
+    {
+      "Recipe": "5ffcac4e1285295b7441ee01",
+      "Product": "BARTER_PRINTED_CIRCUIT_BOARD",
+      "Note": "4.1 has 2 recipes for this product; pinned to the first (Workbench), the one 3.11's first-match lookup picks on 4.1 data. Others: 5de951483c52683d810b4a10 (Workbench)",
+      "Swap": {
+        "BARTER_GAS_ANALYZER": "BARTER_GEIGERMULLER_COUNTER"
+      },
+      "Count": 3
+    },
+    {
+      "Recipe": "5ffcacbf24fa2e741e767234",
+      "Product": "BARTER_GEIGERMULLER_COUNTER",
+      "Requirements": [
+        {
+          "Area": "Workbench",
+          "Level": 1
+        },
+        {
+          "Item": "BARTER_GAS_ANALYZER",
+          "Count": 1
+        },
+        {
+          "Tool": "BARTER_TOOLSET"
+        }
+      ]
+    },
+    {
+      "Recipe": "61dc03711bdcfa2f253c9b7c",
+      "Product": "BARTER_GREENBAT_LITHIUM_BATTERY",
+      "Requirements": [
+        {
+          "Area": "Workbench",
+          "Level": 2
+        },
+        {
+          "Item": "BARTER_PORTABLE_POWERBANK",
+          "Count": 1
+        },
+        {
+          "Tool": "BARTER_ROUND_PLIERS"
+        }
+      ],
+      "Count": 2
+    },
+    {
+      "Recipe": "5e66408286f7747b2c2d7786",
+      "Product": "GRENADE_VOG25_KHATTABKA_IMPROVISED_HAND",
+      "AllCounts": 2
+    },
+    {
+      "Recipe": "5df138986c38ba26da0b3a77",
+      "Product": "BARTER_BROKEN_LCD",
+      "AllCounts": 1,
+      "Count": 1
+    },
+    {
+      "Recipe": "600a9bd0189b226f40059751",
+      "Product": "AMMO_23X75_ZVEZDA",
+      "Requirements": [
+        {
+          "Area": "Workbench",
+          "Level": 2
+        },
+        {
+          "Item": "BARTER_GUNPOWDER_EAGLE",
+          "Count": 1
+        },
+        {
+          "Item": "AMMO_23X75_SHRAP10",
+          "Count": 20
+        },
+        {
+          "Item": "GRENADE_ZARYA_STUN",
+          "Count": 2
+        },
+        {
+          "Tool": "BARTER_TOOLSET"
+        },
+        {
+          "Tool": "MULTITOOLS_LEATHERMAN_MULTITOOL"
+        }
+      ],
+      "Count": 20
+    },
+    {
+      "Recipe": "5de95f1c9517b140195ab717",
+      "Product": "BARTER_RECHARGEABLE_BATTERY",
+      "Swap": {
+        "BARTER_PORTABLE_POWERBANK": "BARTER_ELECTRIC_DRILL"
+      }
+    },
+    {
+      "Recipe": "62a11354b552772a0c4ba09e",
+      "Product": "BARTER_CAN_OF_THERMITE",
+      "Swap": {
+        "KEY_DORM_ROOM_308": "KNIFE_BARS_A2607_DAMASCUS"
+      }
+    },
+    {
+      "Recipe": "61c77d465a98404dee40a77c",
+      "Product": "AMMO_45ACP_AP",
+      "Requirements": [
+        {
+          "Area": "Workbench",
+          "Level": 2
+        },
+        {
+          "Item": "AMMO_45ACP_LASERMATCH",
+          "Count": 120
+        },
+        {
+          "Tool": "MULTITOOLS_LEATHERMAN_MULTITOOL"
+        },
+        {
+          "Item": "BARTER_GUNPOWDER_EAGLE",
+          "Count": 1
+        },
+        {
+          "Item": "BARTER_PACK_OF_NAILS",
+          "Count": 1
+        },
+        {
+          "Tool": "BARTER_SET_OF_FILES_MASTER"
+        }
+      ],
+      "Count": 120
+    },
+    {
+      "Recipe": "5d78d81757c9b8484a2bcb99",
+      "Product": "AMMO_556X45_SOST",
+      "Requirements": [
+        {
+          "Area": "Workbench",
+          "Level": 2
+        },
+        {
+          "Item": "AMMO_556X45_HP",
+          "Count": 150
+        },
+        {
+          "Item": "BARTER_GUNPOWDER_EAGLE",
+          "Count": 1
+        },
+        {
+          "Tool": "BARTER_PLIERS_ELITE"
+        }
+      ]
+    },
+    {
+      "Recipe": "5d558968f934db006d2d5b32",
+      "Product": "AMMO_9X18PM_PSTM",
+      "Add": [
+        {
+          "Item": "AMMO_9X18PM_PST",
+          "Count": 140
+        }
+      ]
+    },
+    {
+      "Recipe": "655b5af31273611d2462ab76",
+      "Product": "AMMO_12G_AP20",
+      "Note": "quest: The Huntsman Path - Outcasts",
+      "Requirements": [
+        {
+          "Area": "Workbench",
+          "Level": 2
+        },
+        {
+          "Item": "AMMO_12G_MAGNUM",
+          "Count": 80
+        },
+        {
+          "Item": "AMMO_9X19_AP_63",
+          "Count": 80
+        },
+        {
+          "Tool": "BARTER_NIPPERS"
+        },
+        {
+          "Tool": "BARTER_FLAT_SCREWDRIVER_LONG"
+        },
+        {
+          "Quest": "6179ad0a6e9dd54ac275e3f2"
+        }
+      ]
+    },
+    {
+      "Recipe": "600a9fb7ba91d953182d6a1c",
+      "Product": "BARTER_OFZ_30X165MM_SHELL",
+      "AllCounts": 1
+    },
+    {
+      "Recipe": "5d78f27d115f693ad750d2c6",
+      "Product": "GRENADE_RGD5_HAND",
+      "AllCounts": 1
+    },
+    {
+      "Recipe": "5e37f15386f774299f112a2e",
+      "Product": "GRENADE_ZARYA_STUN",
+      "AllCounts": 1
+    },
+    {
+      "Recipe": "5ffcad24f3fdc212a91d5536",
+      "Product": "AMMO_12G_PIRANHA",
+      "Count": 150
+    },
+    {
+      "Recipe": "655b33429db22d43ab42b704",
+      "Product": "AMMO_545X39_BP",
+      "Count": 180
+    },
+    {
+      "Recipe": "655b4489065b076eb02c4b45",
+      "Product": "AMMO_556X45_M855A1",
+      "Count": 180
+    }
+  ]
+}

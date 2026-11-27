@@ -1,0 +1,246 @@
+// Scav case data (ScavCase section of config.jsonc). See README for the format.
+{
+  "ValueRanges": {
+    "common": {
+      "Min": 1,
+      "Max": 20000
+    },
+    "rare": {
+      "Min": 20001,
+      "Max": 60000
+    },
+    "superrare": {
+      "Min": 60001,
+      "Max": 1200000
+    }
+  },
+  "Recipes": [
+    {
+      "Id": "62710974e71632321e5afd5f",
+      "Note": "vanilla launch: Roubles",
+      "Requirements": [
+        {
+          "Item": "DRINK_BOTTLE_OF_PEVKO_LIGHT_BEER",
+          "Count": 1
+        }
+      ],
+      "Time": 2500,
+      "Common": {
+        "Min": 3,
+        "Max": 3
+      },
+      "Rare": {
+        "Min": 0,
+        "Max": 0
+      },
+      "Superrare": {
+        "Min": 0,
+        "Max": 0
+      }
+    },
+    {
+      "Id": "62710a8c403346379e3de9be",
+      "Note": "vanilla launch: Roubles",
+      "Requirements": [
+        {
+          "Item": "DRINK_BOTTLE_OF_TARKOVSKAYA_VODKA",
+          "Count": 1
+        }
+      ],
+      "Time": 7700,
+      "Common": {
+        "Min": 3,
+        "Max": 4
+      },
+      "Rare": {
+        "Min": 0,
+        "Max": 1
+      },
+      "Superrare": {
+        "Min": 0,
+        "Max": 0
+      }
+    },
+    {
+      "Id": "62710a69adfbd4354d79c58e",
+      "Note": "vanilla launch: Roubles",
+      "Requirements": [
+        {
+          "Item": "DRINK_BOTTLE_OF_DAN_JACKIEL_WHISKEY",
+          "Count": 1
+        }
+      ],
+      "Time": 8100,
+      "Common": {
+        "Min": 4,
+        "Max": 5
+      },
+      "Rare": {
+        "Min": 1,
+        "Max": 2
+      },
+      "Superrare": {
+        "Min": 0,
+        "Max": 0
+      }
+    },
+    {
+      "Id": "6271093e621b0a76055cd61e",
+      "Note": "vanilla launch: Bottle of Fierce Hatchling moonshine",
+      "Requirements": [
+        {
+          "Item": "DRINK_BOTTLE_OF_FIERCE_HATCHLING_MOONSHINE",
+          "Count": 1
+        }
+      ],
+      "Time": 16800,
+      "Common": {
+        "Min": 1,
+        "Max": 3
+      },
+      "Rare": {
+        "Min": 0,
+        "Max": 3
+      },
+      "Superrare": {
+        "Min": 0,
+        "Max": 2
+      }
+    },
+    {
+      "Id": "62710a0e436dcc0b9c55f4ec",
+      "Note": "vanilla launch: Intelligence folder",
+      "Requirements": [
+        {
+          "Item": "INFO_INTELLIGENCE_FOLDER",
+          "Count": 1
+        }
+      ],
+      "Time": 19200,
+      "Common": {
+        "Min": 3,
+        "Max": 3
+      },
+      "Rare": {
+        "Min": 3,
+        "Max": 5
+      },
+      "Superrare": {
+        "Min": 1,
+        "Max": 1
+      }
+    }
+  ],
+  "ParentBlacklist": [
+    "AMMO",
+    "MONEY",
+    "MOB_CONTAINER",
+    "5d52cc5ba4b9367408500062",
+    "RANDOM_LOOT_CONTAINER",
+    "BUILT_IN_INSERTS"
+  ],
+  "RewardClassWhitelist": [
+    "ASSAULT_RIFLE",
+    "AMMO_BOX",
+    "KEY_MECHANICAL",
+    "PISTOL",
+    "THROW_WEAP",
+    "DRINK",
+    "FOOD",
+    "MONEY",
+    "KNIFE",
+    "SHOTGUN",
+    "VEST",
+    "BACKPACK",
+    "MEDICAL",
+    "DRUGS",
+    "MED_KIT",
+    "MULTITOOLS",
+    "AMMO",
+    "ARMOR",
+    "SNIPER_RIFLE",
+    "HEADPHONES",
+    "LAUNCHER",
+    "BATTERY",
+    "ELECTRONICS",
+    "LUBRICANT",
+    "NIGHT_VISION",
+    "JEWELRY",
+    "BUILDING_MATERIAL",
+    "HOUSEHOLD_GOODS",
+    "ASSAULT_CARBINE",
+    "MARKSMAN_RIFLE",
+    "SIMPLE_CONTAINER",
+    "SMG",
+    "TOOL",
+    "INFO",
+    "REPAIR_KITS",
+    "MEDICAL_SUPPLIES",
+    "ARMORED_EQUIPMENT",
+    "SPECIAL_SCOPE",
+    "MACHINE_GUN",
+    "STIMULATOR",
+    "THERMAL_VISION",
+    "KEYCARD",
+    "FUEL",
+    "GRENADE_LAUNCHER",
+    "REVOLVER",
+    "ARMOR_PLATE"
+  ],
+  "RewardItemBlacklist": [
+    "INFO_ENCRYPTED_FLASH_DRIVE",
+    "BARTER_MICROCONTROLLER_BOARD",
+    "BARTER_FARFORWARD_GPS_SIGNAL_AMPLIFIER_UNIT",
+    "BARTER_ADVANCED_CURRENT_CONVERTER",
+    "INFO_SILICON_OPTOELECTRONIC_INTEGRATED_CIRCUITS_TEXTBOOK",
+    "INFO_ADVANCED_ELECTRONIC_MATERIALS_TEXTBOOK",
+    "KEY_BACKUP_HIDEOUT",
+    "SPECITEM_RADIO_REPEATER",
+    "KEY_PRIMORSKY_4648_SKYBRIDGE",
+    "CULTISTAMULET_SACRED_AMULET",
+    "KEY_RUSTED_BLOODY",
+    "MARKOFUNKNOWN_MARK_OF_THE_UNHEARD",
+    "ARMBAND_OF_THE_UNHEARD",
+    "INFO_DECRYPTED_FLASH_DRIVE",
+    "INFO_DOCUMENTS_WITH_DECRYPTED_DATA",
+    "ARMBAND_ARENA",
+    "ARMBAND_ALPHA",
+    "ARMBAND_DEADSKUL",
+    "ARMBAND_TRAIN_HARD",
+    "ARMBAND_KIBA_ARMS",
+    "ARMBAND_RFARMY",
+    "ARMBAND_UNTAR",
+    "KEY_SHATUNS_HIDEOUT",
+    "KEY_GRUMPYS_HIDEOUT",
+    "KEY_VORONS_HIDEOUT",
+    "KEY_LEONS_HIDEOUT",
+    "SPECITEM_THE_EYE_MORTAR_STRIKE_SIGNALING_DEVICE",
+    "BARTER_LOCKED_EQUIPMENT_CRATE_RARE",
+    "BARTER_LOCKED_WEAPON_CRATE_RARE",
+    "BARTER_LOCKED_SUPPLY_CRATE_RARE",
+    "BARTER_LOCKED_VALUABLES_CRATE_RARE",
+    "RANDOMLOOTCONTAINER_ARENA_GEARCRATE_BLUE_OPEN",
+    "RANDOMLOOTCONTAINER_ARENA_WEAPONCRATE_BLUE_OPEN",
+    "RANDOMLOOTCONTAINER_ARENA_JUNKCRATE_BLUE_OPEN",
+    "RANDOMLOOTCONTAINER_ARENA_JEWELRYCRATE_BLUE_OPEN",
+    "BARTER_DOGTAG_BEAR_EOD",
+    "BARTER_DOGTAG_BEAR_TUE",
+    "BARTER_DOGTAG_USEC_EOD",
+    "BARTER_DOGTAG_USEC_TUE",
+    "PLANTINGKITS_TRIPWIRE_INSTALLATION_KIT",
+    "CONTAINER_STREAMER_ITEM_CASE",
+    "FLARE_RSP30_REACTIVE_SIGNAL_CARTRIDGE_SPECIAL_YELLOW",
+    "BARTER_RADAR_STATION_SPARE_PARTS",
+    "BARTER_KOSA_UAV_ELECTRONIC_JAMMING_DEVICE",
+    "BARTER_GARY_ZONT_PORTABLE_ELECTRONIC_WARFARE_DEVICE",
+    "RANDOMLOOTCONTAINER_EVENT_CONTAINER_CONTRABAND_MAIN",
+    "BARTER_CONTRABAND_BOX",
+    "BARTER_SEALED_BOX",
+    "RANDOMLOOTCONTAINER_EVENT_CONTAINER_CONTRABAND_FAKE",
+    "BARTER_LOCKED_CASE",
+    "BARTER_CHRISTMAS_TREE_ORNAMENT_RED",
+    "BARTER_CHRISTMAS_TREE_ORNAMENT_SILVER",
+    "BARTER_CHRISTMAS_TREE_ORNAMENT_VIOLET"
+  ],
+  "MinPriceForBuyable": 10000
+}

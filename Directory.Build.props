@@ -1,0 +1,16 @@
+<Project>
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)..'))" />
+
+  <!--
+    Identity of this mod, shared by Server/ and Client/.
+    Both projects get these as constants in a generated ModInfo class, so ModMetadata and [BepInPlugin] never drift.
+    Install folders are <ModAuthor>-<ModName>: SPT_Runtime/user/mods/... and BepInEx/plugins/...
+  -->
+  <PropertyGroup>
+    <ModName>Softcore</ModName>
+    <ModAuthor>ODT</ModAuthor>
+    <ModGuid>com.odt.softcore</ModGuid>
+    <Version>4.0.0</Version>
+    <ModLicense>MIT</ModLicense>
+  </PropertyGroup>
+</Project>

@@ -1,0 +1,158 @@
+@* One setting of config.jsonc: label, help, control by type, and buttons to undo the edit or go back to the Softcore default. *@
+@using System.Globalization
+@inject DraftSession Session
+
+<div class="sc-setting @(Pending ? "sc-pending" : "") @(Active ? "" : "sc-inactive")">
+    <div class="sc-setting-text">
+        <div class="sc-setting-label">
+            @Field.Label
+            @if (Pending)
+            {
+                <MudChip T="string" Size="Size.Small" Color="Color.Warning" Variant="Variant.Text">edited</MudChip>
+            }
+            @if (NonDefault)
+            {
+                <MudTooltip Text="@($"Softcore default: {Field.Format(Default)}")">
+                    <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined">not default</MudChip>
+                </MudTooltip>
+            }
+            @if (ShowPath)
+            {
+                <span class="sc-ref">@Field.Path</span>
+            }
+        </div>
+        @if (Field.Help is { } help)
+        {
+            <div class="sc-help">@help</div>
+        }
+        @if (!Active && InactiveReason is { } reason)
+        {
+            <div class="sc-help sc-reason">No effect now: @reason</div>
+        }
+    </div>
+
+    <div class="sc-setting-control">
+        @switch (Field.Kind)
+        {
+            case SettingKind.Bool:
+                <MudSwitch T="bool" Value="@((bool)Value!)" ValueChanged="@(value => Set(value))" Color="Color.Primary">@((bool)Value! ? "On" : "Off")</MudSwitch>
+                break;
+            case SettingKind.Int:
+                <MudNumericField T="int" Value="@((int)Value!)" ValueChanged="@(value => Set(value))" Min="IntMin" Max="IntMax" Culture="CultureInfo.InvariantCulture"
+                                 Adornment="@UnitAdornment" AdornmentText="@Field.Unit" Variant="Variant.Outlined" Margin="Margin.Dense" Class="sc-number" />
+                break;
+            case SettingKind.Double:
+                <MudNumericField T="double" Value="@((double)Value!)" ValueChanged="@(value => Set(value))" Min="DoubleMin" Max="DoubleMax" Culture="CultureInfo.InvariantCulture"
+                                 Adornment="@UnitAdornment" AdornmentText="@Field.Unit" Variant="Variant.Outlined" Margin="Margin.Dense" Class="sc-number" />
+                break;
+            case SettingKind.NullableInt:
+            case SettingKind.NullableDouble:
+                <MudSwitch T="bool" Value="@(Value is not null)" ValueChanged="@(on => Set(on ? Fallback() : null))" Color="Color.Primary">@(Value is null ? "Vanilla" : "Change")</MudSwitch>
+                @if (Value is int number)
+                {
+                    <MudNumericField T="int" Value="@number" ValueChanged="@(value => Set((int?)value))" Min="IntMin" Max="IntMax" Culture="CultureInfo.InvariantCulture"
+                                     Adornment="@UnitAdornment" AdornmentText="@Field.Unit" Variant="Variant.Outlined" Margin="Margin.Dense" Class="sc-number" />
+                }
+                else if (Value is double real)
+                {
+                    <MudNumericField T="double" Value="@real" ValueChanged="@(value => Set((double?)value))" Min="DoubleMin" Max="DoubleMax" Culture="CultureInfo.InvariantCulture"
+                                     Adornment="@UnitAdornment" AdornmentText="@Field.Unit" Variant="Variant.Outlined" Margin="Margin.Dense" Class="sc-number" />
+                }
+                break;
+            case SettingKind.IntRange:
+                var range = (IntRange)Value!;
+                <MudNumericField T="int" Label="From" Value="@range.Min" ValueChanged="@(value => Set(range with { Min = value, Max = Math.Max(value, range.Max) }))" Min="IntMin" Max="IntMax"
+                                 Variant="Variant.Outlined" Margin="Margin.Dense" Class="sc-range" />
+                <MudNumericField T="int" Label="To" Value="@range.Max" ValueChanged="@(value => Set(range with { Max = value, Min = Math.Min(value, range.Min) }))" Min="IntMin" Max="IntMax"
+                                 Variant="Variant.Outlined" Margin="Margin.Dense" Class="sc-range" />
+                break;
+        }
+
+        <div style="width:108px; display:flex; justify-content:flex-end">
+            @if (Field.Data is { } data && Session.File(data) is { } file)
+            {
+                <MudTooltip Text="@($"Edit the {file.Title.ToLowerInvariant()} it uses")">
+                    <MudIconButton Icon="@Icons.Material.Filled.EditNote" Size="Size.Small" Href="@file.Page" />
+                </MudTooltip>
+            }
+            @if (Pending)
+            {
+                <MudTooltip Text="@($"Undo: back to the saved value, {Field.Format(Saved)}")">
+                    <MudIconButton Icon="@Icons.Material.Filled.Undo" Size="Size.Small" OnClick="@(() => Set(Saved))" />
+                </MudTooltip>
+            }
+            @if (NonDefault)
+            {
+                <MudTooltip Text="@($"Back to the Softcore default, {Field.Format(Default)}")">
+                    <MudIconButton Icon="@Icons.Material.Filled.SettingsBackupRestore" Size="Size.Small" OnClick="@(() => Set(Default))" />
+                </MudTooltip>
+            }
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public SettingField Field { get; set; } = default!;
+
+    /// <summary>Show the config.jsonc path (search results, where the section isn't obvious).</summary>
+    [Parameter] public bool ShowPath { get; set; }
+
+    private SoftcoreConfig Config => Session.Config.Value;
+    private object? Value => Field.Get(Config);
+    private object? Saved => Field.Get(Session.Config.Saved);
+    private object? Default => Field.Get(DraftSession.Defaults);
+    private bool Pending => !Equals(Value, Saved);
+    private bool NonDefault => !Equals(Value, Default);
+    private bool Active => SettingsCatalog.IsActive(Field, Config);
+
+    private int IntMin => Field.Min is { } min ? (int)min : int.MinValue;
+    private int IntMax => Field.Max is { } max ? (int)max : int.MaxValue;
+    private double DoubleMin => Field.Min ?? double.MinValue;
+    private double DoubleMax => Field.Max ?? double.MaxValue;
+    private Adornment UnitAdornment => Field.Unit is null ? Adornment.None : Adornment.End;
+
+    private string? InactiveReason
+    {
+        get
+        {
+            if (!Config.General.Enabled)
+            {
+                return "Softcore is off (General).";
+            }
+
+            if (!Field.IsSectionSwitch && SettingsCatalog.Section(Field.Section) is { } section && section.EnabledField.Get(Config) is false)
+            {
+                return $"{section.Title} is off.";
+            }
+
+            for (var current = Field; current.DependsOnPath is not null && SettingsCatalog.Field(current.DependsOnPath) is { } dependency; current = dependency)
+            {
+                if ((dependency.Get(Config) is true) == current.DependsOnInverted)
+                {
+                    return $"needs \"{dependency.Label}\" {(current.DependsOnInverted ? "off" : "on")}.";
+                }
+            }
+
+            return null;
+        }
+    }
+
+    /// <summary>Value a nullable setting gets when switched from vanilla to changed.</summary>
+    private object Fallback()
+    {
+        var known = Default ?? Saved;
+        if (known is not null)
+        {
+            return known;
+        }
+
+        var start = Field.Min ?? 1;
+        return Field.Kind == SettingKind.NullableInt ? (int)start : start;
+    }
+
+    private void Set(object? value)
+    {
+        lock (DraftSession.SyncRoot) { Field.Set(Session.Config.Value, value); }
+        Session.NotifyChanged();
+    }
+}

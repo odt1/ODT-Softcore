@@ -1,0 +1,50 @@
+// Handbook price overrides (Economy.HandbookPriceFixes). See README for the format.
+{
+  "HandbookPrices": [
+    {
+      "Item": "VISORS_ROUND_FRAME_SUNGLASSES",
+      "Price": 15420,
+      "Note": "3084 x5, 4.1 vanilla handbook 3084"
+    },
+    {
+      "Item": "AMMO_40MMRU_VOG25",
+      "Price": 33750,
+      "Note": "6750 x5, 4.1 vanilla handbook 6750"
+    },
+    {
+      "Item": "VISORS_ANTIFRAGMENTATION_GLASSES",
+      "Price": 4362,
+      "Note": "2181 x2, 4.1 vanilla handbook 2181"
+    },
+    {
+      "Item": "BACKPACK_LOLKEK_3F_TRANSFER_TOURIST",
+      "Price": 36000,
+      "Note": "18000 x2, 4.1 vanilla handbook 18000"
+    },
+    {
+      "Item": "FOOD_EMELYA_RYE_CROUTONS",
+      "Price": 1500,
+      "Note": "4.1 vanilla handbook 2980"
+    },
+    {
+      "Item": "FOOD_RYE_CROUTONS",
+      "Price": 2000,
+      "Note": "4.1 vanilla handbook 3128"
+    },
+    {
+      "Item": "INFO_INTELLIGENCE_FOLDER",
+      "Price": 588000,
+      "Note": "4.1 vanilla handbook 69000"
+    },
+    {
+      "Item": "INFO_MILITARY_FLASH_DRIVE",
+      "Price": 224400,
+      "Note": "4.1 vanilla handbook 60000"
+    },
+    {
+      "Item": "BARTER_CASE_KEY",
+      "Price": 650480,
+      "Note": "Skier contraband case key, 32524 x20, 4.1 vanilla handbook 32524"
+    }
+  ]
+}

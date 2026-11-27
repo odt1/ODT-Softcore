@@ -1,0 +1,158 @@
+// Item data (Miscellaneous section, Progression.BiggerStash and Progression.BiggerSecureContainers). See README for the format.
+{
+  "Grids": {
+    "SecureContainers": [
+      {
+        "Item": "SECURE_WAIST_POUCH",
+        "CellsH": 4,
+        "CellsV": 2
+      },
+      {
+        "Item": "SECURE_CONTAINER_ALPHA",
+        "CellsH": 3,
+        "CellsV": 3
+      },
+      {
+        "Item": "SECURE_CONTAINER_BETA",
+        "CellsH": 4,
+        "CellsV": 3
+      },
+      {
+        "Item": "SECURE_CONTAINER_EPSILON",
+        "CellsH": 5,
+        "CellsV": 3
+      },
+      {
+        "Item": "SECURE_CONTAINER_GAMMA",
+        "CellsH": 5,
+        "CellsV": 4
+      },
+      {
+        "Item": "SECURE_CONTAINER_GAMMA_TUE",
+        "CellsH": 5,
+        "CellsV": 4,
+        "Note": "Unheard edition Gamma, swapped for a normal Gamma at the cultist circle; same size as Gamma"
+      },
+      {
+        "Item": "SECURE_CONTAINER_KAPPA",
+        "CellsH": 5,
+        "CellsV": 5
+      },
+      {
+        "Item": "SECURE_CONTAINER_KAPPA_DESECRATED",
+        "CellsH": 5,
+        "CellsV": 5,
+        "Note": "What the cultist circle turns a Kappa into; same size as Kappa"
+      }
+    ],
+    "HideoutContainers": [
+      {
+        "Item": "CONTAINER_MEDICINE_CASE",
+        "CellsH": 10,
+        "CellsV": 10
+      },
+      {
+        "Item": "CONTAINER_MR_HOLODILNICK_THERMAL_BAG",
+        "CellsH": 10,
+        "CellsV": 10
+      },
+      {
+        "Item": "CONTAINER_MAGAZINE_CASE",
+        "CellsH": 10,
+        "CellsV": 7
+      },
+      {
+        "Item": "CONTAINER_ITEM_CASE",
+        "CellsH": 10,
+        "CellsV": 10
+      },
+      {
+        "Item": "CONTAINER_WEAPON_CASE",
+        "CellsH": 6,
+        "CellsV": 15,
+        "Note": "3.11 config comment said 6x10, its code set 6x15"
+      },
+      {
+        "Item": "CONTAINER_KEY_TOOL",
+        "CellsH": 5,
+        "CellsV": 5
+      },
+      {
+        "Item": "CONTAINER_THICC_WEAPON_CASE",
+        "CellsH": 14,
+        "CellsV": 15
+      }
+    ],
+    "Stashes": [
+      {
+        "Item": "STASH_STANDARD_STASH_10X30",
+        "CellsV": 50
+      },
+      {
+        "Item": "STASH_LEFT_BEHIND_STASH_10X40",
+        "CellsV": 100
+      },
+      {
+        "Item": "STASH_PREPARE_FOR_ESCAPE_STASH_10X50",
+        "CellsV": 150
+      },
+      {
+        "Item": "STASH_EDGE_OF_DARKNESS_STASH_10X68",
+        "CellsV": 200
+      },
+      {
+        "Item": "STASH_THE_UNHEARD_EDITION_STASH_10X72",
+        "CellsV": 250
+      }
+    ]
+  },
+  "StackSizes": [
+    {
+      "Item": "MONEY_ROUBLES",
+      "Size": 1000000
+    },
+    {
+      "Item": "MONEY_EUROS",
+      "Size": 100000
+    },
+    {
+      "Item": "MONEY_DOLLARS",
+      "Size": 100000
+    },
+    {
+      "Item": "MONEY_GP_COIN",
+      "Size": 100
+    }
+  ],
+  "SpecialSlotPockets": [
+    "POCKETS_1X4_SPECIAL",
+    "POCKETS_1X4_TUE"
+  ],
+  "SpecialSlotSmallCases": [
+    "CONTAINER_DOGTAG_CASE",
+    "CONTAINER_INJECTOR_CASE",
+    "CONTAINER_KEY_TOOL",
+    "CONTAINER_KEYCARD_HOLDER_CASE",
+    "CONTAINER_SIMPLE_WALLET",
+    "CONTAINER_WZ_WALLET"
+  ],
+  "SiccExtraItems": [
+    "CONTAINER_KEY_TOOL"
+  ],
+  "ExaminedExceptions": {
+    "Classes": [
+      "BUILT_IN_INSERTS",
+      "MAGAZINE",
+      "CYLINDER_MAGAZINE",
+      "ARMOR_PLATE"
+    ],
+    "Items": [
+      "BARTER_DOGTAG_BEAR_EOD",
+      "BARTER_DOGTAG_BEAR_TUE",
+      "BARTER_DOGTAG_USEC_EOD",
+      "BARTER_DOGTAG_USEC_TUE",
+      "BARTER_DOGTAG_USEC",
+      "BARTER_DOGTAG_BEAR"
+    ]
+  }
+}

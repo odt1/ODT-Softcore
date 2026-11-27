@@ -1,0 +1,618 @@
+// Recipes Softcore adds (Crafting.NewRecipes; group "containers" belongs to Progression.ProgressiveSecureContainers). See README.
+{
+  "Recipes": [
+    {
+      "Id": "63da4dbee8fa73e22500001a",
+      "Group": "containers",
+      "Area": "Workbench",
+      "Product": "SECURE_CONTAINER_ALPHA",
+      "Count": 1,
+      "Time": 5600,
+      "NeedFuel": true,
+      "Note": "alpha; time is divided by Hideout.CraftSpeed, as in 3.11",
+      "Requirements": [
+        {
+          "Area": "Workbench",
+          "Level": 1
+        },
+        {
+          "Item": "LOCKABLECONTAINER_PISTOL_CASE",
+          "Count": 2
+        },
+        {
+          "Item": "CONTAINER_SIMPLE_WALLET",
+          "Count": 2
+        },
+        {
+          "Item": "CONTAINER_DOGTAG_CASE",
+          "Count": 2
+        },
+        {
+          "Item": "INFO_SECURE_FLASH_DRIVE",
+          "Count": 2
+        }
+      ]
+    },
+    {
+      "Id": "63da4dbee8fa73e22500001b",
+      "Group": "containers",
+      "Area": "Workbench",
+      "Product": "SECURE_CONTAINER_BETA",
+      "Count": 1,
+      "Time": 10800,
+      "NeedFuel": true,
+      "Note": "beta; time is divided by Hideout.CraftSpeed, as in 3.11",
+      "Requirements": [
+        {
+          "Area": "Workbench",
+          "Level": 1
+        },
+        {
+          "Item": "SECURE_CONTAINER_ALPHA",
+          "Count": 2
+        },
+        {
+          "Item": "CONTAINER_AMMUNITION_CASE",
+          "Count": 2
+        },
+        {
+          "Item": "CONTAINER_DOCUMENTS_CASE",
+          "Count": 2
+        },
+        {
+          "Item": "INFO_MILITARY_FLASH_DRIVE",
+          "Count": 2
+        }
+      ]
+    },
+    {
+      "Id": "63da4dbee8fa73e22500001c",
+      "Group": "containers",
+      "Area": "Workbench",
+      "Product": "SECURE_CONTAINER_EPSILON",
+      "Count": 1,
+      "Time": 35000,
+      "NeedFuel": true,
+      "Note": "epsilon; time is divided by Hideout.CraftSpeed, as in 3.11",
+      "Requirements": [
+        {
+          "Area": "Workbench",
+          "Level": 2
+        },
+        {
+          "Item": "SECURE_CONTAINER_BETA",
+          "Count": 2
+        },
+        {
+          "Item": "CONTAINER_MAGAZINE_CASE",
+          "Count": 2
+        },
+        {
+          "Item": "CONTAINER_KEY_TOOL",
+          "Count": 2
+        },
+        {
+          "Item": "CONTAINER_KEYCARD_HOLDER_CASE",
+          "Count": 2
+        },
+        {
+          "Item": "INFO_SECURE_MAGNETIC_TAPE_CASSETTE",
+          "Count": 2
+        }
+      ]
+    },
+    {
+      "Id": "63da4dbee8fa73e22500001d",
+      "Group": "containers",
+      "Area": "Workbench",
+      "Product": "SECURE_CONTAINER_GAMMA",
+      "Count": 1,
+      "Time": 61200,
+      "NeedFuel": true,
+      "Note": "gamma; time is divided by Hideout.CraftSpeed, as in 3.11",
+      "Requirements": [
+        {
+          "Area": "Workbench",
+          "Level": 3
+        },
+        {
+          "Item": "SECURE_CONTAINER_EPSILON",
+          "Count": 2
+        },
+        {
+          "Item": "CONTAINER_GRENADE_CASE",
+          "Count": 2
+        },
+        {
+          "Item": "CONTAINER_MONEY_CASE",
+          "Count": 2
+        },
+        {
+          "Item": "CONTAINER_SICC",
+          "Count": 2
+        },
+        {
+          "Item": "CONTAINER_INJECTOR_CASE",
+          "Count": 2
+        },
+        {
+          "Item": "BARTER_MICROCONTROLLER_BOARD",
+          "Count": 2
+        }
+      ]
+    },
+    {
+      "Id": "63da4dbee8fa73e225000001",
+      "Group": "crafts",
+      "Area": "MedStation",
+      "Product": "BARTER_OPHTHALMOSCOPE",
+      "Count": 1,
+      "Time": 105,
+      "NeedFuel": false,
+      "Note": "Ophthalmoscope",
+      "Requirements": [
+        {
+          "Area": "MedStation",
+          "Level": 3
+        },
+        {
+          "Item": "BARTER_GREENBAT_LITHIUM_BATTERY",
+          "Count": 1
+        },
+        {
+          "Item": "BARTER_MEDICAL_TOOLS",
+          "Count": 2
+        },
+        {
+          "Item": "FLASHLIGHT_ULTRAFIRE_WF501B",
+          "Count": 1
+        },
+        {
+          "Item": "SPECITEM_WIFI_CAMERA",
+          "Count": 1
+        },
+        {
+          "Item": "BARTER_DUCT_TAPE",
+          "Count": 1
+        }
+      ]
+    },
+    {
+      "Id": "63da4dbee8fa73e225000002",
+      "Group": "crafts",
+      "Area": "MedStation",
+      "Product": "STIM_ZAGUSTIN_HEMOSTATIC_DRUG_INJECTOR",
+      "Count": 3,
+      "Time": 105,
+      "NeedFuel": false,
+      "Note": "Zagustin",
+      "Requirements": [
+        {
+          "Area": "MedStation",
+          "Level": 3
+        },
+        {
+          "Item": "STIM_PROPITAL_REGENERATIVE_STIMULANT_INJECTOR",
+          "Count": 2
+        },
+        {
+          "Item": "MEDICAL_CALOKB_HEMOSTATIC_APPLICATOR",
+          "Count": 1
+        },
+        {
+          "Item": "STIM_AHF1M_STIMULANT_INJECTOR",
+          "Count": 1
+        }
+      ]
+    },
+    {
+      "Id": "63da4dbee8fa73e225000003",
+      "Group": "crafts",
+      "Area": "MedStation",
+      "Product": "STIM_OBDOLBOS_COCKTAIL_INJECTOR",
+      "Count": 8,
+      "Time": 564,
+      "NeedFuel": false,
+      "Note": "Obdolbos; Did you always want to run your own meth lab in Tarkov? Now you can.",
+      "Requirements": [
+        {
+          "Area": "MedStation",
+          "Level": 3
+        },
+        {
+          "Item": "STIM_SJ1_TGLABS_COMBAT_STIMULANT_INJECTOR",
+          "Count": 1
+        },
+        {
+          "Item": "BARTER_FUEL_CONDITIONER",
+          "Count": 1
+        },
+        {
+          "Item": "BARTER_SMOKED_CHIMNEY_DRAIN_CLEANER",
+          "Count": 1
+        },
+        {
+          "Item": "DRINK_BOTTLE_OF_PEVKO_LIGHT_BEER",
+          "Count": 1
+        },
+        {
+          "Item": "DRINK_BOTTLE_OF_TARKOVSKAYA_VODKA",
+          "Count": 1
+        },
+        {
+          "Item": "DRINK_BOTTLE_OF_DAN_JACKIEL_WHISKEY",
+          "Count": 1
+        },
+        {
+          "Item": "DRINK_BOTTLE_OF_FIERCE_HATCHLING_MOONSHINE",
+          "Count": 1
+        },
+        {
+          "Tool": "BARTER_FP100_FILTER_ABSORBER"
+        }
+      ]
+    },
+    {
+      "Id": "63da4dbee8fa73e225000004",
+      "Group": "crafts",
+      "Area": "MedStation",
+      "Product": "MEDICAL_CALOKB_HEMOSTATIC_APPLICATOR",
+      "Count": 2,
+      "Time": 48,
+      "NeedFuel": false,
+      "Note": "CALOK",
+      "Requirements": [
+        {
+          "Area": "MedStation",
+          "Level": 2
+        },
+        {
+          "Item": "BARTER_PACK_OF_SODIUM_BICARBONATE",
+          "Count": 1
+        },
+        {
+          "Item": "DRUGS_VASELINE_BALM",
+          "Count": 1
+        }
+      ]
+    },
+    {
+      "Id": "63da4dbee8fa73e225000005",
+      "Group": "crafts",
+      "Area": "MedStation",
+      "Product": "STIM_ADRENALINE_INJECTOR",
+      "Count": 1,
+      "Time": 23,
+      "NeedFuel": false,
+      "Note": "Adrenaline",
+      "Requirements": [
+        {
+          "Area": "MedStation",
+          "Level": 2
+        },
+        {
+          "Item": "DRINK_CAN_OF_HOT_ROD_ENERGY",
+          "Count": 3
+        },
+        {
+          "Item": "MEDKIT_AI2",
+          "Count": 1
+        }
+      ]
+    },
+    {
+      "Id": "63da4dbee8fa73e225000006",
+      "Group": "crafts",
+      "Area": "MedStation",
+      "Product": "STIM_3BTG_STIMULANT_INJECTOR",
+      "Count": 2,
+      "Time": 31,
+      "NeedFuel": false,
+      "Note": "ThreebTG",
+      "Requirements": [
+        {
+          "Area": "MedStation",
+          "Level": 3
+        },
+        {
+          "Item": "STIM_ADRENALINE_INJECTOR",
+          "Count": 1
+        },
+        {
+          "Item": "BARTER_BOTTLE_OF_HYDROGEN_PEROXIDE",
+          "Count": 1
+        },
+        {
+          "Item": "FOOD_ALYONKA_CHOCOLATE_BAR",
+          "Count": 1
+        }
+      ]
+    },
+    {
+      "Id": "63da4dbee8fa73e225000007",
+      "Group": "crafts",
+      "Area": "MedStation",
+      "Product": "STIM_AHF1M_STIMULANT_INJECTOR",
+      "Count": 1,
+      "Time": 47,
+      "NeedFuel": false,
+      "Note": "AHF1",
+      "Requirements": [
+        {
+          "Area": "MedStation",
+          "Level": 2
+        },
+        {
+          "Item": "DRUGS_AUGMENTIN_ANTIBIOTIC_PILLS",
+          "Count": 1
+        },
+        {
+          "Item": "DRUGS_MORPHINE_INJECTOR",
+          "Count": 1
+        }
+      ]
+    },
+    {
+      "Id": "63da4dbee8fa73e225000008",
+      "Group": "crafts",
+      "Area": "Kitchen",
+      "Product": "BARTER_BOTTLE_OF_OLOLO_MULTIVITAMINS",
+      "Count": 3,
+      "Time": 71,
+      "NeedFuel": false,
+      "Note": "OLOLO",
+      "Requirements": [
+        {
+          "Area": "Kitchen",
+          "Level": 3
+        },
+        {
+          "Item": "DRINK_PACK_OF_GRAND_JUICE",
+          "Count": 1
+        },
+        {
+          "Item": "DRINK_PACK_OF_VITA_JUICE",
+          "Count": 1
+        },
+        {
+          "Item": "DRINK_PACK_OF_APPLE_JUICE",
+          "Count": 1
+        },
+        {
+          "Item": "DRINK_CAN_OF_ICE_GREEN_TEA",
+          "Count": 1
+        },
+        {
+          "Item": "DRINK_PACK_OF_RUSSIAN_ARMY_PINEAPPLE_JUICE",
+          "Count": 1
+        },
+        {
+          "Item": "DRUGS_ANALGIN_PAINKILLERS",
+          "Count": 1
+        },
+        {
+          "Tool": "BARTER_WATER_FILTER"
+        },
+        {
+          "Tool": "BARTER_ANTIQUE_TEAPOT"
+        }
+      ]
+    },
+    {
+      "Id": "63da4dbee8fa73e225000009",
+      "Group": "crafts",
+      "Area": "MedStation",
+      "Product": "STIM_L1_NOREPINEPHRINE_INJECTOR",
+      "Count": 1,
+      "Time": 71,
+      "NeedFuel": false,
+      "Note": "L1",
+      "Requirements": [
+        {
+          "Area": "MedStation",
+          "Level": 3
+        },
+        {
+          "Item": "STIM_ADRENALINE_INJECTOR",
+          "Count": 1
+        },
+        {
+          "Item": "STIM_SJ6_TGLABS_COMBAT_STIMULANT_INJECTOR",
+          "Count": 1
+        }
+      ]
+    },
+    {
+      "Id": "63da4dbee8fa73e225000010",
+      "Group": "crafts",
+      "Area": "MedStation",
+      "Product": "STIM_3BTG_STIMULANT_INJECTOR",
+      "Count": 2,
+      "Time": 31,
+      "NeedFuel": false,
+      "Disabled": true,
+      "Note": "P22; defined in 3.11 but never registered (not in additionalCraftingRecipes)",
+      "Requirements": [
+        {
+          "Area": "MedStation",
+          "Level": 3
+        },
+        {
+          "Item": "STIM_ADRENALINE_INJECTOR",
+          "Count": 1
+        },
+        {
+          "Item": "BARTER_BOTTLE_OF_HYDROGEN_PEROXIDE",
+          "Count": 1
+        },
+        {
+          "Item": "FOOD_ALYONKA_CHOCOLATE_BAR",
+          "Count": 1
+        }
+      ]
+    },
+    {
+      "Id": "63da4dbee8fa73e225000011",
+      "Group": "crafts",
+      "Area": "MedStation",
+      "Product": "STIM_TRIMADOL_STIMULANT_INJECTOR",
+      "Count": 2,
+      "Time": 52,
+      "NeedFuel": false,
+      "Note": "Trimadol",
+      "Requirements": [
+        {
+          "Area": "MedStation",
+          "Level": 3
+        },
+        {
+          "Item": "STIM_3BTG_STIMULANT_INJECTOR",
+          "Count": 1
+        },
+        {
+          "Item": "STIM_L1_NOREPINEPHRINE_INJECTOR",
+          "Count": 1
+        }
+      ]
+    },
+    {
+      "Id": "63da4dbee8fa73e225000012",
+      "Group": "crafts",
+      "Area": "MedStation",
+      "Product": "STIM_MELDONIN_INJECTOR",
+      "Count": 2,
+      "Time": 39,
+      "NeedFuel": false,
+      "Note": "Meldonin",
+      "Requirements": [
+        {
+          "Area": "MedStation",
+          "Level": 3
+        },
+        {
+          "Item": "STIM_L1_NOREPINEPHRINE_INJECTOR",
+          "Count": 1
+        },
+        {
+          "Item": "STIM_MULE_STIMULANT_INJECTOR",
+          "Count": 1
+        }
+      ]
+    },
+    {
+      "Id": "63da4dbee8fa73e225000013",
+      "Group": "crafts",
+      "Area": "MedStation",
+      "Product": "STIM_3BTG_STIMULANT_INJECTOR",
+      "Count": 2,
+      "Time": 31,
+      "NeedFuel": false,
+      "Disabled": true,
+      "Note": "PNB; defined in 3.11 but never registered (not in additionalCraftingRecipes)",
+      "Requirements": [
+        {
+          "Area": "MedStation",
+          "Level": 3
+        },
+        {
+          "Item": "STIM_ADRENALINE_INJECTOR",
+          "Count": 1
+        },
+        {
+          "Item": "BARTER_BOTTLE_OF_HYDROGEN_PEROXIDE",
+          "Count": 1
+        },
+        {
+          "Item": "FOOD_ALYONKA_CHOCOLATE_BAR",
+          "Count": 1
+        }
+      ]
+    },
+    {
+      "Id": "63da4dbee8fa73e225000014",
+      "Group": "crafts",
+      "Area": "MedStation",
+      "Product": "STIM_PERFOTORAN_BLUE_BLOOD_STIMULANT_INJECTOR",
+      "Count": 2,
+      "Time": 45,
+      "NeedFuel": false,
+      "Note": "Perfotran",
+      "Requirements": [
+        {
+          "Area": "MedStation",
+          "Level": 3
+        },
+        {
+          "Item": "STIM_ZAGUSTIN_HEMOSTATIC_DRUG_INJECTOR",
+          "Count": 1
+        },
+        {
+          "Item": "STIM_XTG12_ANTIDOTE_INJECTOR",
+          "Count": 1
+        },
+        {
+          "Item": "STIM_PROPITAL_REGENERATIVE_STIMULANT_INJECTOR",
+          "Count": 1
+        }
+      ]
+    },
+    {
+      "Id": "63da4dbee8fa73e225000015",
+      "Group": "crafts",
+      "Area": "MedStation",
+      "Product": "STIM_3BTG_STIMULANT_INJECTOR",
+      "Count": 2,
+      "Time": 31,
+      "NeedFuel": false,
+      "Disabled": true,
+      "Note": "SJ9; defined in 3.11 but never registered (not in additionalCraftingRecipes)",
+      "Requirements": [
+        {
+          "Area": "MedStation",
+          "Level": 3
+        },
+        {
+          "Item": "STIM_ADRENALINE_INJECTOR",
+          "Count": 1
+        },
+        {
+          "Item": "BARTER_BOTTLE_OF_HYDROGEN_PEROXIDE",
+          "Count": 1
+        },
+        {
+          "Item": "FOOD_ALYONKA_CHOCOLATE_BAR",
+          "Count": 1
+        }
+      ]
+    },
+    {
+      "Id": "63da4dbee8fa73e225000016",
+      "Group": "crafts",
+      "Area": "MedStation",
+      "Product": "STIM_3BTG_STIMULANT_INJECTOR",
+      "Count": 2,
+      "Time": 31,
+      "NeedFuel": false,
+      "Disabled": true,
+      "Note": "SJ12; defined in 3.11 but never registered (not in additionalCraftingRecipes)",
+      "Requirements": [
+        {
+          "Area": "MedStation",
+          "Level": 3
+        },
+        {
+          "Item": "STIM_ADRENALINE_INJECTOR",
+          "Count": 1
+        },
+        {
+          "Item": "BARTER_BOTTLE_OF_HYDROGEN_PEROXIDE",
+          "Count": 1
+        },
+        {
+          "Item": "FOOD_ALYONKA_CHOCOLATE_BAR",
+          "Count": 1
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+@* A list of references (items, classes, ...) as removable chips, with a picker to add more. Edits the list in place. *@
+@inject SoftcoreWeb Web
+
+<div>
+    <div class="d-flex flex-wrap gap-1 mb-1">
+        @foreach (var reference in Items.ToList())
+        {
+            var option = Web.Find(Kind, reference);
+            <MudTooltip Text="@(option is null ? $"Unknown {Kind.ToString().ToLowerInvariant()}, skipped at startup" : reference)">
+                <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" Color="@(option is null ? Color.Error : Color.Default)"
+                         OnClose="@(_ => Remove(reference))">@(option?.Name ?? reference)</MudChip>
+            </MudTooltip>
+        }
+        @if (Items.Count == 0)
+        {
+            <MudText Typo="Typo.body2" Color="Color.Secondary">empty</MudText>
+        }
+    </div>
+    <RefPicker @key="_pickerKey" Kind="Kind" Label="@($"Add {Kind.ToString().ToLowerInvariant()}")" ValueChanged="Add" Style="max-width:420px" />
+</div>
+
+@code {
+    [Parameter, EditorRequired] public List<string> Items { get; set; } = [];
+    [Parameter] public RefKind Kind { get; set; } = RefKind.Item;
+    [Parameter] public EventCallback OnChange { get; set; }
+
+    private int _pickerKey;
+
+    private async Task Add(string? reference)
+    {
+        if (string.IsNullOrWhiteSpace(reference))
+        {
+            return;
+        }
+
+        lock (DraftSession.SyncRoot)
+        {
+            if (!Items.Contains(reference, StringComparer.OrdinalIgnoreCase))
+            {
+                Items.Add(reference);
+            }
+        }
+        await OnChange.InvokeAsync();
+
+        _pickerKey++;
+    }
+
+    private async Task Remove(string reference)
+    {
+        lock (DraftSession.SyncRoot) { Items.Remove(reference); }
+        await OnChange.InvokeAsync();
+    }
+}

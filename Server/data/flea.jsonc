@@ -1,0 +1,295 @@
+// Flea market lists (Flea section of config.jsonc). See README for the format.
+{
+  "ListingCategories": [
+    {
+      "Id": "5b47574386f77428ca22b2ed",
+      "Note": "Energy elements"
+    },
+    {
+      "Id": "5b47574386f77428ca22b2ee",
+      "Note": "Building materials"
+    },
+    {
+      "Id": "5b47574386f77428ca22b2ef",
+      "Note": "Electronics"
+    },
+    {
+      "Id": "5b47574386f77428ca22b2f0",
+      "Note": "Household materials"
+    },
+    {
+      "Id": "5b47574386f77428ca22b2f1",
+      "Note": "Valuables"
+    },
+    {
+      "Id": "5b47574386f77428ca22b2f2",
+      "Note": "Flammable materials"
+    },
+    {
+      "Id": "5b47574386f77428ca22b2f3",
+      "Note": "Medical supplies"
+    },
+    {
+      "Id": "5b47574386f77428ca22b2f4",
+      "Note": "Others"
+    },
+    {
+      "Id": "5b47574386f77428ca22b2f6",
+      "Note": "Tools"
+    },
+    {
+      "Id": "5b47574386f77428ca22b335",
+      "Note": "Drinks"
+    },
+    {
+      "Id": "5b47574386f77428ca22b336",
+      "Note": "Food"
+    },
+    {
+      "Id": "5b47574386f77428ca22b337",
+      "Note": "Pills"
+    },
+    {
+      "Id": "5b47574386f77428ca22b338",
+      "Note": "Medkits"
+    },
+    {
+      "Id": "5b47574386f77428ca22b339",
+      "Note": "Injury treatment"
+    },
+    {
+      "Id": "5b47574386f77428ca22b33a",
+      "Note": "Injectors"
+    },
+    {
+      "Id": "5b47574386f77428ca22b33e",
+      "Note": "Barter items"
+    },
+    {
+      "Id": "5b47574386f77428ca22b340",
+      "Note": "Provisions"
+    },
+    {
+      "Id": "5b47574386f77428ca22b341",
+      "Note": "Info items"
+    },
+    {
+      "Id": "5b47574386f77428ca22b343",
+      "Note": "Maps"
+    },
+    {
+      "Id": "5b47574386f77428ca22b344",
+      "Note": "Medication"
+    }
+  ],
+  "AllowListed": [
+    "FACECOVER_GP7_GAS_MASK",
+    "VEST_SECURITY",
+    "BACKPACK_LOLKEK_3F_TRANSFER_TOURIST",
+    "KEY_DORM_ROOM_308",
+    "VISORS_ANTIFRAGMENTATION_GLASSES",
+    "FACECOVER_LOWER_HALFMASK",
+    "HEADWEAR_POMPON_HAT",
+    "HEADWEAR_USHANKA_EAR_FLAP_HAT",
+    "FACECOVER_PESTILY_PLAGUE_MASK",
+    "FACECOVER_NEOPRENE_MASK",
+    "FACECOVER_GP5_GAS_MASK",
+    "VISORS_ROUND_FRAME_SUNGLASSES",
+    "HEADWEAR_PSH97_DJETA_RIOT_HELMET",
+    "KNIFE_BARS_A2607_95KH18",
+    "KNIFE_BARS_A2607_DAMASCUS",
+    "HEADWEAR_LEATHER_CAP",
+    "BACKPACK_DUFFLE_BAG",
+    "HEADPHONES_WALKERS_XCEL_500BT_DIGITAL_HEADSET",
+    "HEADPHONES_WALKERS_RAZOR_DIGITAL_HEADSET",
+    "HEADPHONES_PELTOR_COMTAC_IV_HYBRID_HEADSET_COYOTE_BROWN",
+    "PISTOL_MAKAROV_PM_T_9X18PM",
+    "KNIFE_SP8_SURVIVAL_MACHETE",
+    "AMMO_40MMRU_VOG25",
+    "CONTAINER_SIMPLE_WALLET",
+    "KNIFE_ER_FULCRUM_BAYONET",
+    "VISORS_RAYBENCH_HIPSTER_RESERVE_SUNGLASSES",
+    "HEADWEAR_TACKEK_FAST_MT_HELMET_REPLICA",
+    "BARTER_CASE_KEY",
+    "BARREL_MK47_409MM"
+  ],
+  "QuestKeys": [
+    "KEY_FACTORY_EMERGENCY_EXIT",
+    "KEYCARD_TERRAGROUP_STORAGE_ROOM",
+    "KEY_DORM_OVERSEER",
+    "KEY_DORM_ROOM_114",
+    "KEY_DORM_ROOM_214",
+    "KEY_DORM_ROOM_220",
+    "KEY_DORM_ROOM_303",
+    "KEY_PORTABLE_BUNKHOUSE",
+    "KEY_MILITARY_CHECKPOINT",
+    "KEY_ZB014",
+    "KEY_COTTAGE_BACK_DOOR",
+    "KEY_HEALTH_RESORT_EAST_WING_ROOM_306",
+    "KEY_HEALTH_RESORT_EAST_WING_ROOM_308",
+    "KEY_HEALTH_RESORT_EAST_WING_ROOM_328",
+    "KEY_HEALTH_RESORT_OFFICE_KEY_WITH_A_BLUE_TAPE",
+    "KEY_HEALTH_RESORT_WEST_WING_OFFICE_ROOM_112",
+    "KEY_HEALTH_RESORT_WEST_WING_ROOM_216",
+    "KEY_HEALTH_RESORT_WEST_WING_ROOM_219",
+    "KEY_HEALTH_RESORT_WEST_WING_ROOM_220",
+    "KEY_HEALTH_RESORT_WEST_WING_ROOM_306",
+    "KEY_HEALTH_RESORT_UNIVERSAL_UTILITY_ROOM",
+    "KEY_KNOSSOS_LLC_FACILITY",
+    "KEY_EMERCOM_MEDICAL_UNIT",
+    "KEY_GOSHAN_CASH_REGISTER",
+    "KEY_KIBA_ARMS_INNER_GRATE_DOOR",
+    "KEY_KIBA_ARMS_OUTER_DOOR",
+    "KEYCARD_OBJECT_11SR",
+    "KEYCARD_OBJECT_21WS",
+    "KEY_OLI_LOGISTICS_DEPARTMENT_OFFICE",
+    "KEYCARD_WITH_A_BLUE_MARKING",
+    "KEYCARD_TERRAGROUP_LABS_KEYCARD_BLACK",
+    "KEY_TERRAGROUP_LABS_MANAGERS_OFFICE_ROOM",
+    "KEY_TERRAGROUP_LABS_WEAPON_TESTING_AREA",
+    "KEY_RBKSM",
+    "KEY_RBOB",
+    "KEY_RBORB1",
+    "KEY_RBORB2",
+    "KEY_RBORB3",
+    "KEY_RBSMP",
+    "KEY_RBST",
+    "KEY_OPERATING_ROOM",
+    "KEY_RADAR_STATION_COMMANDANT_ROOM",
+    "KEY_ROGUE_USEC_BARRACK",
+    "KEY_WATER_TREATMENT_PLANT_STORAGE_ROOM",
+    "KEY_ABANDONED_FACTORY_MARKED",
+    "KEY_BACKUP_HIDEOUT",
+    "KEY_BELUGA_RESTAURANT_DIRECTOR",
+    "KEY_CAR_DEALERSHIP_CLOSED_SECTION",
+    "KEY_CAR_DEALERSHIP_DIRECTORS_OFFICE_ROOM",
+    "KEY_CHEKANNAYA_15_APARTMENT",
+    "KEY_CONCORDIA_SECURITY_ROOM",
+    "KEY_IRON_GATE",
+    "KEY_NEGOTIATION_ROOM",
+    "KEY_PINEWOOD_HOTEL_ROOM_206",
+    "KEY_PINEWOOD_HOTEL_ROOM_215",
+    "KEY_REAL_ESTATE_AGENCY_OFFICE_ROOM",
+    "KEY_RELAXATION_ROOM",
+    "KEY_TERRAGROUP_MEETING_ROOM",
+    "KEY_XRAY_ROOM",
+    "KEY_TERRAGROUP_SCIENCE_OFFICE",
+    "KEY_CORPSE_ROOM",
+    "KEY_MISSAM_FORKLIFT"
+  ],
+  "MarkedKeys": [
+    "KEY_DORM_ROOM_314_MARKED",
+    "KEY_RBBK_MARKED",
+    "KEY_RBVO_MARKED",
+    "KEY_SHARED_BEDROOM_MARKED",
+    "KEY_RBPKPM_MARKED",
+    "KEY_MYSTERIOUS_ROOM_MARKED",
+    "KEY_ABANDONED_FACTORY_MARKED"
+  ],
+  "BarterRequestClasses": [
+    "FOOD",
+    "DRINK",
+    "BARTER_ITEM",
+    "INFO",
+    "MED_KIT",
+    "DRUGS",
+    "MEDICAL",
+    "MEDICAL_SUPPLIES",
+    "FUEL",
+    "MEDS",
+    "MONEY",
+    "FOOD_DRINK",
+    "JEWELRY",
+    "ELECTRONICS",
+    "BUILDING_MATERIAL",
+    "TOOL",
+    "HOUSEHOLD_GOODS",
+    "LUBRICANT",
+    "BATTERY",
+    "OTHER",
+    "ITEM",
+    "STACKABLE_ITEM"
+  ],
+  "BarterRequestPrices": [
+    {
+      "Item": "BARTER_MICROCONTROLLER_BOARD",
+      "Price": 1480000,
+      "Note": "Microcontroller board"
+    },
+    {
+      "Item": "BARTER_FARFORWARD_GPS_SIGNAL_AMPLIFIER_UNIT",
+      "Price": 2126000,
+      "Note": "Far-forward GPS Signal Amplifier Unit"
+    },
+    {
+      "Item": "BARTER_ADVANCED_CURRENT_CONVERTER",
+      "Price": 4924000,
+      "Note": "Advanced current converter"
+    },
+    {
+      "Item": "BARTER_PHYSICAL_BITCOIN",
+      "Price": 100000,
+      "Note": "Physical Bitcoin"
+    },
+    {
+      "Item": "INFO_SILICON_OPTOELECTRONIC_INTEGRATED_CIRCUITS_TEXTBOOK",
+      "Price": 500000,
+      "Note": "Silicon Optoelectronic Integrated Circuits textbook"
+    },
+    {
+      "Item": "INFO_ADVANCED_ELECTRONIC_MATERIALS_TEXTBOOK",
+      "Price": 490000,
+      "Note": "Advanced Electronic Materials textbook"
+    },
+    {
+      "Item": "BARTER_LEGA_MEDAL",
+      "Price": 900000,
+      "Note": "Lega Medal"
+    },
+    {
+      "Item": "INFO_SECURE_FLASH_DRIVE_V2",
+      "Price": 0,
+      "Note": "Secure Flash drive V2 <- blacklist"
+    },
+    {
+      "Item": "BARTER_CASE_KEY",
+      "Price": 0,
+      "Note": "Case key <- blacklist?, 32524"
+    },
+    {
+      "Item": "MEDKIT_SANITARS_FIRST_AID_KIT",
+      "Price": 0,
+      "Note": "Sanitar's first aid kit <- blacklist"
+    },
+    {
+      "Item": "MEDICAL_SANITAR_KIT",
+      "Price": 0,
+      "Note": "Sanitar kit <- blacklist"
+    },
+    {
+      "Item": "BARTER_DOGTAGT",
+      "Price": 0,
+      "Note": "dogtagt <- blacklist"
+    },
+    {
+      "Item": "INFO_ENCRYPTED_FLASH_DRIVE",
+      "Price": 0,
+      "Note": "encrypted flash drive"
+    },
+    {
+      "Item": "BARTER_SHYSHKA_CHRISTMAS_TREE_LIFE_EXTENDER",
+      "Price": 0,
+      "Note": "SHYSHKA"
+    },
+    {
+      "Item": "BARTER_JAR_OF_PICKLES",
+      "Price": 0,
+      "Note": "pickles"
+    },
+    {
+      "Item": "BARTER_OLIVIER_SALAD_BOX",
+      "Price": 0,
+      "Note": "olivie"
+    }
+  ]
+}

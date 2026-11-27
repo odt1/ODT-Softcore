@@ -1,0 +1,42 @@
+@* Lists every unsaved change before saving; closes with "save", "discard" or cancel. *@
+
+<MudDialog>
+    <DialogContent>
+        @foreach (var file in Changes.GroupBy(change => change.File))
+        {
+            <MudText Typo="Typo.subtitle1" Class="mt-2">@file.Key</MudText>
+            <MudSimpleTable Dense="true" Outlined="true" Class="mb-2">
+                <tbody>
+                    @foreach (var change in file)
+                    {
+                        <tr>
+                            <td style="width:45%">@change.What</td>
+                            <td>
+                                @if (change.Before is not null)
+                                {
+                                    <span style="color:var(--mud-palette-text-secondary)">@change.Before</span>
+                                    <span> → </span>
+                                }
+                                <strong>@change.After</strong>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </MudSimpleTable>
+        }
+        <MudAlert Severity="Severity.Info" Dense="true" Class="mt-2">
+            Softcore changes the database when the server starts. Saved changes apply after a server restart; the game loads its data at launch, so restart it too.
+        </MudAlert>
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="@(() => MudDialog?.Cancel())">Keep editing</MudButton>
+        <MudButton Color="Color.Error" OnClick="@(() => MudDialog?.Close(DialogResult.Ok("discard")))">Discard all</MudButton>
+        <MudButton Color="Color.Primary" Variant="Variant.Filled" StartIcon="@Icons.Material.Filled.Save" OnClick="@(() => MudDialog?.Close(DialogResult.Ok("save")))">Save</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter] private IMudDialogInstance? MudDialog { get; set; }
+
+    [Parameter] public IReadOnlyList<DraftChange> Changes { get; set; } = [];
+}

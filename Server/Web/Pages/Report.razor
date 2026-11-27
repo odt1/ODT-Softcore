@@ -1,0 +1,57 @@
+@page "/softcore/report"
+@inherits SessionPage
+
+<PageTitle>Softcore: startup report</PageTitle>
+
+<MudText Typo="Typo.h4">Startup report</MudText>
+<MudText Typo="Typo.body2" Class="mb-4" Style="color:var(--mud-palette-text-secondary)">
+    @if (Web.State.AppliedAt is { } applied)
+    {
+        <span>What Softcore did when the server started, @applied.ToString("yyyy-MM-dd HH:mm"), feature by feature.</span>
+    }
+    else
+    {
+        <span>Softcore did not change anything at startup: it is off, or its files failed to load.</span>
+    }
+</MudText>
+
+@foreach (var warning in Web.State.LoadWarnings)
+{
+    <MudAlert Severity="Severity.Warning" Dense="true" Class="mb-2">@warning</MudAlert>
+}
+
+<MudTable T="FeatureResult" Items="@Web.State.Results" Dense="true" Hover="true" Outlined="true" Elevation="0" GroupBy="@_byModule" GroupHeaderStyle="font-weight:600">
+    <GroupHeaderTemplate>
+        <MudTh colspan="4">@context.Key</MudTh>
+    </GroupHeaderTemplate>
+    <HeaderContent>
+        <MudTh>Feature</MudTh>
+        <MudTh>Status</MudTh>
+        <MudTh>Detail</MudTh>
+        <MudTh>Warnings</MudTh>
+    </HeaderContent>
+    <RowTemplate>
+        <MudTd>@context.Feature</MudTd>
+        <MudTd><MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" Color="@ColorOf(context.Status)">@context.Status</MudChip></MudTd>
+        <MudTd>@context.Detail</MudTd>
+        <MudTd>
+            @foreach (var warning in context.Warnings)
+            {
+                <MudText Typo="Typo.caption" Color="Color.Warning">@warning</MudText>
+            }
+        </MudTd>
+    </RowTemplate>
+</MudTable>
+
+@code {
+    private readonly TableGroupDefinition<FeatureResult> _byModule = new() { Selector = result => result.Module };
+
+    private static Color ColorOf(FeatureStatus status) =>
+        status switch
+        {
+            FeatureStatus.Applied => Color.Success,
+            FeatureStatus.Warning => Color.Warning,
+            FeatureStatus.Failed => Color.Error,
+            _ => Color.Default,
+        };
+}

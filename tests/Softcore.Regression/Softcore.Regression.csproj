@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <SptDeploy>false</SptDeploy>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <ProjectReference
+      Include="../../Server/Softcore.Server.csproj"
+      AdditionalProperties="SptDeploy=false"
+    />
+    <!-- SPT NuGet packages intentionally omit runtime assemblies; offline tests use the matching install read-only. -->
+    <Reference Include="SPTarkov.Server.Core">
+      <HintPath>$(SptRoot)SPT_Runtime/SPTarkov.Server.Core.dll</HintPath>
+    </Reference>
+    <Reference Include="SPTarkov.Common">
+      <HintPath>$(SptRoot)SPT_Runtime/SPTarkov.Common.dll</HintPath>
+    </Reference>
+    <Reference Include="SPTarkov.DI">
+      <HintPath>$(SptRoot)SPT_Runtime/SPTarkov.DI.dll</HintPath>
+    </Reference>
+    <Reference Include="SPTarkov.Reflection">
+      <HintPath>$(SptRoot)SPT_Runtime/SPTarkov.Reflection.dll</HintPath>
+    </Reference>
+    <Reference Include="SemanticVersioning">
+      <HintPath>$(SptRoot)SPT_Runtime/SemanticVersioning.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+</Project>

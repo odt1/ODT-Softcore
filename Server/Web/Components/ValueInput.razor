@@ -1,0 +1,92 @@
+@* One scalar value of a data file: text (or a picker when it is a reference), number, switch, or a from/to pair. *@
+@using System.Globalization
+
+@{
+    var bare = Nullable.GetUnderlyingType(Type) ?? Type;
+}
+@if (bare == typeof(string))
+{
+    if (Ref is { } kind)
+    {
+        <RefPicker Kind="kind" Label="@Label" Value="@((string?)Value)" ValueChanged="@(value => Changed(value))" Style="@(Style ?? "min-width:320px")" />
+    }
+    else
+    {
+        <MudTextField T="string" Label="@Label" HelperText="@Help" Value="@((string?)Value)" ValueChanged="@(value => Changed(string.IsNullOrEmpty(value) && EmptyIsNull ? null : value))"
+                      Variant="Variant.Outlined" Margin="Margin.Dense" Style="@(Style ?? "min-width:260px")" />
+    }
+}
+else if (bare == typeof(bool))
+{
+    <MudSwitch T="bool" Value="@(Value is true)" ValueChanged="@(value => Changed(value))" Color="Color.Primary">@Label</MudSwitch>
+}
+else if (bare == typeof(int))
+{
+    if (Type == typeof(int?))
+    {
+        <MudNumericField T="int?" Label="@Label" HelperText="@Help" Value="@((int?)Value)" ValueChanged="@(value => Changed(value))" Clearable="true" Placeholder="vanilla"
+                         Min="@((int?)IntMin)" Max="@((int?)IntMax)" Culture="CultureInfo.InvariantCulture" Adornment="@UnitAdornment" AdornmentText="@Unit"
+                         Variant="Variant.Outlined" Margin="Margin.Dense" Style="@(Style ?? "width:140px")" />
+    }
+    else
+    {
+        <MudNumericField T="int" Label="@Label" HelperText="@Help" Value="@((int)Value!)" ValueChanged="@(value => Changed(value))"
+                         Min="IntMin" Max="IntMax" Culture="CultureInfo.InvariantCulture" Adornment="@UnitAdornment" AdornmentText="@Unit"
+                         Variant="Variant.Outlined" Margin="Margin.Dense" Style="@(Style ?? "width:140px")" />
+    }
+}
+else if (bare == typeof(double))
+{
+    if (Type == typeof(double?))
+    {
+        <MudNumericField T="double?" Label="@Label" HelperText="@Help" Value="@((double?)Value)" ValueChanged="@(value => Changed(value))" Clearable="true" Placeholder="none"
+                         Min="@((double?)DoubleMin)" Max="@((double?)DoubleMax)" Culture="CultureInfo.InvariantCulture" Adornment="@UnitAdornment" AdornmentText="@Unit"
+                         Variant="Variant.Outlined" Margin="Margin.Dense" Style="@(Style ?? "width:150px")" />
+    }
+    else
+    {
+        <MudNumericField T="double" Label="@Label" HelperText="@Help" Value="@((double)Value!)" ValueChanged="@(value => Changed(value))"
+                         Min="DoubleMin" Max="DoubleMax" Culture="CultureInfo.InvariantCulture" Adornment="@UnitAdornment" AdornmentText="@Unit"
+                         Variant="Variant.Outlined" Margin="Margin.Dense" Style="@(Style ?? "width:150px")" />
+    }
+}
+else if (bare == typeof(IntRange))
+{
+    var range = (IntRange?)Value ?? new IntRange(0, 0);
+    <MudStack Row="true" Spacing="1" AlignItems="AlignItems.Center">
+        <MudNumericField T="int" Label="@($"{Label} from")" Value="@range.Min" ValueChanged="@(value => Changed(range with { Min = value }))" Min="0" Variant="Variant.Outlined" Margin="Margin.Dense" Style="width:120px" />
+        <MudNumericField T="int" Label="to" Value="@range.Max" ValueChanged="@(value => Changed(range with { Max = value }))" Min="0" Variant="Variant.Outlined" Margin="Margin.Dense" Style="width:100px" />
+    </MudStack>
+}
+else if (bare == typeof(DoubleRange))
+{
+    var range = (DoubleRange?)Value ?? new DoubleRange(0, 0);
+    <MudStack Row="true" Spacing="1" AlignItems="AlignItems.Center">
+        <MudNumericField T="double" Label="@($"{Label} from")" Value="@range.Min" ValueChanged="@(value => Changed(range with { Min = value }))" Culture="CultureInfo.InvariantCulture" Variant="Variant.Outlined" Margin="Margin.Dense" Style="width:150px" />
+        <MudNumericField T="double" Label="to" Value="@range.Max" ValueChanged="@(value => Changed(range with { Max = value }))" Culture="CultureInfo.InvariantCulture" Variant="Variant.Outlined" Margin="Margin.Dense" Style="width:150px" />
+    </MudStack>
+}
+
+@code {
+    [Parameter, EditorRequired] public Type Type { get; set; } = typeof(string);
+    [Parameter] public object? Value { get; set; }
+    [Parameter] public EventCallback<object?> ValueChanged { get; set; }
+    [Parameter] public string? Label { get; set; }
+    [Parameter] public string? Help { get; set; }
+    [Parameter] public RefKind? Ref { get; set; }
+    [Parameter] public string? Unit { get; set; }
+    [Parameter] public double? Min { get; set; }
+    [Parameter] public double? Max { get; set; }
+    [Parameter] public string? Style { get; set; }
+
+    /// <summary>Empty text is stored as null (optional fields like Note).</summary>
+    [Parameter] public bool EmptyIsNull { get; set; }
+
+    private int IntMin => Min is { } min ? (int)min : int.MinValue;
+    private int IntMax => Max is { } max ? (int)max : int.MaxValue;
+    private double DoubleMin => Min ?? double.MinValue;
+    private double DoubleMax => Max ?? double.MaxValue;
+    private Adornment UnitAdornment => Unit is null ? Adornment.None : Adornment.End;
+
+    private Task Changed(object? value) => ValueChanged.InvokeAsync(value);
+}

@@ -1,0 +1,104 @@
+@* A list of data entries: one row per entry when the entry has only simple fields, otherwise one panel per entry. *@
+@using System.Collections
+@using System.Reflection
+@inject SoftcoreWeb Web
+
+@if (List.Count > 12)
+{
+    <MudTextField T="string" @bind-Value="_filter" Immediate="true" Placeholder="Filter" Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search"
+                  Variant="Variant.Outlined" Margin="Margin.Dense" Class="mb-2" Style="max-width:360px" />
+}
+
+@if (DataShapes.IsFlat(Element))
+{
+    @foreach (var entry in Visible)
+    {
+        <div class="d-flex flex-wrap gap-2 align-center sc-entry mb-1" @key="entry">
+            @foreach (var property in DataShapes.Properties(Element))
+            {
+                var setting = property.GetCustomAttribute<SettingAttribute>();
+                <ValueInput Type="property.PropertyType" Value="@property.GetValue(entry)" ValueChanged="@(value => Set(entry, property, value))"
+                            Label="@DataShapes.LabelOf(property)" Ref="@DataShapes.RefOf(property)" Unit="@setting?.Unit"
+                            Min="@NumberOrNull(setting?.Min)" Max="@NumberOrNull(setting?.Max)"
+                            EmptyIsNull="@(property.Name == "Note")" Style="@(property.Name == "Note" ? "min-width:220px; flex:1" : null)" />
+            }
+            <MudSpacer />
+            <MudTooltip Text="Remove">
+                <MudIconButton Icon="@Icons.Material.Filled.Delete" Size="Size.Small" OnClick="@(() => Remove(entry))" />
+            </MudTooltip>
+        </div>
+    }
+}
+else
+{
+    <MudExpansionPanels MultiExpansion="true" Dense="true" Outlined="true">
+        @foreach (var entry in Visible)
+        {
+            <MudExpansionPanel @key="entry" Text="@TitleOf(entry)" Expanded="@(entry == _added)">
+                <DataEditor Value="entry" OnChange="Changed" />
+                <MudButton Size="Size.Small" Color="Color.Error" Variant="Variant.Text" StartIcon="@Icons.Material.Filled.Delete" OnClick="@(() => Remove(entry))">Remove</MudButton>
+            </MudExpansionPanel>
+        }
+    </MudExpansionPanels>
+}
+
+<MudButton Size="Size.Small" Variant="Variant.Text" StartIcon="@Icons.Material.Filled.Add" OnClick="Add" Class="mt-1">Add</MudButton>
+
+@code {
+    [Parameter, EditorRequired] public IList List { get; set; } = default!;
+    [Parameter, EditorRequired] public Type Element { get; set; } = default!;
+    [Parameter] public EventCallback OnChange { get; set; }
+
+    private string? _filter;
+    private object? _added;
+
+    private IEnumerable<object> Visible =>
+        List.Cast<object>().Where(entry => string.IsNullOrWhiteSpace(_filter) || SearchText(entry).Contains(_filter.Trim(), StringComparison.OrdinalIgnoreCase)).ToList();
+
+    private static double? NumberOrNull(double? value) => value is { } number && !double.IsNaN(number) ? number : null;
+
+    /// <summary>Field values plus the names of the references in them.</summary>
+    private string SearchText(object entry) =>
+        string.Join(' ', DataShapes.Properties(Element).Select(property =>
+        {
+            var value = property.GetValue(entry)?.ToString() ?? "";
+            return DataShapes.RefOf(property) is { } kind ? $"{value} {Web.Label(kind, value)}" : value;
+        }));
+
+    private string TitleOf(object entry)
+    {
+        var field = DataShapes.TitleField(Element);
+        var title = field?.Property.GetValue(entry)?.ToString();
+        var name = title is null ? null : field?.Kind is { } kind ? Web.Find(kind, title)?.Name ?? title : title;
+        var note = Element.GetProperty("Note")?.GetValue(entry) as string;
+        return (name, note) switch
+        {
+            ({ Length: > 0 }, { Length: > 0 }) => $"{name}: {note}",
+            ({ Length: > 0 }, _) => name!,
+            (_, { Length: > 0 }) => note!,
+            _ => "(new entry)",
+        };
+    }
+
+    private async Task Set(object entry, PropertyInfo property, object? value)
+    {
+        lock (DraftSession.SyncRoot) { property.SetValue(entry, value); }
+        await Changed();
+    }
+
+    private async Task Add()
+    {
+        _added = DataShapes.CreateDefault(Element);
+        lock (DraftSession.SyncRoot) { List.Add(_added); }
+        _filter = null;
+        await Changed();
+    }
+
+    private async Task Remove(object entry)
+    {
+        lock (DraftSession.SyncRoot) { List.Remove(entry); }
+        await Changed();
+    }
+
+    private Task Changed() => OnChange.InvokeAsync();
+}

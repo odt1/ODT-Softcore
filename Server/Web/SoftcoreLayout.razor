@@ -1,0 +1,142 @@
+@* Layout of every Softcore page: navigation by section and data file, the unsaved-changes counter with review and
+   save, reload from disk, and a reminder when saved files differ from what the running server applied. *@
+@inherits LayoutComponentBase
+@implements IDisposable
+@inject DraftSession Session
+@inject IDialogService Dialogs
+@inject ISnackbar Snackbar
+
+<MudThemeProvider Theme="SoftcoreUi.Theme" IsDarkMode="true" />
+<MudPopoverProvider />
+<MudDialogProvider />
+<MudSnackbarProvider />
+<style>@((MarkupString)SoftcoreUi.Styles)</style>
+
+<MudLayout>
+    <MudAppBar Dense="true" Elevation="0" Style="border-bottom:1px solid var(--mud-palette-lines-default)">
+        <MudIconButton Icon="@Icons.Material.Filled.Menu" Color="Color.Inherit" OnClick="@(() => _drawer = !_drawer)" />
+        <MudText Typo="Typo.h6" Class="ml-1">Softcore</MudText>
+        <MudText Typo="Typo.caption" Class="ml-2" Style="color:var(--mud-palette-text-secondary)">@ModInfo.Version</MudText>
+        <MudSpacer />
+        @if (Session.NeedsRestart)
+        {
+            <MudTooltip Text="@($"Saved but not running yet: {string.Join(", ", Session.Files.Where(file => file.NeedsRestart).Select(file => file.Title))}")">
+                <MudChip T="string" Icon="@Icons.Material.Filled.RestartAlt" Color="Color.Info" Variant="Variant.Outlined" Size="Size.Small">Restart the server to apply</MudChip>
+            </MudTooltip>
+        }
+        <MudTooltip Text="Read every file from disk again (drops unsaved edits)">
+            <MudIconButton Icon="@Icons.Material.Filled.Refresh" Color="Color.Inherit" OnClick="Reload" />
+        </MudTooltip>
+        @{
+            var count = Session.Changes().Count;
+        }
+        <MudButton Variant="@(count > 0 ? Variant.Filled : Variant.Outlined)" Color="@(count > 0 ? Color.Warning : Color.Default)" StartIcon="@Icons.Material.Filled.Save"
+                   Disabled="@(count == 0)" OnClick="Review" Class="ml-2" Style="@(count > 0 ? "color:#111" : null)">
+            @(count == 0 ? "No unsaved changes" : count == 1 ? "1 unsaved change" : $"{count} unsaved changes")
+        </MudButton>
+    </MudAppBar>
+
+    <MudDrawer @bind-Open="_drawer" ClipMode="DrawerClipMode.Always" Variant="DrawerVariant.Responsive" Elevation="0"
+               Style="border-right:1px solid var(--mud-palette-lines-default)">
+        <MudNavMenu Class="pt-2">
+            <MudNavLink Href="/softcore" Match="NavLinkMatch.All" Icon="@Icons.Material.Filled.Dashboard">Overview</MudNavLink>
+            <MudNavGroup Title="Settings" Icon="@Icons.Material.Filled.Tune" Expanded="true">
+                @foreach (var section in SettingsCatalog.Sections)
+                {
+                    <MudNavLink Href="@($"/softcore/settings/{section.Key}")" Icon="@SoftcoreUi.SectionIcon(section.Key)">
+                        @NavText(section.Title, section.Fields.Any(field => field.Differs(Session.Config.Value, Session.Config.Saved)),
+                            section.Key != "General" && section.EnabledField.Get(Session.Config.Value) is false)
+                    </MudNavLink>
+                }
+            </MudNavGroup>
+            <MudNavGroup Title="Balance data" Icon="@Icons.Material.Filled.Dataset" Expanded="true">
+                @foreach (var file in Session.Files.Where(file => file.Key != "config"))
+                {
+                    <MudNavLink Href="@file.Page" Icon="@SoftcoreUi.FileIcon(file.Key)">@NavText(file.Title, file.IsDirty, false)</MudNavLink>
+                }
+            </MudNavGroup>
+            <MudNavLink Href="/softcore/report" Icon="@Icons.Material.Filled.FactCheck">Startup report</MudNavLink>
+            <MudDivider Class="my-2" />
+            <MudNavLink Href="/" Icon="@Icons.Material.Filled.ArrowBack">SPT server</MudNavLink>
+        </MudNavMenu>
+    </MudDrawer>
+
+    <MudMainContent>
+        <MudContainer MaxWidth="MaxWidth.ExtraLarge" Class="py-6">
+            @foreach (var warning in Session.LoadWarnings)
+            {
+                <MudAlert Severity="Severity.Warning" Dense="true" Class="mb-2">@warning</MudAlert>
+            }
+            @Body
+        </MudContainer>
+    </MudMainContent>
+</MudLayout>
+
+@code {
+    private bool _drawer = true;
+
+    protected override void OnInitialized() => Session.Changed += OnSessionChanged;
+
+    public void Dispose() => Session.Changed -= OnSessionChanged;
+
+    private void OnSessionChanged() => InvokeAsync(StateHasChanged);
+
+    private static RenderFragment NavText(string title, bool dirty, bool off) =>
+        @<span style="display:flex; align-items:center; gap:6px; @(off ? "opacity:.5" : "")">
+            @title
+            @if (dirty)
+            {
+                <span title="unsaved changes" style="width:7px; height:7px; border-radius:50%; background:var(--mud-palette-warning)"></span>
+            }
+        </span>;
+
+    private async Task Review()
+    {
+        var parameters = new DialogParameters<ReviewDialog> { { dialog => dialog.Changes, Session.Changes() } };
+        var options = new DialogOptions { MaxWidth = MaxWidth.Medium, FullWidth = true, CloseButton = true };
+        var dialog = await Dialogs.ShowAsync<ReviewDialog>("Unsaved changes", parameters, options);
+        var result = await dialog.Result;
+        if (result is null || result.Canceled)
+        {
+            return;
+        }
+
+        if (result.Data as string == "discard")
+        {
+            Session.DiscardAll();
+            Snackbar.Add("Unsaved changes discarded.", Severity.Normal);
+            return;
+        }
+
+        var errors = Session.SaveAll();
+        foreach (var error in errors)
+        {
+            Snackbar.Add(error, Severity.Error, config => config.RequireInteraction = true);
+        }
+
+        if (errors.Count == 0)
+        {
+            Snackbar.Add("Saved. Restart the server (and the game) to apply.", Severity.Success);
+        }
+    }
+
+    private async Task Reload()
+    {
+        if (Session.IsDirty)
+        {
+            var confirmed = await Dialogs.ShowMessageBoxAsync(
+                "Reload from disk",
+                "This drops your unsaved changes.",
+                yesText: "Reload",
+                cancelText: "Keep editing"
+            );
+            if (confirmed != true)
+            {
+                return;
+            }
+        }
+
+        Session.ReloadAll();
+        Snackbar.Add("Files reloaded from disk.", Severity.Normal);
+    }
+}

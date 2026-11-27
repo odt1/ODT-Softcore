@@ -1,0 +1,61 @@
+@* A string-keyed dictionary of a data file (TraderBonus, ValueRanges): key and value per row. Edits it in place. *@
+@using System.Collections
+
+@foreach (var key in Dictionary.Keys.Cast<string>().ToList())
+{
+    <div class="d-flex flex-wrap gap-2 align-center mb-1" @key="key">
+        <ValueInput Type="typeof(string)" Value="key" Ref="KeyRef" Label="@(KeyRef?.ToString() ?? "Name")" ValueChanged="@(value => Rename(key, value as string))" Style="min-width:260px" />
+        <ValueInput Type="ValueType" Value="@Dictionary[key]" Label="Value" ValueChanged="@(value => SetValue(key, value))" />
+        <MudTooltip Text="Remove">
+            <MudIconButton Icon="@Icons.Material.Filled.Delete" Size="Size.Small" OnClick="@(() => Remove(key))" />
+        </MudTooltip>
+    </div>
+}
+<MudButton Size="Size.Small" Variant="Variant.Text" StartIcon="@Icons.Material.Filled.Add" OnClick="Add" Disabled="@Dictionary.Contains("")">Add</MudButton>
+
+@code {
+    [Parameter, EditorRequired] public IDictionary Dictionary { get; set; } = default!;
+    [Parameter, EditorRequired] public Type ValueType { get; set; } = default!;
+    [Parameter] public RefKind? KeyRef { get; set; }
+    [Parameter] public EventCallback OnChange { get; set; }
+
+    private async Task SetValue(string key, object? value)
+    {
+        lock (DraftSession.SyncRoot) { Dictionary[key] = value; }
+        await OnChange.InvokeAsync();
+    }
+
+    /// <summary>Changes a key in place, keeping the order of the others.</summary>
+    private async Task Rename(string oldKey, string? newKey)
+    {
+        lock (DraftSession.SyncRoot)
+        {
+            newKey ??= "";
+            if (newKey == oldKey || Dictionary.Contains(newKey))
+            {
+                return;
+            }
+
+            var entries = Dictionary.Keys.Cast<string>().Select(key => (Key: key == oldKey ? newKey : key, Value: Dictionary[key])).ToList();
+            Dictionary.Clear();
+            foreach (var (key, value) in entries)
+            {
+                Dictionary[key] = value;
+            }
+        }
+
+        await OnChange.InvokeAsync();
+    }
+
+    private async Task Add()
+    {
+        lock (DraftSession.SyncRoot) { Dictionary[""] = DataShapes.CreateDefault(ValueType); }
+        await OnChange.InvokeAsync();
+    }
+
+    private async Task Remove(string key)
+    {
+        lock (DraftSession.SyncRoot) { Dictionary.Remove(key); }
+        await OnChange.InvokeAsync();
+    }
+}

@@ -1,0 +1,363 @@
+@page "/softcore/crafts"
+@inherits SessionPage
+
+<PageTitle>Softcore: craft changes</PageTitle>
+
+<MudStack Spacing="3">
+        <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween">
+            <MudStack Spacing="0">
+                <MudText Typo="Typo.h4">Craft changes</MudText>
+                <MudText Typo="Typo.body2" Style="color:var(--mud-palette-text-secondary)">
+                    @SoftcoreFiles.CraftsFile, used by Crafting → Craft changes. Pick a vanilla recipe to compare it with its change and edit the change.
+                </MudText>
+            </MudStack>
+        </MudStack>
+
+        <MudGrid Spacing="3">
+            <MudItem xs="12" lg="6">
+                <MudPaper Class="pa-3" Outlined="true">
+                    <MudStack Row="true" Spacing="2" AlignItems="AlignItems.Center">
+                        <MudTextField T="string" @bind-Value="_filter" Immediate="true" Label="Search product" Variant="Variant.Outlined" Margin="Margin.Dense" />
+                        <MudSelect T="HideoutAreas?" @bind-Value="_area" Label="Area" Dense="true" Variant="Variant.Outlined" Margin="Margin.Dense" Style="max-width:200px">
+                            <MudSelectItem T="HideoutAreas?" Value="@((HideoutAreas?)null)">All</MudSelectItem>
+                            @foreach (var area in _areas)
+                            {
+                                <MudSelectItem T="HideoutAreas?" Value="@area">@area</MudSelectItem>
+                            }
+                        </MudSelect>
+                        <MudSwitch T="bool" @bind-Value="_changedOnly" Label="Changed only" Color="Color.Primary" />
+                    </MudStack>
+                    <MudTable T="HideoutProduction" Items="@Rows" Dense="true" Hover="true" FixedHeader="true" Height="70vh" RowsPerPage="500"
+                              OnRowClick="@(args => Select(args.Item))" RowClassFunc="@((row, _) => row == _selected ? "mud-selected-item" : "")" Style="cursor:pointer">
+                        <HeaderContent>
+                            <MudTh>Area</MudTh>
+                            <MudTh>Product</MudTh>
+                            <MudTh>Count</MudTh>
+                            <MudTh>Time</MudTh>
+                            <MudTh></MudTh>
+                        </HeaderContent>
+                        <RowTemplate>
+                            <MudTd>@context.AreaType</MudTd>
+                            <MudTd title="@Refs.ItemName(context.EndProduct)">@Web.ItemNameOf(context.EndProduct)</MudTd>
+                            <MudTd>@context.Count</MudTd>
+                            <MudTd Style="white-space:nowrap">@SoftcoreWeb.FormatTime(context.ProductionTime)</MudTd>
+                            <MudTd>
+                                @if (ChangeOf(context.Id.ToString()) is { } change)
+                                {
+                                    <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" Color="@(IsEdited(change.Recipe) ? Color.Warning : Color.Secondary)">@(IsEdited(change.Recipe) ? "edited" : "changed")</MudChip>
+                                }
+                                else if (IsEdited(context.Id.ToString()))
+                                {
+                                    <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" Color="Color.Warning">removed</MudChip>
+                                }
+                            </MudTd>
+                        </RowTemplate>
+                    </MudTable>
+                </MudPaper>
+            </MudItem>
+
+            <MudItem xs="12" lg="6">
+                @if (_selected is null || _draft is null)
+                {
+                    <MudPaper Class="pa-5" Outlined="true"><MudText>Pick a recipe on the left.</MudText></MudPaper>
+                }
+                else
+                {
+                    <MudStack Spacing="3">
+                        <MudPaper Class="pa-4" Outlined="true">
+                            <MudText Typo="Typo.h6">@Web.ItemLabelOf(_selected.EndProduct)</MudText>
+                            <MudText Typo="Typo.caption" Style="color:var(--mud-palette-text-secondary)">recipe @_selected.Id, @_selected.AreaType</MudText>
+                            <MudGrid Spacing="2" Class="mt-2">
+                                <MudItem xs="12" md="4">@RecipeCard("Vanilla", _selected, [])</MudItem>
+                                <MudItem xs="12" md="4">@RecipeCard("With this change", _preview, _previewWarnings)</MudItem>
+                                <MudItem xs="12" md="4">@RecipeCard("Running server", _live, [])</MudItem>
+                            </MudGrid>
+                            <MudText Typo="Typo.caption" Style="color:var(--mud-palette-text-secondary)">
+                                "With this change" leaves out Hideout speed settings; "Running server" is what was applied at startup, including them.
+                            </MudText>
+                        </MudPaper>
+
+                        <MudPaper Class="pa-4" Outlined="true">
+                            <MudStack Spacing="2">
+                                @if (_editWarning is not null)
+                                {
+                                    <MudAlert Severity="Severity.Warning">@_editWarning</MudAlert>
+                                }
+                                <MudStack Row="true" Spacing="2" Wrap="Wrap.Wrap">
+                                    <MudNumericField T="int?" Label="Output count" Value="@_draft.Count" ValueChanged="@(value => Edit(() => _draft.Count = value))" Variant="Variant.Outlined" Margin="Margin.Dense" Style="max-width:150px" />
+                                    <MudNumericField T="double?" Label="Time (s)" Value="@_draft.Time" ValueChanged="@(value => Edit(() => _draft.Time = value))" Variant="Variant.Outlined" Margin="Margin.Dense" Style="max-width:150px" />
+                                    <MudNumericField T="int?" Label="Area level" Value="@_draft.AreaLevel" ValueChanged="@(value => Edit(() => _draft.AreaLevel = value))" Min="1" Max="3" Variant="Variant.Outlined" Margin="Margin.Dense" Style="max-width:150px" />
+                                    <MudNumericField T="int?" Label="All item counts" Value="@_draft.AllCounts" ValueChanged="@(value => Edit(() => _draft.AllCounts = value))" Min="1" Variant="Variant.Outlined" Margin="Margin.Dense" Style="max-width:170px" />
+                                </MudStack>
+
+                                <MudSwitch T="bool" Value="@_draft.ReplaceRequirements" ValueChanged="@(value => Edit(() => _draft.ReplaceRequirements = value))" Label="Replace all requirements" Color="Color.Primary" />
+                                @if (_draft.ReplaceRequirements)
+                                {
+                                    <RequirementList Requirements="@_draft.Requirements" OnChange="Edited" />
+                                }
+                                else
+                                {
+                                    <MudText Typo="Typo.subtitle2">Item counts (vanilla requirement → count)</MudText>
+                                    @foreach (var row in _draft.Need.ToList())
+                                    {
+                                        <MudStack Row="true" Spacing="2" AlignItems="AlignItems.Center">
+                                            @VanillaItemSelect(row.Item, value => row.Item = value)
+                                            <MudNumericField T="int" Label="Count" Value="@row.Count" ValueChanged="@(value => Edit(() => row.Count = value))" Min="1" Variant="Variant.Outlined" Margin="Margin.Dense" Style="max-width:110px" />
+                                            <MudIconButton Icon="@Icons.Material.Filled.Delete" Size="Size.Small" OnClick="@(() => Edit(() => _draft.Need.Remove(row)))" />
+                                        </MudStack>
+                                    }
+                                    <MudButton Size="Size.Small" StartIcon="@Icons.Material.Filled.Add" OnClick="@(() => Edit(() => _draft.Need.Add(new NeedRow())))" Style="align-self:flex-start">Count</MudButton>
+
+                                    <MudText Typo="Typo.subtitle2">Swaps (vanilla requirement → other item)</MudText>
+                                    @foreach (var row in _draft.Swap.ToList())
+                                    {
+                                        <MudStack Row="true" Spacing="2" AlignItems="AlignItems.Center">
+                                            @VanillaItemSelect(row.From, value => row.From = value)
+                                            <MudIcon Icon="@Icons.Material.Filled.ArrowForward" />
+                                            <ItemPicker Label="Replace with" Value="@row.To" ValueChanged="@(value => Edit(() => row.To = value))" Style="min-width:320px" />
+                                            <MudIconButton Icon="@Icons.Material.Filled.Delete" Size="Size.Small" OnClick="@(() => Edit(() => _draft.Swap.Remove(row)))" />
+                                        </MudStack>
+                                    }
+                                    <MudButton Size="Size.Small" StartIcon="@Icons.Material.Filled.Add" OnClick="@(() => Edit(() => _draft.Swap.Add(new SwapRow())))" Style="align-self:flex-start">Swap</MudButton>
+
+                                    <MudText Typo="Typo.subtitle2">Extra requirements</MudText>
+                                    <RequirementList Requirements="@_draft.Add" OnChange="Edited" />
+                                }
+
+                                <MudTextField T="string" Label="Note" Value="@_draft.Note" ValueChanged="@(value => Edit(() => _draft.Note = value))" Lines="2" Variant="Variant.Outlined" Margin="Margin.Dense" />
+
+                                <MudStack Row="true" Spacing="2">
+                                    <MudButton Variant="Variant.Outlined" Color="Color.Error" OnClick="RemoveChange" Disabled="@(ChangeOf(_draft.Recipe) is null)">Remove change</MudButton>
+                                    <MudButton Variant="Variant.Outlined" OnClick="Revert" Disabled="@(!IsEdited(_draft.Recipe))">Undo edits to this recipe</MudButton>
+                                </MudStack>
+                            </MudStack>
+                        </MudPaper>
+                    </MudStack>
+                }
+            </MudItem>
+        </MudGrid>
+    </MudStack>
+
+@code {
+    private readonly HideoutAreas[] _areas = Enum.GetValues<HideoutAreas>().Where(area => area != HideoutAreas.NotSet).ToArray();
+
+
+    private string? _filter;
+    private HideoutAreas? _area;
+    private bool _changedOnly;
+
+    private HideoutProduction? _selected;
+    private CraftDraft? _draft;
+    private HideoutProduction? _preview;
+    private HideoutProduction? _live;
+    private IReadOnlyList<string> _previewWarnings = [];
+
+    private CraftData? _data;
+    private string _loadedChange = "null";
+    private string? _editWarning;
+
+    /// <summary>The draft list of changes; edits change it in place.</summary>
+    private List<CraftChange> Changes => Session.Crafts.Value.Crafts;
+
+    private CraftChange? ChangeOf(string recipe) => Changes.LastOrDefault(change => change.Recipe == recipe);
+
+    private CraftChange? SavedChangeOf(string recipe) => Session.Crafts.Saved.Crafts.LastOrDefault(change => change.Recipe == recipe);
+
+    /// <summary>The draft change of a recipe differs from the saved one.</summary>
+    private bool IsEdited(string recipe) => Json(ChangeOf(recipe)) != Json(SavedChangeOf(recipe));
+
+    private string Json(CraftChange? change) => System.Text.Json.JsonSerializer.Serialize(change, Web.Files.JsonOptions);
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        _data = Session.Crafts.Value;
+    }
+
+    protected override void OnSessionChanged()
+    {
+        lock (DraftSession.SyncRoot)
+        {
+            if (!ReferenceEquals(_data, Session.Crafts.Value) || IsStale())
+            {
+                _data = Session.Crafts.Value;
+                Select(_selected);
+            }
+        }
+    }
+
+    private bool IsStale() => _selected is not null &&
+        _loadedChange != Json(ChangeOf(_selected.Id.ToString()));
+
+    private bool RefreshStale()
+    {
+        if (!IsStale() && ReferenceEquals(_data, Session.Crafts.Value))
+        {
+            return false;
+        }
+        _data = Session.Crafts.Value;
+        Select(_selected);
+        _editWarning = "This recipe changed in another tab or was reloaded. The latest change is shown; retry your edit.";
+        return true;
+    }
+
+    private IEnumerable<HideoutProduction> Rows =>
+        Web.State.VanillaRecipes.Where(recipe =>
+            (_area is null || recipe.AreaType == _area)
+            && (!_changedOnly || ChangeOf(recipe.Id.ToString()) is not null || IsEdited(recipe.Id.ToString()))
+            && (string.IsNullOrWhiteSpace(_filter) || Web.ItemLabelOf(recipe.EndProduct).Contains(_filter, StringComparison.OrdinalIgnoreCase))
+        );
+
+    private void Select(HideoutProduction? recipe)
+    {
+        _selected = recipe;
+        if (recipe is null)
+        {
+            _draft = null;
+            return;
+        }
+
+        var change = ChangeOf(recipe.Id.ToString());
+        _loadedChange = Json(change);
+        _draft = CraftDraft.From(recipe, change);
+        _editWarning = null;
+        _live = Web.LiveRecipes.FirstOrDefault(live => live.Id == recipe.Id);
+        UpdatePreview();
+    }
+
+    private void Edit(Action edit)
+    {
+        lock (DraftSession.SyncRoot)
+        {
+            if (RefreshStale()) { return; }
+            edit();
+        }
+        Edited();
+    }
+
+    private void Edited()
+    {
+        if (_draft is null)
+        {
+            return;
+        }
+
+        lock (DraftSession.SyncRoot)
+        {
+            if (RefreshStale()) { return; }
+            // The edit goes into the session's draft at once, so switching recipes never loses work.
+            var index = Changes.FindLastIndex(existing => existing.Recipe == _draft.Recipe);
+            if (_draft.ToChange() is { } change)
+            {
+                if (index >= 0)
+                {
+                    Changes[index] = change;
+                }
+                else
+                {
+                    Changes.Add(change);
+                }
+            }
+            else if (index >= 0)
+            {
+                Changes.RemoveAt(index);
+            }
+
+            UpdatePreview();
+            _loadedChange = Json(ChangeOf(_draft.Recipe));
+            _editWarning = null;
+        }
+        Changed();
+    }
+
+    private void UpdatePreview()
+    {
+        if (_selected is null || _draft is null)
+        {
+            return;
+        }
+
+        var change = _draft.ToChange() ?? new CraftChange { Recipe = _draft.Recipe, Product = _draft.Product };
+        (_preview, _previewWarnings) = Web.Preview(_selected, change);
+    }
+
+    private void RemoveChange()
+    {
+        if (_selected is null)
+        {
+            return;
+        }
+
+        lock (DraftSession.SyncRoot)
+        {
+            Changes.RemoveAll(change => change.Recipe == _selected.Id.ToString());
+            Select(_selected);
+        }
+        Changed();
+    }
+
+    /// <summary>Puts back the saved change of the selected recipe (or none, if it had none).</summary>
+    private void Revert()
+    {
+        if (_selected is null)
+        {
+            return;
+        }
+
+        lock (DraftSession.SyncRoot)
+        {
+            var recipe = _selected.Id.ToString();
+            var index = Changes.FindLastIndex(change => change.Recipe == recipe);
+            var saved = SavedChangeOf(recipe) is { } change ? Web.Files.Clone(change) : null;
+            if (index >= 0 && saved is not null)
+            {
+                Changes[index] = saved;
+            }
+            else if (index >= 0)
+            {
+                Changes.RemoveAt(index);
+            }
+            else if (saved is not null)
+            {
+                Changes.Add(saved);
+            }
+
+            Select(_selected);
+        }
+        Changed();
+    }
+
+    /// <summary>Picks one of the selected recipe's vanilla requirement items (Need and Swap keys refer to those).</summary>
+    private RenderFragment VanillaItemSelect(string? value, Action<string?> set) =>
+        @<MudSelect T="string" Label="Vanilla requirement" Value="@value" ValueChanged="@(selected => Edit(() => set(selected)))" Dense="true" Variant="Variant.Outlined" Margin="Margin.Dense" Style="min-width:320px">
+            @foreach (var requirement in _selected!.Requirements ?? [])
+            {
+                if (requirement.TemplateId is { } tpl && requirement.Type is "Item" or "Tool")
+                {
+                    var reference = Refs.ItemName(tpl);
+                    <MudSelectItem T="string" Value="@reference">@Web.ItemLabelOf(tpl)</MudSelectItem>
+                }
+            }
+        </MudSelect>;
+
+    private RenderFragment RecipeCard(string title, HideoutProduction? recipe, IReadOnlyList<string> warnings) =>
+        @<MudPaper Class="pa-3" Elevation="0" Outlined="true" Style="height:100%; overflow-wrap:anywhere">
+            <MudText Typo="Typo.subtitle1">@title</MudText>
+            @if (recipe is null)
+            {
+                <MudText Typo="Typo.body2" Style="color:var(--mud-palette-text-secondary)">not in the running server</MudText>
+            }
+            else
+            {
+                <MudText Typo="Typo.body2">x@(recipe.Count) in @SoftcoreWeb.FormatTime(recipe.ProductionTime)</MudText>
+                @foreach (var requirement in recipe.Requirements ?? [])
+                {
+                    <MudText Typo="Typo.body2">• @Web.Describe(requirement)</MudText>
+                }
+            }
+            @foreach (var warning in warnings)
+            {
+                <MudText Typo="Typo.caption" Color="Color.Warning">@warning</MudText>
+            }
+        </MudPaper>;
+}

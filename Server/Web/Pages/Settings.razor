@@ -1,0 +1,141 @@
+@page "/softcore/settings"
+@page "/softcore/settings/{Key}"
+@inherits SessionPage
+
+<PageTitle>Softcore: @(Searching ? "Search" : Section.Title)</PageTitle>
+
+<MudStack Row="true" Spacing="3" AlignItems="AlignItems.Center" Class="mb-4" Wrap="Wrap.Wrap">
+    <MudTextField T="string" @bind-Value="_search" Immediate="true" DebounceInterval="150" Placeholder="Search every setting" Clearable="true"
+                  Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" Variant="Variant.Outlined" Margin="Margin.Dense" Style="max-width:420px" />
+    <MudSwitch T="bool" @bind-Value="_notDefaultOnly" Color="Color.Primary">Only settings that differ from the Softcore default</MudSwitch>
+</MudStack>
+
+@if (Searching)
+{
+    var results = SettingsCatalog.Search(_search).Where(Shown).GroupBy(field => field.Section).ToList();
+    @if (results.Count == 0)
+    {
+        <MudAlert Severity="Severity.Normal" Variant="Variant.Outlined">No matching settings.</MudAlert>
+    }
+    @foreach (var group in results)
+    {
+        var section = SettingsCatalog.Section(group.Key)!;
+        <MudText Typo="Typo.h6" Class="mt-4 mb-1">
+            <MudLink Href="@($"/softcore/settings/{section.Key}")" Color="Color.Inherit">@section.Title</MudLink>
+        </MudText>
+        <MudPaper Outlined="true">
+            @foreach (var field in group)
+            {
+                <SettingRow @key="field.Path" Field="field" ShowPath="true" />
+            }
+        </MudPaper>
+    }
+}
+else
+{
+    var results = Results.ToList();
+    <MudPaper Outlined="true" Class="pa-4 mb-3">
+        <MudStack Row="true" Spacing="3" AlignItems="AlignItems.Center" Wrap="Wrap.Wrap">
+            <MudIcon Icon="@SoftcoreUi.SectionIcon(Section.Key)" Color="Color.Primary" Size="Size.Large" />
+            <MudStack Spacing="0" Style="flex:1; min-width:280px">
+                <MudText Typo="Typo.h5">@Section.Title</MudText>
+                <MudText Typo="Typo.body2" Style="color:var(--mud-palette-text-secondary)">@Section.Summary</MudText>
+            </MudStack>
+            @if (results.Count > 0)
+            {
+                <MudTooltip>
+                    <TooltipContent>
+                        @foreach (var result in results)
+                        {
+                            <div>@result.Feature: @result.Status@(result.Detail is null ? "" : $" ({result.Detail})")</div>
+                        }
+                    </TooltipContent>
+                    <ChildContent>
+                        <MudChip T="string" Size="Size.Small" Icon="@StatusIcon(results)" Color="@StatusColor(results)" Variant="Variant.Outlined" Href="/softcore/report">
+                            At startup: @results.Count(result => result.Status is FeatureStatus.Applied or FeatureStatus.Warning) of @results.Count applied
+                        </MudChip>
+                    </ChildContent>
+                </MudTooltip>
+            }
+            @if (Section.Data is { } data && Session.File(data) is { } file)
+            {
+                <MudButton Variant="Variant.Outlined" Size="Size.Small" StartIcon="@SoftcoreUi.FileIcon(file.Key)" Href="@file.Page">@file.Title</MudButton>
+            }
+            <MudTooltip Text="Every setting of this section back to the Softcore default (unsaved until you save)">
+                <MudButton Variant="Variant.Outlined" Size="Size.Small" StartIcon="@Icons.Material.Filled.SettingsBackupRestore"
+                           Disabled="@(!Section.Fields.Any(field => field.Differs(Session.Config.Value, DraftSession.Defaults)))" OnClick="ResetSection">Defaults</MudButton>
+            </MudTooltip>
+        </MudStack>
+        @foreach (var warning in results.SelectMany(result => result.Warnings.Select(text => $"{result.Feature}: {text}")).Take(5))
+        {
+            <MudAlert Severity="Severity.Warning" Dense="true" Class="mt-2">@warning</MudAlert>
+        }
+        @foreach (var failure in results.Where(result => result.Status == FeatureStatus.Failed))
+        {
+            <MudAlert Severity="Severity.Error" Dense="true" Class="mt-2">@failure.Feature failed at startup: @failure.Detail</MudAlert>
+        }
+    </MudPaper>
+
+    <MudPaper Outlined="true">
+        @{
+            string? group = null;
+        }
+        @foreach (var field in Section.Fields.Where(Shown))
+        {
+            if (field.Group != group)
+            {
+                group = field.Group;
+                if (group is not null)
+                {
+                    <div class="sc-group-title">@group</div>
+                }
+            }
+            <SettingRow @key="field.Path" Field="field" />
+        }
+        @if (!Section.Fields.Any(Shown))
+        {
+            <MudText Class="pa-4" Style="color:var(--mud-palette-text-secondary)">Every setting of this section is at the Softcore default.</MudText>
+        }
+    </MudPaper>
+}
+
+@code {
+    [Parameter] public string? Key { get; set; }
+
+    private string? _search;
+    private bool _notDefaultOnly;
+
+    private SettingSection Section => SettingsCatalog.Section(Key) ?? SettingsCatalog.Sections[0];
+    private bool Searching => !string.IsNullOrWhiteSpace(_search);
+
+    private bool Shown(SettingField field) => !_notDefaultOnly || field.Differs(Session.Config.Value, DraftSession.Defaults);
+
+    /// <summary>What the module of this section did at startup.</summary>
+    private IEnumerable<FeatureResult> Results =>
+        Web.State.Results.Where(result => Normalize(result.Module) == Normalize(Section.Key));
+
+    private static string Normalize(string text) => text.Replace(" ", "").ToLowerInvariant();
+
+    private static string StatusIcon(List<FeatureResult> results) =>
+        results.Any(result => result.Status == FeatureStatus.Failed) ? Icons.Material.Filled.Error
+        : results.Any(result => result.Status == FeatureStatus.Warning) ? Icons.Material.Filled.Warning
+        : Icons.Material.Filled.CheckCircle;
+
+    private static Color StatusColor(List<FeatureResult> results) =>
+        results.Any(result => result.Status == FeatureStatus.Failed) ? Color.Error
+        : results.Any(result => result.Status == FeatureStatus.Warning) ? Color.Warning
+        : Color.Success;
+
+    private void ResetSection()
+    {
+        lock (DraftSession.SyncRoot)
+        {
+            foreach (var field in Section.Fields)
+            {
+                field.Set(Session.Config.Value, field.Get(DraftSession.Defaults));
+            }
+        }
+
+        Changed();
+    }
+}

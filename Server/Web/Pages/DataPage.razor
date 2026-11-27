@@ -1,0 +1,32 @@
+@page "/softcore/data/{Key}"
+@inherits SessionPage
+
+@if (File is null)
+{
+    <MudAlert Severity="Severity.Warning">No data file "@Key".</MudAlert>
+}
+else
+{
+    <PageTitle>Softcore: @File.Title</PageTitle>
+    <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween" Class="mb-4" Wrap="Wrap.Wrap">
+        <MudStack Spacing="0">
+            <MudText Typo="Typo.h4">@File.Title</MudText>
+            <MudText Typo="Typo.body2" Style="color:var(--mud-palette-text-secondary)">
+                @File.RelativePath. Items, classes and traders are stored by their SPT constant names, so the file stays readable; use the Note fields for comments.
+            </MudText>
+        </MudStack>
+        <MudButton Variant="Variant.Outlined" Size="Size.Small" StartIcon="@Icons.Material.Filled.Undo" Disabled="@(!File.IsDirty)"
+                   OnClick="@(() => { File.Discard(); Changed(); })">Discard changes to this file</MudButton>
+    </MudStack>
+
+    @* Keyed by the draft object, so discarding (a new object) rebuilds the editor. *@
+    <DataEditor @key="Value" Value="Value" TopLevel="true" OnChange="Changed" />
+}
+
+@code {
+    [Parameter] public string? Key { get; set; }
+
+    private DraftFile? File => Session.File(Key) is { } file && file.Key is not ("config" or "crafts" or "recipes") ? file : null;
+
+    private object Value => File!.Draft;
+}
