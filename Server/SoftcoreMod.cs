@@ -20,10 +20,13 @@ public interface ISoftcoreModule
 }
 
 /// <summary>
-/// Entry point. Preload + 1 is SPT 4.1's equivalent of the 3.x postDBLoad hook: the database and configs are loaded,
-/// and nothing has generated flea offers, Fence assorts or the handbook price cache yet.
+/// Entry point. TraderCallbacks - 1 (699999) is the last slot before SPT generates Fence's assort, which is also the
+/// first handbook price lookup of the startup. By then SPT's PostDbLoadService (200000) has run and content mods that
+/// load earlier (WTT at Preload + 2 and + 3, VisitAPI at 300000, ...) have added their items, recipes and traders, so
+/// the sweeps below reach them. Nothing has generated flea offers, Fence assorts or the handbook price cache yet.
+/// Preload + 1, the literal equivalent of the 3.x postDBLoad hook, ran before those mods.
 /// </summary>
-[Injectable(TypePriority = OnLoadOrder.Preload + 1)]
+[Injectable(TypePriority = OnLoadOrder.TraderCallbacks - 1)]
 public sealed class SoftcoreMod(
     ISptLogger<SoftcoreMod> logger,
     SoftcoreFiles files,
@@ -46,7 +49,8 @@ public sealed class SoftcoreMod(
     public Task OnLoadAsync(CancellationToken cancellationToken)
     {
         files.LoadAll(state);
-        // Browsing/editing vanilla recipes remains available when the overhaul is disabled.
+        // Browsing/editing vanilla recipes remains available when the overhaul is disabled. This is the recipe list as
+        // Softcore finds it, so it includes SPT's hideoutCraftsToAdd copies and recipes of mods that loaded earlier.
         state.VanillaRecipes = cloner.Clone(hideout.Production.Recipes) ?? [];
         if (!state.Config.General.Enabled)
         {
@@ -115,7 +119,14 @@ public sealed class SoftcoreMod(
         }
 
         state.FleaBannedItems = blacklist.Items;
-        if (blacklist.Unlocked.Count > 0)
+        if (!ragfairConfig.Dynamic.Blacklist.EnableBsgList)
+        {
+            // PostDbLoadService (200000) has already unlocked everything, so other mods' unlocks can't be told apart.
+            run.Warn(
+                "SPT's ragfair enableBsgList is off, so SPT made every item sellable on the flea before Softcore ran. Softcore still keeps BSG's flea-banned items out of barter requests and Fence's assort."
+            );
+        }
+        else if (blacklist.Unlocked.Count > 0)
         {
             var examples = string.Join(
                 ", ",
@@ -123,13 +134,6 @@ public sealed class SoftcoreMod(
             );
             run.Warn(
                 $"{blacklist.Unlocked.Count} of them are already sellable on the flea, so another mod unlocked them ({examples}, ...). Softcore still keeps them out of barter requests and Fence's assort."
-            );
-        }
-
-        if (!ragfairConfig.Dynamic.Blacklist.EnableBsgList)
-        {
-            run.Warn(
-                "SPT's ragfair enableBsgList is off, so SPT makes every item sellable on the flea after Softcore has run. Softcore still keeps BSG's flea-banned items out of barter requests and Fence's assort."
             );
         }
 

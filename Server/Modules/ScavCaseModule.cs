@@ -75,7 +75,7 @@ public sealed class ScavCaseModule(
             "ParentBlacklist"
         );
 
-        // Do not hydrate SPT's shared handbook cache during Preload; later mods may still edit it.
+        // Do not hydrate SPT's shared handbook cache before Fence generation (700000); later mods may still edit it.
         var prices = templates
             .Handbook.Items.GroupBy(entry => entry.Id)
             .ToDictionary(group => group.Key, group => group.First().Price ?? 0);

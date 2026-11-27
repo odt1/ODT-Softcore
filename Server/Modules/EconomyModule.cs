@@ -128,9 +128,10 @@ public sealed class EconomyModule(
     /// live-market dump in prices.json; SPT 4.x does this by default, and the settings left empty keep its values.
     /// SPT 4.1.6 bug: the generation writes with DictionaryExtensions.AddOrUpdate, which adds to an existing value
     /// instead of replacing it, so every item in prices.json would end up at dump price + generated price. Removing
-    /// those entries first leaves the generated price alone. SPT's fixed rouble prices (itemPriceOverrideRouble, applied
-    /// at 200000) would be summed the same way, so the ones for items with a handbook price go too; SPT meant the
-    /// generation to replace them anyway.
+    /// those entries first leaves the generated price alone. SPT's fixed rouble prices (itemPriceOverrideRouble) would be
+    /// summed the same way; PostDbLoadService wrote them into the price table at 200000, before Softcore, so clearing
+    /// the table removes them for items with a handbook price. They are dropped from the config list as well, so the
+    /// config matches what is served; SPT meant the generation to replace them anyway.
     /// </summary>
     private string FleaPricesFromHandbook(EconomyOptions options, Dictionary<MongoId, HandbookItem> handbook)
     {
