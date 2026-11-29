@@ -682,7 +682,7 @@ public sealed class ScavCaseOptions
 
     [Setting(
         "Scav Case Rework",
-        "MAJOR rebalance of scav case rewards, FEELS great for single player experience. Changes all cash launches to alcohol for lore-friendly experience (Pevko -> Vodka -> Whiskey -> Moonshine -> Intel). Completely alters internal rewards tiers, makes every launch tier valuable, fair and TARGETABLE for different item tiers. Pevko is very fast, gives 2 to 3 common items. Vodka gives 3 to 4 common items, with a chance to give 1 rare item. Whiskey gives 4 to 5 common items, and 1 to 2 rare items. Moonshine is fun for gambling, gives 2 to 3 commons, 0 to 3 rares, 1 to 2 superrare items. Intelligence folder is the most consistent, 2 to 3 commons, 3 to 5 rares and 0 to 1 superrares.",
+        "MAJOR rebalance of scav case rewards, FEELS great for single player experience. Changes all cash launches to alcohol for lore-friendly experience (Pevko -> Vodka -> Whiskey -> Moonshine -> Intel). Completely alters internal rewards tiers, makes every launch tier valuable, fair and TARGETABLE for different item tiers. Pevko is very fast, gives 3 common items. Vodka gives 3 to 4 common items, with a chance to give 1 rare item. Whiskey gives 4 to 5 common items, and 1 to 2 rare items. Moonshine is fun for gambling, gives 1 to 3 commons, 0 to 3 rares, 0 to 2 superrare items. Intelligence folder is the most consistent, 3 commons, 3 to 5 rares and 1 superrare.",
         Group = "Runs & rewards",
         Featured = true,
         Data = "scavcase"

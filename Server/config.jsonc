@@ -179,7 +179,7 @@
     "Enabled": true,
     // Filter cheap attachments and boss, quest or broken items out of the reward pool. Turn off replacement runs and use 1× speed to only filter rewards.
     "BetterRewards": true,
-    // MAJOR rebalance of scav case rewards, FEELS great for single player experience. Changes all cash launches to alcohol for lore-friendly experience (Pevko -> Vodka -> Whiskey -> Moonshine -> Intel). Completely alters internal rewards tiers, makes every launch tier valuable, fair and TARGETABLE for different item tiers. Pevko is very fast, gives 2 to 3 common items. Vodka gives 3 to 4 common items, with a chance to give 1 rare item. Whiskey gives 4 to 5 common items, and 1 to 2 rare items. Moonshine is fun for gambling, gives 2 to 3 commons, 0 to 3 rares, 1 to 2 superrare items. Intelligence folder is the most consistent, 2 to 3 commons, 3 to 5 rares and 0 to 1 superrares.
+    // MAJOR rebalance of scav case rewards, FEELS great for single player experience. Changes all cash launches to alcohol for lore-friendly experience (Pevko -> Vodka -> Whiskey -> Moonshine -> Intel). Completely alters internal rewards tiers, makes every launch tier valuable, fair and TARGETABLE for different item tiers. Pevko is very fast, gives 3 common items. Vodka gives 3 to 4 common items, with a chance to give 1 rare item. Whiskey gives 4 to 5 common items, and 1 to 2 rare items. Moonshine is fun for gambling, gives 1 to 3 commons, 0 to 3 rares, 0 to 2 superrare items. Intelligence folder is the most consistent, 3 commons, 3 to 5 rares and 1 superrare.
     "Rebalance": true,
     // At 10×, a 100-minute run takes 10 minutes. In stock SPT, moonshine takes 4 h 40 min and intelligence takes 5 h 20 min before bonuses.
     "Speed": 10
