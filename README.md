@@ -88,6 +88,13 @@ If the saved total is **already in euros**, stop the server and back up `SPT_Run
 
 I save Prapor for the kit I want back. Therapist is cheap enough for the throwaway quest loadout. New returns are due as soon as the raid ends and delivered on the next check, normally within **10 seconds**, unless you've set a server return-time override. The mail waits **30 days**, and by default half of surviving items skip the attachment-theft roll. **Labs and Labyrinth still have no insurance.**
 
+## Raids
+
+- Raids last **twice as long**: Factory 40 minutes, Customs 80, Streets 100. A map mod's own raid time is doubled too, so FumsCustoms' 35-minute Customs runs 70. The Reserve and Lighthouse trains come at the same point of the longer raid, and SPT still drops scavs in late by its usual share.
+- **Co-op extracts take money instead of a friendly scav.** Pay **5,000 ₽** like at a car extract and the countdown starts. Set the price per map, or ask for an item instead, in the raid data. As in SPT, a PMC who uses one still gets Fence standing and his gift.
+- **Car extracts leave after 10 seconds** instead of 60. Co-op and all other extracts keep their timers unless you set one; secret and scav extracts count as other extracts.
+- Bot waves, boss spawn times and airdrops keep their vanilla timing.
+
 ## The little stuff
 
 - Bigger medicine, food, magazine, item and weapon cases. The key tool gets **5×5**. SICC takes what the Docs case takes, plus its usual extras and the key tool.
@@ -120,6 +127,7 @@ Prefer a text editor? Use `config.jsonc` and `data/` in `SPT_Runtime/user/mods/O
 | `cultist.jsonc` | Changed, removed or added Cultist Circle direct rewards |
 | `scavcase.jsonc` | Launch costs, reward tiers and filters |
 | `items.jsonc` | Sizes, stacks, special slots, SICC extras and examine exceptions |
+| `raid.jsonc` | What co-op extracts cost, per map |
 
 Use SPT's item, class and trader names (such as `MEDKIT_IFAK_INDIVIDUAL_FIRST_AID_KIT`, `BARTER_ITEM` and `THERAPIST`), or a 24-character item ID for modded items. Areas use names like `Workbench` and `MedStation`. Use `Note` for any comments you want the balance editor to keep.
 
@@ -128,6 +136,8 @@ A craft change matches the `Recipe` ID and checks its `Product`. Edits run in th
 Times in `crafts.jsonc` are before the Hideout speed-up. For `recipes.jsonc`, use group `containers` for Progressive Secure Containers. Those recipes get the Hideout speed-up, while other added recipes keep the time you write. Use `Disabled: true` to keep a recipe in the file without adding it to the game.
 
 A `cultist.jsonc` entry with `Original` changes the direct reward with that `Sacrifice` and `Reward`. Set a new `Sacrifice`, `Reward`, `Time` in seconds or `Repeatable`, or `Remove: true`, and leave out what stays the same. An entry without `Original` adds a recipe and needs `Sacrifice`, `Reward` and `Time`; it's one-time unless `Repeatable` is true or **All cultist recipes repeatable** is on. List an item twice to need or give two. The sacrifice has to match exactly: everything in the circle counts, including what's in or on a sacrificed item, and a stack counts as one item. Times are before the Cultist Circle speed-up.
+
+A `raid.jsonc` payment has a `Map` (a location id such as `bigmap`, `woods`, `rezervbase` or `sandbox_high`, or `default` for every map without its own entry), an `Item` and a `Count`. The game takes the payment from a single stack, so the count has to fit into one: up to 1 million roubles with Softcore's money stacks, but only 1 of a non-stackable item. Like car prices, the count goes up with bad Fence standing (×1.25 to ×4) and down with good standing (×0.95 to ×0.5), so a single non-stackable item can't be paid once Fence's modifier reaches ×2.
 
 </details>
 

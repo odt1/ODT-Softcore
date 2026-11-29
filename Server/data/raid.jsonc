@@ -1,0 +1,10 @@
+// Raid data (Raid section of config.jsonc).
+{
+  "CoopPayments": [
+    {
+      "Map": "default",
+      "Item": "MONEY_ROUBLES",
+      "Count": 5000
+    }
+  ]
+}

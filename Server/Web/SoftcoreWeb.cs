@@ -24,7 +24,8 @@ public sealed class SoftcoreWeb(
     TemplateTable templates,
     HideoutTable hideout,
     LocaleService localeService,
-    ICloner cloner
+    ICloner cloner,
+    RaidModule raid
 )
 {
     private readonly Dictionary<
@@ -225,6 +226,12 @@ public sealed class SoftcoreWeb(
                 quest.Id.ToString(),
                 Text($"{quest.Id} name") ?? quest.QuestName ?? quest.Id.ToString()
             )),
+            RefKind.Map => raid.RaidMaps()
+                .Select(map => new RefOption(
+                    map.Id,
+                    Text($"{map.Base.IdField} Name") ?? map.Base.Name ?? map.Id
+                ))
+                .Prepend(new RefOption(RaidModule.DefaultMap, "Every other map")),
             _ => [],
         };
     }

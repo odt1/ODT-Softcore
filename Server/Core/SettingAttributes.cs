@@ -47,11 +47,14 @@ public enum RefKind
     Area,
     HandbookCategory,
     Quest,
+
+    /// <summary>A map by its location id ("bigmap", "woods", ...), or "default".</summary>
+    Map,
 }
 
 /// <summary>
 /// The string (or the strings of a list, or the keys of a dictionary) names an item, base class, trader, hideout
-/// area, handbook category or quest. The editor offers a picker and shows the English name.
+/// area, handbook category, quest or map. The editor offers a picker and shows the English name.
 /// </summary>
 [AttributeUsage(AttributeTargets.Property)]
 public sealed class RefAttribute(RefKind kind) : Attribute

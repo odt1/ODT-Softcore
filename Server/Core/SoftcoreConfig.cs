@@ -69,6 +69,13 @@ public sealed class SoftcoreConfig
     )]
     public MiscellaneousOptions Miscellaneous { get; set; } = new();
 
+    [Section(
+        "Raid",
+        "Longer raids with trains that keep up, co-op extracts you pay for like car extracts, and extraction timers.",
+        Data = "raid"
+    )]
+    public RaidOptions Raid { get; set; } = new();
+
     /// <summary>Missing keys use defaults; explicitly null sections and option objects are invalid.</summary>
     public IReadOnlyList<string> ValidationErrors()
     {
@@ -722,6 +729,57 @@ public sealed class MiscellaneousOptions
         "Bosses spawned with a hidden container full of huge ammo stacks and were overweight; divides their secure-container ammo stack count by the ammo stack multiplier above."
     )]
     public bool BotAmmoStackFix { get; set; } = true;
+}
+
+public sealed class RaidOptions
+{
+    [Setting("Raid changes enabled")]
+    public bool Enabled { get; set; } = true;
+
+    [Setting(
+        "Raid time multiplier",
+        "Every map's raid time is multiplied by this and rounded to whole minutes, which is all the game takes: at 2, Factory 20 → 40 min, Customs 40 → 80, Streets 50 → 100. Scav raids too; SPT still drops scavs in late by its usual share of the raid. The average raid time on the map screen follows. Bot waves, boss spawn times and airdrops keep their vanilla times.",
+        Unit = "x",
+        Min = 0.1
+    )]
+    public double RaidTimeMultiplier { get; set; } = 2;
+
+    [Setting(
+        "Trains follow the raid time",
+        "The arrival window of the Reserve and Lighthouse trains is stretched like the raid time, so the train comes at the same point of the longer raid; how long it waits at the platform stays. A train that could no longer leave before the raid ends arrives early enough to."
+    )]
+    public bool ScaleTrainSchedule { get; set; } = true;
+
+    [Setting(
+        "Paid co-op extracts",
+        "Co-op extracts no longer need a PMC and a scav together: pay at them like at a car extract and their countdown starts. The payment, money or an item, per map if you like, is in the raid data. SPT still counts them as co-op extracts, so a PMC using one still gets Fence standing and Fence's gift.",
+        Data = "raid"
+    )]
+    public bool PaidCoopExtracts { get; set; } = true;
+
+    [Setting(
+        "Car extract time",
+        "Countdown of car extracts after paying. Vanilla: 60 s.",
+        Unit = "s",
+        Min = 1
+    )]
+    public double? CarExtractTime { get; set; } = 10;
+
+    [Setting(
+        "Co-op extract time",
+        "Countdown of co-op extracts, paid or not. Vanilla: 8 s, Factory Gate on Woods 20 s.",
+        Unit = "s",
+        Min = 1
+    )]
+    public double? CoopExtractTime { get; set; }
+
+    [Setting(
+        "Other extract time",
+        "Time to stand in every other extract: PMC, scav and secret ones. Trains keep theirs. Vanilla: mostly 8 or 10 s, secret extracts 15 s.",
+        Unit = "s",
+        Min = 1
+    )]
+    public double? ExtractTime { get; set; }
 }
 
 public sealed record IntRange(int Min, int Max);

@@ -393,6 +393,30 @@ public sealed class PriceEntry
     public string? Note { get; set; }
 }
 
+/// <summary>data/raid.jsonc</summary>
+public sealed class RaidData
+{
+    [Setting(
+        "Co-op extract payment",
+        "What a co-op extract costs once Raid → Paid co-op extracts is on: one entry per map, and \"default\" for every map without one. Money or any other item. The game takes it from a single stack, so the count must fit into one; a non-stackable item works only at a count of 1, and only while Fence's standing doesn't double the price. Like at car extracts, the game scales the count with Fence's standing (×0.95 down to ×0.5 above 0, ×1.25 up to ×4 below), Charisma and the Mark of the Unknown, and never asks for less than 1."
+    )]
+    public List<ExtractPayment> CoopPayments { get; set; } = [];
+}
+
+public sealed class ExtractPayment
+{
+    [Setting("Map", "A map, or \"default\" for every map without its own entry.")]
+    [Ref(RefKind.Map)]
+    public string Map { get; set; } = "default";
+
+    [Setting("Paid with")]
+    [Ref(RefKind.Item)]
+    public string Item { get; set; } = "";
+
+    [Setting("Count", "Roubles, dollars or euros for money, pieces for an item.", Min = 1)]
+    public int Count { get; set; } = 1;
+}
+
 /// <summary>A handbook category id with a note (the category's name, for reading the file).</summary>
 public sealed class NotedId
 {

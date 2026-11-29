@@ -65,6 +65,7 @@ public sealed class SoftcoreConfigProvider(
             SoftcoreFiles.ScavCaseFile
         );
         yield return Register("items", "Softcore: item data", state.Items, SoftcoreFiles.ItemsFile);
+        yield return Register("raid", "Softcore: raid data", state.Raid, SoftcoreFiles.RaidFile);
     }
 
     private ConfigEditorConfigRegistration Register<T>(

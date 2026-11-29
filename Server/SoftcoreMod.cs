@@ -112,7 +112,7 @@ public sealed class SoftcoreMod(
             run
         );
         state.Results = run.Results;
-        // The late item pass appends its results and writes the single final summary.
+        // The late pass and the raid pass append their results; the raid pass writes the single final summary.
         return Task.CompletedTask;
     }
 

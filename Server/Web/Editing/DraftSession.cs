@@ -222,7 +222,8 @@ public sealed class DraftSession
             state.ScavCase
         );
         Items = Data("items", "Item data", SoftcoreFiles.ItemsFile, null, state.Items);
-        Files = [Config, Crafts, Recipes, Cultist, Prices, Flea, Traders, ScavCase, Items];
+        Raid = Data("raid", "Raid data", SoftcoreFiles.RaidFile, null, state.Raid);
+        Files = [Config, Crafts, Recipes, Cultist, Prices, Flea, Traders, ScavCase, Items, Raid];
 
         DraftFile<T> Data<T>(string key, string title, string path, string? page, T running)
             where T : class, new() =>
@@ -247,6 +248,7 @@ public sealed class DraftSession
     public DraftFile<TraderData> Traders { get; }
     public DraftFile<ScavCaseData> ScavCase { get; }
     public DraftFile<ItemData> Items { get; }
+    public DraftFile<RaidData> Raid { get; }
 
     /// <summary>In navigation order.</summary>
     public IReadOnlyList<DraftFile> Files { get; }

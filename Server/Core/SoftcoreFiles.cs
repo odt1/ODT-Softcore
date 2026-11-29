@@ -1,5 +1,6 @@
 using System.Reflection;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using SPTarkov.Common.Models.Logging;
 using SPTarkov.DI.Annotations;
 using SPTarkov.Server.Core.Helpers.Server;
@@ -22,6 +23,7 @@ public sealed class SoftcoreFiles
     public const string CultistFile = "data/cultist.jsonc";
     public const string ScavCaseFile = "data/scavcase.jsonc";
     public const string ItemsFile = "data/items.jsonc";
+    public const string RaidFile = "data/raid.jsonc";
 
     /// <summary>First line of each data file; the web editor writes it back on save.</summary>
     private static readonly Dictionary<string, string> Headers = new()
@@ -38,11 +40,13 @@ public sealed class SoftcoreFiles
         [ScavCaseFile] = "Scav case data (ScavCase section of config.jsonc).",
         [ItemsFile] =
             "Item data (Miscellaneous section, Progression.BiggerStash and Progression.BiggerSecureContainers).",
+        [RaidFile] = "Raid data (Raid section of config.jsonc).",
     };
 
     private readonly JsonUtil _jsonUtil;
     private readonly ISptLogger<SoftcoreFiles> _logger;
     private readonly JsonSerializerOptions _readOptions;
+    private readonly JsonSerializerOptions _cloneOptions;
     private readonly Lock _writeLock = new();
 
     public SoftcoreFiles(ModHelper modHelper, JsonUtil jsonUtil, ISptLogger<SoftcoreFiles> logger)
@@ -54,6 +58,12 @@ public sealed class SoftcoreFiles
         _readOptions = new JsonSerializerOptions(JsonUtil.JsonSerializerOptionsNoIndent!)
         {
             AllowTrailingCommas = true,
+        };
+        // SPT's options leave nulls out when writing, so a copy would get a property's C# default instead of an
+        // explicit null: a nullable setting with a non-null default (ExamineTime 0.2) could never be saved as vanilla.
+        _cloneOptions = new JsonSerializerOptions(_readOptions)
+        {
+            DefaultIgnoreCondition = JsonIgnoreCondition.Never,
         };
 
         Root = modHelper.GetAbsolutePathToModFolder(Assembly.GetExecutingAssembly());
@@ -74,9 +84,9 @@ public sealed class SoftcoreFiles
         return File.Exists(path) ? File.GetLastWriteTimeUtc(path) : null;
     }
 
-    /// <summary>A deep copy through JSON, which is also how the editor tells whether two values differ.</summary>
+    /// <summary>A deep copy through JSON, which is also how the editor tells whether two values differ. Keeps nulls.</summary>
     public T Clone<T>(T value) =>
-        JsonSerializer.Deserialize<T>(JsonSerializer.Serialize(value, _readOptions), _readOptions)!;
+        JsonSerializer.Deserialize<T>(JsonSerializer.Serialize(value, _cloneOptions), _cloneOptions)!;
 
     public void LoadAll(SoftcoreState state)
     {
@@ -106,6 +116,7 @@ public sealed class SoftcoreFiles
         state.Cultist = Load<CultistData>(CultistFile, state.LoadWarnings);
         state.ScavCase = Load<ScavCaseData>(ScavCaseFile, state.LoadWarnings);
         state.Items = Load<ItemData>(ItemsFile, state.LoadWarnings);
+        state.Raid = Load<RaidData>(RaidFile, state.LoadWarnings);
     }
 
     /// <summary>Reads a file; invalid settings disable Softcore, while missing/broken data yields empty data.</summary>

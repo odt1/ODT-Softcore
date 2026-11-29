@@ -21,6 +21,7 @@ public sealed class SoftcoreState
     public CultistData Cultist { get; set; } = new();
     public ScavCaseData ScavCase { get; set; } = new();
     public ItemData Items { get; set; } = new();
+    public RaidData Raid { get; set; } = new();
 
     /// <summary>Problems found while reading config and data files.</summary>
     public List<string> LoadWarnings { get; } = [];

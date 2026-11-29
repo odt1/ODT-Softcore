@@ -1069,7 +1069,7 @@ Check(
 // 8/10: use real shared files and real craft page handlers without starting a web host.
 files.Save(SoftcoreFiles.CraftsFile, new CraftData());
 var webState = new SoftcoreState { VanillaRecipes = originalHideout.Production.Recipes };
-var web = new SoftcoreWeb(webState, files, templates, originalHideout, null!, cloner);
+var web = new SoftcoreWeb(webState, files, templates, originalHideout, null!, cloner, null!);
 var session = new DraftSession(webState, files, web);
 var pageType = typeof(Softcore.Web.Pages.Crafts);
 object Page()
@@ -1231,7 +1231,15 @@ var lateWebState = new SoftcoreState
     VanillaRecipes = originalHideout.Production.Recipes,
     LateRecipes = [lateRecipe],
 };
-var lateWeb = new SoftcoreWeb(lateWebState, files, templates, originalHideout, null!, cloner);
+var lateWeb = new SoftcoreWeb(
+    lateWebState,
+    files,
+    templates,
+    originalHideout,
+    null!,
+    cloner,
+    null!
+);
 var lateSession = new DraftSession(lateWebState, files, lateWeb);
 var latePage = Activator.CreateInstance(pageType)!;
 typeof(SessionPage)
@@ -1533,7 +1541,8 @@ var cultistWeb = new SoftcoreWeb(
     templates,
     originalHideout,
     englishLocales,
-    cloner
+    cloner,
+    null!
 );
 var cultistSession = new DraftSession(cultistState, files, cultistWeb);
 Check(
@@ -1647,8 +1656,344 @@ Check(
 Invoke(cultistPage, "DeleteEntry");
 Check(!cultistSession.IsDirty, "Deleting the new recipe leaves only the saved entries");
 
+// 18: Raid section on the vanilla maps: raid time, trains, paid co-op extracts, extraction timers, the raid pass and
+// the map picker. Every run gets a fresh copy of the location files.
+LocationTable Locations()
+{
+    var root = System.IO.Path.Combine(data, "database/locations");
+    var table = new System.Text.Json.Nodes.JsonObject
+    {
+        ["base"] = System.Text.Json.Nodes.JsonNode.Parse(
+            File.ReadAllText(System.IO.Path.Combine(root, "base.json"))
+        ),
+    };
+    foreach (var directory in Directory.GetDirectories(root))
+    {
+        var location = new System.Text.Json.Nodes.JsonObject();
+        foreach (var (file, key) in new[] { ("base.json", "base"), ("allExtracts.json", "allExtracts") })
+        {
+            var path = System.IO.Path.Combine(directory, file);
+            if (File.Exists(path))
+            {
+                location[key] = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(path));
+            }
+        }
+        table[System.IO.Path.GetFileName(directory)] = location;
+    }
+    return table.Deserialize<LocationTable>(options)!;
+}
+LocationBase MapOf(LocationTable table, string id) => table.GetLocation(id)!.Base;
+Exit ExitOf(LocationTable table, string map, string name) =>
+    MapOf(table, map).Exits.Single(exit => exit.Name == name);
+var locationConfig = Read<LocationConfig>(System.IO.Path.Combine(data, "configs/location.json"));
+var shippedRaid = Read<RaidData>(System.IO.Path.Combine(source, "data/raid.jsonc"));
+Check(
+    shippedRaid.CoopPayments is [{ Map: "default", Item: "MONEY_ROUBLES", Count: 5000 }],
+    "raid.jsonc ships one default co-op payment of 5000 roubles"
+);
+var raidDefaults = new RaidOptions();
+Check(
+    raidDefaults is
+    {
+        Enabled: true,
+        RaidTimeMultiplier: 2,
+        ScaleTrainSchedule: true,
+        PaidCoopExtracts: true,
+        CarExtractTime: 10,
+        CoopExtractTime: null,
+        ExtractTime: null,
+    },
+    "Raid defaults: x2 raids, trains follow, paid co-op extracts, 10 s cars, other timers vanilla"
+);
+var vanillaMaps = Locations();
+var vanillaCoops = vanillaMaps
+    .GetDictionary()
+    .Values.SelectMany(location =>
+        location.Base.Exits.Where(exit => exit.PassageRequirement == RequirementState.ScavCooperation)
+            .Select(exit => (Map: location.Base.Id.ToLowerInvariant(), exit.Name, exit.ExfiltrationTime))
+    )
+    .ToList();
+var vanillaCars = vanillaMaps
+    .GetDictionary()
+    .Values.SelectMany(location =>
+        location.Base.Exits.Where(exit => exit.PassageRequirement == RequirementState.TransferItem)
+            .Select(exit => (Map: location.Base.Id.ToLowerInvariant(), exit.Name))
+    )
+    .Where(car => car.Map != "develop")
+    .ToList();
+// Both Ground Zero variants have a Sandbox_VExit, which inraid.json's carExtracts lists once.
+Check(
+    vanillaCoops.Count == 9 && vanillaCars.Count == 8,
+    $"Fixture: 9 co-op and 8 car extracts in 4.1.6, found {vanillaCoops.Count} ({string.Join(", ", vanillaCoops.Select(coop => coop.Map))}) and {vanillaCars.Count} ({string.Join(", ", vanillaCars.Select(car => car.Map))})"
+);
+(SoftcoreState State, LocationTable Table, FeatureRunner Run) Raid(
+    Action<RaidOptions> configure,
+    List<ExtractPayment>? payments = null
+)
+{
+    var local = new SoftcoreState { Raid = new RaidData { CoopPayments = payments ?? Clone(shippedRaid.CoopPayments) } };
+    configure(local.Config.Raid);
+    var table = Locations();
+    var run = Runner();
+    new RaidModule(local, table, locationConfig, templates).Apply(run);
+    return (local, table, run);
+}
+FeatureResult ResultOf(FeatureRunner run, string feature) =>
+    run.Results.Single(result => result.Feature == feature);
+bool TrainFits(LocationBase map, Exit train) =>
+    train.MaxTime
+        + locationConfig.ScavRaidTimeSettings.Settings.TrainArrivalDelayObservedSeconds
+        + train.Count
+        + train.ExfiltrationTime
+    <= map.EscapeTimeLimit * 60;
+
+// Defaults.
+{
+    var (_, table, run) = Raid(_ => { });
+    Check(
+        run.Results.All(result => result.Warnings.Count == 0 && result.Status != FeatureStatus.Failed),
+        "Raid defaults run without warnings on vanilla maps"
+    );
+    Check(
+        ResultOf(run, "Co-op extract time").Status == FeatureStatus.Disabled
+            && ResultOf(run, "Other extract time").Status == FeatureStatus.Disabled,
+        "Null timers are off"
+    );
+    var customs = MapOf(table, "bigmap");
+    Check(
+        customs is { EscapeTimeLimit: 80, EscapeTimeLimitPVE: 80, EscapeTimeLimitCoop: 50, AveragePlayTime: 50 },
+        "Customs: raid time, its twins and the map screen's average x2"
+    );
+    Check(
+        MapOf(table, "factory4_day").EscapeTimeLimit == 40
+            && MapOf(table, "factory4_night").EscapeTimeLimit == 50
+            && MapOf(table, "tarkovstreets").EscapeTimeLimit == 100
+            && MapOf(table, "labyrinth").EscapeTimeLimit == 80,
+        "Every raid map is stretched, Night Factory and Labyrinth included"
+    );
+    Check(
+        MapOf(table, "hideout").EscapeTimeLimit == 99999
+            && MapOf(table, "develop").EscapeTimeLimit == 60000
+            && MapOf(table, "terminal").EscapeTimeLimit == 0,
+        "Placeholder and locked maps keep their times"
+    );
+    var reserve = ExitOf(table, "rezervbase", "EXFIL_Train");
+    var lighthouse = ExitOf(table, "lighthouse", "EXFIL_Train");
+    Check(
+        reserve is { MinTime: 2900, MaxTime: 3400, MinTimePVE: 2900, MaxTimePVE: 3400, Count: 400 }
+            && lighthouse is { MinTime: 2600, MaxTime: 2840, Count: 300 },
+        "Train arrival windows are stretched like the raid; the wait stays"
+    );
+    foreach (var (map, name, time) in vanillaCoops)
+    {
+        var exit = ExitOf(table, map, name!);
+        Check(
+            exit is
+            {
+                PassageRequirement: RequirementState.TransferItem,
+                ExfiltrationType: ExfiltrationType.SharedTimer,
+                Count: 5000,
+                CountPVE: 5000,
+                PlayersCount: 0,
+                RequirementTip: "EXFIL_Item",
+            }
+                && exit.Id == ItemTpl.MONEY_ROUBLES.ToString()
+                && exit.ExfiltrationTime == time,
+            $"{map} {name}: paid with 5000 roubles on a shared timer, its own countdown kept"
+        );
+    }
+    foreach (var (map, name) in vanillaCars)
+    {
+        Check(
+            ExitOf(table, map, name!) is { ExfiltrationTime: 10, ExfiltrationTimePVE: 10, Count: 5000 },
+            $"{map} {name}: car countdown 10 s, price unchanged"
+        );
+    }
+    Check(
+        ExitOf(table, "bigmap", "Crossroads").ExfiltrationTime == 8 && reserve.ExfiltrationTime == 5,
+        "Other extracts and trains keep their timers"
+    );
+    Check(
+        Snapshot(table.GetLocation("bigmap")!.AllExtracts) == Snapshot(vanillaMaps.GetLocation("bigmap")!.AllExtracts),
+        "AllExtracts is left alone without an other-extract time"
+    );
+}
+
+// Rounding, trains off, per-map payments, bad entries, co-op and other timers.
+{
+    var (_, table, run) = Raid(
+        raid =>
+        {
+            raid.RaidTimeMultiplier = 1.5;
+            raid.ScaleTrainSchedule = false;
+            raid.CarExtractTime = null;
+            raid.CoopExtractTime = 5;
+            raid.ExtractTime = 3;
+        },
+        [
+            new() { Map = "woods", Item = "MONEY_GP_COIN", Count = 2 },
+            new() { Map = "Woods", Item = "MONEY_ROUBLES", Count = 1 },
+            new() { Map = "shoreline", Item = "DRINK_BOTTLE_OF_TARKOVSKAYA_VODKA", Count = 2 },
+            new() { Map = "atlantis", Item = "MONEY_ROUBLES", Count = 1 },
+            new() { Map = "RezervBase", Item = "DRINK_BOTTLE_OF_TARKOVSKAYA_VODKA", Count = 1 },
+            new() { Map = "default", Item = "MONEY_EUROS", Count = 40 },
+        ]
+    );
+    Check(
+        MapOf(table, "laboratory").EscapeTimeLimit == 53 && MapOf(table, "bigmap").EscapeTimeLimit == 60,
+        "Raid times round half away from zero to whole minutes (Labs 52.5 -> 53)"
+    );
+    Check(
+        ResultOf(run, "Train schedule").Status == FeatureStatus.Disabled
+            && ExitOf(table, "rezervbase", "EXFIL_Train") is { MinTime: 1450, MaxTime: 1700 },
+        "Trains keep vanilla times when they don't follow"
+    );
+    var payWarnings = ResultOf(run, "Paid co-op extracts").Warnings;
+    Check(
+        payWarnings.Count == 3
+            && payWarnings.Any(warning => warning.Contains("second payment for woods"))
+            && payWarnings.Any(warning => warning.Contains("can't be paid") && warning.Contains("1 to 1"))
+            && payWarnings.Any(warning => warning.Contains("unknown map 'atlantis'")),
+        "Duplicate maps, unpayable counts and unknown maps are reported"
+    );
+    Check(
+        ExitOf(table, "woods", "Factory Gate") is { Count: 2, ExfiltrationTime: 5 }
+            && ExitOf(table, "woods", "Factory Gate").Id == ItemTpl.MONEY_GP_COIN.ToString(),
+        "A map's own payment wins (map names in any case), co-op timer applied"
+    );
+    Check(
+        ExitOf(table, "shoreline", "Smugglers_Trail_coop").Id == ItemTpl.MONEY_EUROS.ToString()
+            && ExitOf(table, "rezervbase", "EXFIL_ScavCooperation").Id
+                == ItemTpl.DRINK_BOTTLE_OF_TARKOVSKAYA_VODKA.ToString()
+            && ExitOf(table, "rezervbase", "EXFIL_ScavCooperation").Count == 1,
+        "An unpayable entry falls back to the default; one non-stackable item is payable"
+    );
+    var customs = table.GetLocation("bigmap")!;
+    Check(
+        ExitOf(table, "bigmap", "Crossroads").ExfiltrationTime == 3
+            && customs.Base.SecretExits!.All(exit => exit.ExfiltrationTime == 3)
+            && customs.AllExtracts.Where(exit => exit.Side == "Scav").All(exit => exit.ExfiltrationTime == 3)
+            && customs.AllExtracts.Where(exit => exit.Side != "Scav").All(exit => exit.ExfiltrationTime != 3),
+        "Other extract time covers PMC, secret and scav extracts, not AllExtracts' PMC copies"
+    );
+    Check(
+        ExitOf(table, "rezervbase", "EXFIL_Train").ExfiltrationTime == 5
+            && ExitOf(table, "bigmap", "Dorms V-Ex").ExfiltrationTime == 60
+            && ExitOf(table, "woods", "South V-Ex").ExfiltrationTime == 60,
+        "Trains, and cars without a car time, keep their timers"
+    );
+}
+
+// Short raids: trains that no longer fit arrive early enough; ones that can't fit at all are reported.
+{
+    var (_, table, run) = Raid(raid => raid.RaidTimeMultiplier = 0.25);
+    var reserve = MapOf(table, "rezervbase");
+    var reserveTrain = ExitOf(table, "rezervbase", "EXFIL_Train");
+    var lighthouseTrain = ExitOf(table, "lighthouse", "EXFIL_Train");
+    Check(
+        reserve.EscapeTimeLimit == 10
+            && TrainFits(reserve, reserveTrain)
+            && reserveTrain.MinTime <= reserveTrain.MaxTime
+            && TrainFits(MapOf(table, "lighthouse"), lighthouseTrain)
+            && ResultOf(run, "Train schedule").Warnings.Count == 0,
+        "A train is pulled forward until it can leave before the raid ends"
+    );
+    var (_, tiny, tinyRun) = Raid(raid => raid.RaidTimeMultiplier = 0.1);
+    Check(
+        ResultOf(tinyRun, "Train schedule").Warnings.Count == 2
+            && ExitOf(tiny, "rezervbase", "EXFIL_Train") is { MinTime: 1450, MaxTime: 1700 },
+        "A train that can't fit at all is reported and left alone"
+    );
+}
+
+// The raid pass: appends to the earlier results, honours both switches, writes the summary time.
+foreach (var (softcoreOn, raidOn) in new[] { (true, true), (true, false), (false, true) })
+{
+    var local = new SoftcoreState { Raid = Clone(shippedRaid) };
+    local.Config.General.Enabled = softcoreOn;
+    local.Config.Raid.Enabled = raidOn;
+    var earlier = new FeatureResult("Hideout", "Earlier", FeatureStatus.Applied, null, []);
+    local.Results = [earlier];
+    var table = Locations();
+    var raidLoad = Construct<SoftcoreRaidLoad>(
+        new()
+        {
+            ["logger"] = Silent<SoftcoreMod>.Create(),
+            ["files"] = files,
+            ["state"] = local,
+            ["raid"] = new RaidModule(local, table, locationConfig, templates),
+        }
+    );
+    await raidLoad.OnLoadAsync(CancellationToken.None);
+    var raidResults = local.Results.Where(result => result.Module == "Raid").ToList();
+    Check(local.Results[0] == earlier, "The raid pass keeps the earlier results first");
+    Check(
+        softcoreOn
+            ? raidOn
+                ? raidResults.Count == 6 && local.AppliedAt is not null
+                : raidResults is [{ Feature: "(whole section)", Status: FeatureStatus.Disabled }]
+            : raidResults.Count == 0 && local.AppliedAt is null,
+        $"Raid pass with Softcore {softcoreOn} and Raid {raidOn}"
+    );
+    Check(
+        (MapOf(table, "bigmap").EscapeTimeLimit == 80) == (softcoreOn && raidOn),
+        "Maps change only with Softcore and Raid on"
+    );
+}
+
+// The map picker: "default" and the raid maps by their English names.
+{
+    var mapState = new SoftcoreState();
+    var mapWeb = new SoftcoreWeb(
+        mapState,
+        files,
+        templates,
+        originalHideout,
+        englishLocales,
+        cloner,
+        new RaidModule(mapState, Locations(), locationConfig, templates)
+    );
+    var maps = mapWeb.Options(RefKind.Map);
+    Check(
+        maps.Any(option => option is { Ref: "default" })
+            && mapWeb.Find(RefKind.Map, "bigmap")?.Name == "Customs"
+            && mapWeb.Find(RefKind.Map, "sandbox_high") is not null
+            && maps.Count == 14
+            && mapWeb.Find(RefKind.Map, "hideout") is null,
+        "The map picker offers default and the 13 raid maps"
+    );
+}
+
+// "Vanilla" (null) on a setting whose default isn't null (Raid.CarExtractTime 10, Miscellaneous.ExamineTime 0.2)
+// survives the draft copy and the save: SPT's JSON options leave nulls out when writing.
+{
+    var nullState = new SoftcoreState();
+    var nullSession = new DraftSession(
+        nullState,
+        files,
+        new SoftcoreWeb(nullState, files, templates, originalHideout, null!, cloner, null!)
+    );
+    nullSession.Config.Value.Raid.CarExtractTime = null;
+    nullSession.Config.Value.Miscellaneous.ExamineTime = null;
+    Check(
+        files.Clone(nullSession.Config.Value) is { Raid.CarExtractTime: null, Miscellaneous.ExamineTime: null },
+        "A draft copy keeps explicit nulls"
+    );
+    Check(
+        nullSession.Config.IsDirty
+            && nullSession.Config.Save() is null
+            && !nullSession.Config.IsDirty,
+        "Saving vanilla for a setting with a non-null default leaves nothing unsaved"
+    );
+    Check(
+        files.Load<SoftcoreConfig>(SoftcoreFiles.ConfigFile, [])
+            is { Raid.CarExtractTime: null, Miscellaneous.ExamineTime: null },
+        "The saved file keeps null, not the default"
+    );
+}
+
 Console.WriteLine(
-    $"PASS: {checks} assertions covering the 15 reviewed findings, Skier currency toggles, cultist recipes, vanilla requirement round-trips, invalid input, atomic write failures, shared saves and stale tabs. No deployment, server or profile access."
+    $"PASS: {checks} assertions covering the 15 reviewed findings, Skier currency toggles, cultist recipes, raid changes, vanilla requirement round-trips, invalid input, atomic write failures, shared saves and stale tabs. No deployment, server or profile access."
 );
 Directory.Delete(scratch, recursive: true);
 

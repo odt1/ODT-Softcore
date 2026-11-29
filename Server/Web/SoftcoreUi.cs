@@ -53,6 +53,7 @@ public static class SoftcoreUi
             "ScavCase" => Icons.Material.Filled.Inventory2,
             "Progression" => Icons.Material.Filled.TrendingUp,
             "Miscellaneous" => Icons.Material.Filled.Category,
+            "Raid" => Icons.Material.Filled.Timer,
             _ => Icons.Material.Filled.Settings,
         };
 
@@ -67,6 +68,7 @@ public static class SoftcoreUi
             "traders" => Icons.Material.Filled.Handshake,
             "scavcase" => Icons.Material.Filled.Inventory2,
             "items" => Icons.Material.Filled.GridView,
+            "raid" => Icons.Material.Filled.Paid,
             _ => Icons.Material.Filled.Description,
         };
 
