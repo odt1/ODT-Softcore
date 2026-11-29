@@ -2,154 +2,145 @@
 
 Fun, Fair and Rewarding flea market, economy, crafting, and hideout vital **overhaul** mod for definitive single-player RPG experience and progression. Variety of SP-focused and anti-MMO quality of life tweaks included.
 
-
-
-The mission of this overhaul mod is to make SPT *feel* like a proper single-player survival-RPG game with as little changes as possible, removing MMO annoyances and cheap flea market abuses, while saving overall tone and vibe, offering fun, thought out, fair and balanced progression and economy experience.
+The mission of this overhaul mod is to make SPT *feel* like a proper single-player survival-RPG game with as little changes as possible, removing MMO annoyances and cheap flea market abuses, while saving overall tone and vibe, offering fun, thought out, fair and balanced progression and economy experience. 
 
 If you are too used to buying all your loadouts, items and keys on (fake)flea market, while totally ignoring trader and quest progression, abusing (fake)flea sales to generate free millions, and bored to death with cheap availability of items in stock SPT, this mod radically changes that aspect of the game. All items, even the cheapest, are valuable now.
 
 In a way, it makes the game *easier*. In other ways - **harder**.
 
-> Actually the name is a joke, it's *not-so-softcore* at all.
+> Actually the name is a joke, it's not-so-softcore *at all*.
 
 But most important of all, it offers fresh, engaging and fun singleplayer Tushonka experience. Enjoy the Softcore!
 
-*New profile highly recommended.*
+*New profile is highly recommended.*
+
+While it's *very* opinionated out of the box (yet balanced with default settings interacting with each other), it remains *extremely* customizable with UI configurator, where everything can be tweaked or turned off to your liking.
+
+---
 
 ## Softcore 4.0.0 · Built for SPT 4.1.6 · Server mod only
 
-- **Pacifist, barter-only flea** from level 5: meds, food, barter goods and info items, paid for with found-in-raid loot.
-- **Traders pay better** with every loyalty level, case barters are cheaper and Skier trades in euros.
-- **Start from scratch**: stash level 1 and a waist pouch, secure containers crafted up to Gamma, Collector from level 10.
-- **Faster hideout** with rebalanced and nine new crafts: builds and crafts 100×, moonshine, water and the Cultist Circle 10×.
-- **Scav Case Rework**: alcohol runs from Pevko to Intel, each aimed at its own reward tiers.
-- **Cheap, fast insurance** with lower return odds.
-- **Raids twice as long**, co-op extracts paid with a bitcoin, 10-second car extracts.
-- **Quality of life**: bigger cases and secure containers, 10× ammo stacks, no discard limits, 0.2-second examines.
-- **Browser configurator** for every setting and balance file.
+**The short version:**
+- **Pacifist, barter-only Flea**: Opens at level 5. No guns, armor, or ammo — only meds, food, barter goods, info items, and select keys/essentials, traded strictly for Found-in-Raid loot. Player selling is disabled. *Enjoy.*
+- **Traders actually matter**: +5% better sell prices per Loyalty Level, shuffled buying categories, Skier trades in Euros, fairer case/LEDX barters, and 2× buy limits.
+- **Zero-to-hero progression**: Start with Stash Level 1 and a Waist Pouch regardless of edition. Craft your way up to Gamma, upgrade your stash for 10× less cash, and unlock Collector at level 10 (with a couple of **[REDACTED]** surprises).
+- **Anti-MMO Hideout**: 100× faster builds and crafts, 10× faster Moonshine/Water/Cultist Circle, GPUs that actually scale, and a generator that burns fuel 10× faster so you can't just leave it running forever.
+- **Rebalanced & New Crafts**: Dozens of recipes tweaked for logic and fun, Cultist Circle fixed-rewards repeatable
+- **Overhauled Scav Case**: Cash runs swapped for lore-friendly booze (*Pevko → Vodka → Whiskey → Moonshine → Intel*), reward pools completely rescaled, 10× faster, junk filtered out, and every tier worth running.
+- **Reworked Insurance**: Instant returns (10s check) and a 30-day claim window. **Therapist** is dirt cheap (5% cost, 60% return); **Prapor** is pricey but reliable (25% cost, 80% return).
+- **Longer raids & solo co-op extracts**: 2× raid timers, 10-second car extracts, and solo co-op extracts for 1000 dollars.
+- **Singleplayer QoL**: Bigger cases and secure containers, 10× ammo stacks, small cases in special slots, no anti-RMT drop/bring-in limits, and 0.2s examines.
+- **[Built-in Browser Configurator](https://127.0.0.1:6969/softcore)**: Toggle, tweak, or completely disable **EVERYTHING** with a clean UI — no JSON hunting required.
+
+---
 
 ## Installation
 
-1. Close the game and stop the SPT server. Back up `SPT_Runtime/user/profiles/` if you're keeping an existing save.
-2. Extract the release ZIP into your SPT folder, next to `EscapeFromTarkov.exe`. You should end up with `SPT_Runtime/user/mods/ODT-Softcore/`. If you're replacing an older Softcore install, back up its settings and use the files from this release as your starting point.
-3. Start the server. Open the **[Softcore configurator in your browser](https://127.0.0.1:6969/softcore)** to pick your settings before you launch the game. Save any changes and ***restart the server*** first.
+1. Close the game and stop the SPT server. Back up `SPT_Runtime/user/profiles/` if you're using an existing save.
+2. Extract the release ZIP into your root SPT folder (next to `EscapeFromTarkov.exe`) so you end up with `SPT_Runtime/user/mods/ODT-Softcore/`.
+3. Start the server, open the **[Softcore Configurator](https://127.0.0.1:6969/softcore)** in your browser to tweak anything you want, **save and restart the server**, then raid.
 
-**A new profile is recommended.** The level 1 stash and waist pouch are starting gear rules. They won't take away the stash upgrades or secure container you already have. You can still use the other features on an existing save.
+*Starting a fresh profile is strongly recommended. Level 1 stash and Waist Pouch rules only apply to new profiles — existing saves keep their current gear and stash upgrades while still getting everything else.*
 
-## Features:
+---
 
-### Flea market and economy
+## What's Inside
 
-The flea opens at **level 5**. It's a **Pacifist flea**: mostly meds, barter goods, food and info items, with a few exceptions for crafting and barter ingredients, quest gear, headsets and keys. Random-spawn quest keys and marked keys have their own lists, now including the Corpse room and Rusted bloody keys as marked keys. BSG's bans still apply to generated listings unless Softcore explicitly opens the item. Trader offers are separate.
+### Flea Market & Economy
+The Flea unlocks at **level 5** and gets a complete personality transplant.
+- **Pacifist listings**: Only meds, food, barter goods, and info items appear on the market — plus curated exceptions for craft/barter ingredients, quest gear, headsets, quest keys, and marked keys (including Corpse room and Rusted bloody keys). BSG's original bans still hold unless Softcore explicitly opens an item.
+- **Barter-only, FiR-only**: Cash listings default to **0%** (SPT only falls back to cash when no suitable barter exists; bump this to 5–15% if you want a softer ride). Listings ask for random FiR or crafted items within a generous **±50%** value swing — check back after a few raids and you might stumble onto a ridiculous steal.
+- **No selling on the Flea**: You can still list items, but nobody will buy them. Don't just flip this back off — the rebalanced traders are your new income stream. Want full hardcore? Flip **Disable the flea market** on to lock it at level 99 while keeping trader offers intact.
+- **Clean handbook pricing**: Fixes old market snapshots stacking onto SPT's handbook pricing. Listings start pristine at **1.5× handbook value** (+0.8× markup on craft ingredients, 1.3× on generated listings, 2× on special/key lists) so looting and crafting still beat shopping. Ammo boxes are priced by the rounds inside, and Physical Bitcoins sit at a **₽100,000** handbook value.
 
-Pay with stuff you've found in raid or crafted. The flea asks for random items around the same value, with enough wiggle room for some frankly ridiculous trades. Check it again after a few raids. You might already have what the next seller wants.
+### Progression: Stash, Secure Containers & Quests
+- **Progressive Stash**: Every edition starts at **Stash Level 1**. Upgrades scale up to **50 / 100 / 150 / 200 / 250 rows**, cost **10× less cash**, and require **1 less trader Loyalty Level** (you still need the parts).
+- **Progressive Secure Containers**: Start with a humble **Waist Pouch** and craft your way up through **Alpha → Beta → Epsilon → Gamma** in the Hideout. Peacekeeper no longer sells Beta, and these recipes work even if you disable the Crafting module.
+- **Bigger Secure Containers** *(separate toggle)*: Waist Pouch **4×2**, Alpha **3×3**, Beta **4×3**, Epsilon **5×3**, Gamma **5×4**, Kappa **5×5** (Unheard Gamma and desecrated Kappa match; Theta stays vanilla).
+- **Collector at Level 10**: Skip the massive quest chain. Hand in the usual streamer items plus two extra **[REDACTED]** endgame items.
+- **De-annoyed Quests**: **Crisis** starts at level 30, **Drip-Out** drops to 10 hand-ins or 20 kills depending on the part, **Circulate** needs 50 sales, and **Colleagues – Part 3** accepts non-FiR keycards.
 
-Softcore uses SPT 4.1's handbook-based price generation and fixes the old market snapshot getting added on top of those prices. Most items start at **1.5× handbook value**, with craft ingredients and some keys worth extra. Generated offers come in pristine condition and ordinary offers cost a bit extra, so there's still a reason to loot or make things yourself. Ammo boxes are priced for the rounds inside, and a Physical Bitcoin has a handbook value of **₽100,000**.
+### Hideout & Crafting
+Waiting 14 real-life hours for a virtual workbench in a singleplayer game is a crime.
+- **100× faster builds & crafts** — a 100-minute craft takes 1 minute. **Moonshine, Purified Water, and the Cultist Circle** run **10× faster**.
+- **10× fuel burn**: A full metal fuel tank lasts ~2 hours before bonuses. Remember to flick the generator off when you're done crafting!
+- **Bitcoin Farm that scales**: **2× base speed** plus a massive **+50% speed boost per extra GPU** (vs stock ~4.12%). That's ~20 hours per coin with 1 GPU and ~47 minutes with 50 on stock SPT.
+- **Skills & Cultist Circle**: Crafting XP scales **10×** to match shorter timers, severe muscle pain still lets you earn **25% Gym XP**, and you can optionally make all one-time fixed **Cultist Circle** rewards repeatable *(off by default)*.
+- **Rebalanced & New Crafts**: Dozens of recipes tweaked for logic and fun (eTG-change crafts 2, SOST makes 150 rounds, and yes, toilet paper got nerfed), plus **9 new crafts**: Ophthalmoscope, CALOK-B, Adrenaline, 3-(b-TG), OLOLO, L1, Trimadol, Meldonin, and Obdolbos.
+- *Mod compatibility*: Plays nicely with HideoutBackport (respects backported recipes before applying edits). Enable **Include crafts added by other mods later** to speed up late-loaded modded crafts. Always collect in-progress crafts before updating Softcore or removing recipes!
 
-**Cash listings percent** is the core of the barter-only economy and starts at **0%**. SPT can still fall back to cash if it can't find a suitable barter. Try 5–15% if you want to ease the pain somewhat. **No selling on flea** is on in the shipped settings: you can still post listings, but nobody buys them. Don't turn it off blindly: the trader changes below are the balanced way out. **Disable the flea market** locks it at **level 99** without removing trader offers or handbook price changes.
+### Scav Case Rework
+**10× faster** runs, junk stripped out (**Better Rewards [SPT Fix]** removes cheap buyable attachments plus boss, quest, and broken items), and all cash tiers replaced with lore-friendly booze. Every tier has a clear purpose:
 
-### Stash, secure containers and Collector
+| Send the Scavs with | Common (≤₽20k) | Rare (₽20k–60k) | Superrare (₽60k–1.2M) | Vibe |
+|---|---:|---:|---:|---|
+| **Pevko** | 3 | 0 | 0 | Quick, cheap junk run |
+| **Vodka** | 3–4 | 0–1 | 0 | Everyday roll with a shot at rare |
+| **Whiskey** | 4–5 | 1–2 | 0 | Reliable rare hunter |
+| **Moonshine** | 1–3 | 0–3 | 0–2 | High-variance gamble |
+| **Intelligence** | 3 | 3–5 | 1 | Consistent big-ticket payout |
 
-**Progressive stash** and **Progressive secure containers** start you at **stash level 1 with a waist pouch**, whatever edition you picked. The stash sizes go up to **50 / 100 / 150 / 200 / 250 rows** across the supported stash sizes. Upgrade cash costs are divided by 10, and upgrades ask for one less trader loyalty level where applicable. You still need the parts.
+### Traders & Insurance
+- **Loyalty pays**: Every Loyalty Level adds **+5%** to trader sell payouts.
+- **Shuffled buying categories**: Therapist wants meds and household goods instead of random barter junk; bring valuables to Ragman and info items to Skier.
+- **Skier uses Euros**: His rouble offers and quest rewards switch to Euros (you can still buy Euros from him with roubles). Toggling this off converts your saved sales total cleanly on restart.
+- **Better deals & Pacifist Fence**: Cheaper case barters (e.g. Peacekeeper's THICC case) and Therapist's LEDX dogtag trade, **2× buy limits** per restock (including Ref), and a **Pacifist Fence** stocking 30 curated supply offers instead of broken guns.
+- **Reworked Insurance**: Instant returns (processed every **10 seconds**), **30-day** claim window, and a **50%** chance surviving gear skips attachment-theft rolls. Labs and Labyrinth remain uninsured.
 
-Work your way up through **Alpha → Beta → Epsilon → Gamma** with hideout crafts. They're expensive on purpose. Peacekeeper's Beta is off the shelf, and the container crafts work even with the optional Crafting section turned off.
-
-Bigger secure containers are a separate switch: waist pouch **4×2**, Alpha **3×3**, Beta **4×3**, Epsilon **5×3**, Gamma **5×4**, Kappa **5×5**. The Unheard Gamma and desecrated Kappa get the same space as their regular versions. Theta keeps its vanilla layout.
-
-**Collector opens at level 10** without the long list of prerequisite quests. You still need the usual hand-ins, plus two extra endgame items. I'm leaving those a surprise.
-
-### Hideout and crafting
-
-Build and craft **100× faster**. Moonshine, purified water and the Cultist Circle run **10× faster** instead. The generator drinks fuel **10× faster**, too. A full metal tank lasts about two hours before bonuses, so check the gauge before you walk away. Softcore adjusts time-based Crafting XP for the shorter timers and lets you use the gym with severe muscle pain at 25% efficiency. Turn on **Make all fixed rewards repeatable** (off by default) to get every one-time Cultist Circle reward again and again.
-
-The Bitcoin Farm gets a **2× base speed-up** and a much bigger boost from each extra GPU. On stock SPT 4.1.6, that's about **20 hours per coin with one GPU** or **47 minutes with 50**. With HideoutBackport's longer base time, it's about **42 hours** or **1 hour 38 minutes**. Empty the farm when it fills up. The usual three-coin cap still applies.
-
-**Crafting is on in the shipped settings.** It rebalances costs and yields on dozens of recipes. An eTG-change craft makes two, the SOST craft gives you 150 rounds, and yes, toilet paper needed a nerf. The nine added crafts are Ophthalmoscope, CALOK-B, Adrenaline, 3-(b-TG), OLOLO, L1, Trimadol, Meldonin and Obdolbos. There you go. Your own little underground lab.
-
-Running HideoutBackport? Softcore uses the backported recipes it finds, then applies its edits. It leaves the water bottle, emergency ration, Surv12 and UHF RFID reader recipes alone, and no longer adds its own copies of Zagustin, AHF1-M or Perfotoran. Crafts another mod adds later in startup, such as HideoutBackport's crafts for content-backport items, miss the speed-up and Softcore's edits unless **Include crafts added by other mods later** is on in Crafting (on in the shipped settings). The craft editor lists them either way. Finish any older Softcore crafts before replacing the mod: removed recipes already in progress may no longer be collectable.
-
-### Scav Case
-
-**On in the shipped settings.** Runs are **10× faster**. **Better Rewards [SPT Fix]** cuts out cheap attachments you can already buy, along with boss, quest and broken items. **Scav Case Rework** swaps the three cash runs for beer, vodka and whiskey, so the runs climb Pevko → Vodka → Whiskey → Moonshine → Intel, and gives every run its own mix of reward tiers. To keep the original runs and just clean up the rewards, turn off **Scav Case Rework** and set **Scav Case speed** to 1.
-
-| Send the Scavs out with | Common | Rare | Superrare |
-|---|---:|---:|---:|
-| Pevko | 3 | 0 | 0 |
-| Vodka | 3–4 | 0–1 | 0 |
-| Whiskey | 4–5 | 1–2 | 0 |
-| Moonshine | 1–3 | 0–3 | 0–2 |
-| Intelligence folder | 3 | 3–5 | 1 |
-
-Common goes up to **₽20,000** in handbook value, rare runs from **₽20,001 to ₽60,000**, and superrare from **₽60,001 to ₽1.2 million**. Send beer for a quick haul, whiskey for a couple of shots at the rare pool, or moonshine if you fancy a gamble. Intel gives you a guaranteed superrare roll. I'd sooner bring the booze home from a raid or make it in the hideout than pay flea prices for it.
-
-### Traders and insurance
-
-**Higher trader payouts**: each loyalty level adds **5 percentage points** to the handbook payout for the traders Softcore rebalances, so you really don't need to sell on the flea. With **Alternative buying categories**, Therapist gets pickier about barter junk and takes medical supplies and household goods. Try Ragman with valuables or Skier with info items. Fence stocks pacifist goods and drops the weapon and gear presets. At **6 Scav karma**, Fence's discount stock costs close to what a max-loyalty Therapist would pay you for it.
-
-Case deals are cheaper. Peacekeeper's THICC item case, for example, asks for **5 "Blue Folders" materials, 7 secure tapes and 7 secure flash drives** instead of 20, 30 and 30. Therapist's LEDX dogtag barter takes fewer tags. Purchase limits per restock double for the supported vanilla traders, including Ref. Restocks themselves are unchanged.
-
-**Skier uses euros by default.** Rouble-priced offers and rouble quest rewards switch to euros. You can still buy euros from Skier with roubles. Turn **Skier uses euros** off and restart to bring back rouble prices. Softcore converts your saved sales total in either direction, once per switch, so it counts correctly towards loyalty. Your wallet and reputation stay put.
-
-| Insurance | Cost (% of handbook value) | Return chance per item |
-|---|---:|---:|
-| Prapor | 25% | 80% |
-| Therapist | 5% | 60% |
-
-I save Prapor for the kit I want back. Therapist is cheap enough for the throwaway quest loadout. New returns are due as soon as the raid ends and delivered on the next check, normally within **10 seconds**, unless you've set a server return-time override. The mail waits **30 days**, and by default half of surviving items skip the attachment-theft roll. **Labs and Labyrinth still have no insurance.**
+| Trader | Cost (% of handbook) | Return Chance | Best For |
+|---|---:|---:|---|
+| **Therapist** | 5% | 60% | Dirt-cheap throwaway & quest kits |
+| **Prapor** | 25% | 80% | Expensive loadouts you actually want back |
 
 ### Raids
-
-- Raids last **twice as long**: Factory 40 minutes, Customs 80, Streets 100. A map mod's own raid time is doubled too, so FumsCustoms' 35-minute Customs runs 70. The Reserve and Lighthouse trains come at the same point of the longer raid, and SPT still drops scavs in late by its usual share.
-- **Co-op extracts take a bitcoin instead of a friendly scav.** Hand over **1 Physical bitcoin** like the money at a car extract and the countdown starts. It pays for what a PMC still gets for using one, as in SPT: Fence standing and his gift. With bad Fence standing (level −3 and below) the price doubles, and a single bitcoin can't pay it unless Charisma brings it back down. Set another price per map, in money or any item, in the raid data.
-- **Car extracts leave after 10 seconds** instead of 60. Co-op and all other extracts keep their timers unless you set one; secret and scav extracts count as other extracts.
-- **Softcore doesn't reschedule stock bot waves, boss spawns or airdrops.** Spawn mods can use the longer raid time to build their own schedules.
-
-**Using Bot Placement System (BPS)?** Softcore sets raid lengths before BPS 2.1.0 builds its spawn schedules, so its Scav respawn window follows the longer raid from the first run. In BPS's settings, consider scaling `scavConfig.waves.nonWaveSpawnBotsLimitPerPlayer` by your raid multiplier: if you started at **20**, try **40** for **2×** raids. This raises the per-raid respawn budget, not the number of Scavs allowed alive at once. Leave `stopSpawns` alone to keep the same quiet period before raid end. If you want fresh PMCs later in the raid, optionally enable `pmcConfig.waves.enable` and increase `secondsBetweenWaves` if the waves feel too frequent. Save and restart the server and game. Softcore does not change BPS's settings for you.
-
-### The little stuff
-
-- Bigger medicine, food, magazine, item and weapon cases. The key tool gets **5×5**. SICC takes what the Docs case takes, plus its usual extras and the key tool.
-- Dogtag and injector cases, key tools, keycard holders and wallets fit in special slots. Backpacks that used to refuse cases can carry them. Remember that medicine case in 314 you couldn't pick up?
-- **10× ammo stacks**. Euros and dollars stack to **100,000**; roubles (1 million) and GP coins (100) keep their stock stacks. The bot ammo fix cuts the number of oversized spare ammo stacks bots carry.
-- Raid item quantity caps and anti-RMT discard limits are separate switches. Both are removed by default, including discard limits on mod-added items. Backpack nesting and flea listing limits are unchanged.
-- **0.2-second examines**, and **Make items unknown until examined** brings item examination back for most gear. Items you've already examined stay known. Optional XP boosts for Vitality, Sniper Rifles, Surgery, Magazine Drills and Weapon Maintenance are off by default.
-- **Crisis** starts at level 30. **Drip-Out** asks for 10 hand-ins or 20 kills, depending on the part. **Circulate** asks for 50 sales. The keycards for **Colleagues – Part 3** no longer have to be found in raid.
-
-## Change what you like
-
-Open [Softcore on the SPT server's web page](https://127.0.0.1:6969/softcore) while the server is running. Use your server's admin login if prompted. The configurator explains each setting and what to watch out for. Every section has its own switch. You can keep the stash and trader changes, for example, and leave the flea alone by turning off **Flea** and its matching price changes in **Economy**.
-
-Search for a setting by name, filter for settings you've changed from the defaults, or open **Balance data** to edit prices, lists and recipes. Item pickers use in-game names, so you don't have to look up an ID for every can of beans. The craft editor shows the recipe Softcore started with, your edits and what the server is running. With a backport installed, that starting recipe may already be different from stock SPT. The cultist recipe editor does the same for the Cultist Circle's direct rewards, the fixed rewards for sacrificing exactly the right items: change, remove or add them, and see which one-time rewards your profiles have already received.
-
-Click **Review & save** at the top to review, save or discard your edits. You can move between pages without losing your draft. **Restart the server and the game after saving.** If something didn't take, check the [startup report](https://127.0.0.1:6969/softcore/report) before changing the numbers again. It shows what ran and what got skipped or failed.
-
-Prefer a text editor? Use `config.jsonc` and `data/` in `SPT_Runtime/user/mods/ODT-Softcore/`. `config.jsonc` has comments for each setting and every section has an `Enabled` switch. If that file is invalid, Softcore leaves it alone and tells you what's wrong in the server log.
+- **2× Raid Length**: Take your time. Factory is 40 minutes, Customs 80, Streets 100 (applies to Scav raids and map mods too). Reserve and Lighthouse trains scale to match.
+- **Solo Co-op Extracts**: No friendly Scav required — hand over **1 Physical Bitcoin** and extract solo while still earning Fence rep and his gift. *(Watch your Fence karma: bad rep drives the price up! Customizable per map.)*
+- **10-Second Car Extracts**: No more sweating behind a bumper for a full minute. Co-op and other extract timers are also configurable.
 
 <details>
-<summary>Editing the balance files by hand</summary>
+<summary>Note for Bot Placement System (BPS) & spawn mod users</summary>
 
-| File in `data/` | What's in it |
-|---|---|
-| `prices.jsonc` | Handbook price overrides |
-| `flea.jsonc` | Listing categories, key and item exceptions, barter request rules (`Price: 0` keeps an item out of requests) |
-| `traders.jsonc` | Sell prices, buy categories, Fence lists and barter costs |
-| `crafts.jsonc` | Changes to existing crafts |
-| `recipes.jsonc` | Added crafts, including secure containers |
-| `cultist.jsonc` | Changed, removed or added Cultist Circle direct rewards |
-| `scavcase.jsonc` | Launch costs, reward tiers and filters |
-| `items.jsonc` | Sizes, stacks, special slots, SICC extras and examine exceptions |
-| `raid.jsonc` | What co-op extracts cost, per map |
-
-Use SPT's item, class and trader names (such as `MEDKIT_IFAK_INDIVIDUAL_FIRST_AID_KIT`, `BARTER_ITEM` and `THERAPIST`), or a 24-character item ID for modded items. Areas use names like `Workbench` and `MedStation`. Use `Note` for any comments you want the balance editor to keep.
-
-A craft change matches the `Recipe` ID and checks its `Product`. Edits run in this order: `Requirements` (replace the whole list), `Need`, `Swap`, `AllCounts`, `Add`, then output `Count`, `Time` in seconds and `AreaLevel`. Requirements can use an `Item` and `Count`, a `Tool`, a `Resource` and `Count` (resource points), an `Area` and `Level`, or a `Quest` ID. Keep any `Native` fields on existing requirements so SPT's extra rules are preserved.
-
-Times in `crafts.jsonc` are before the Hideout speed-up. For `recipes.jsonc`, use group `containers` for **Progressive secure containers**. Those recipes get the Hideout speed-up, while other added recipes keep the time you write. Use `Disabled: true` to keep a recipe in the file without adding it to the game.
-
-A `cultist.jsonc` entry with `Original` changes the direct reward with that `Sacrifice` and `Reward`. Set a new `Sacrifice`, `Reward`, `Time` in seconds or `Repeatable`, or `Remove: true`, and leave out what stays the same. An entry without `Original` adds a recipe and needs `Sacrifice`, `Reward` and `Time`; it's one-time unless `Repeatable` is true or **Make all fixed rewards repeatable** is on. List an item twice to need or give two. The sacrifice has to match exactly: everything in the circle counts, including what's in or on a sacrificed item, and a stack counts as one item. Times are before the Cultist Circle speed-up.
-
-A `raid.jsonc` payment has a `Map` (a location id such as `bigmap`, `woods`, `rezervbase` or `sandbox_high`, or `default` for every map without its own entry), an `Item` and a `Count`. The game takes the payment from a single stack, so the count has to fit into one: up to 1 million roubles with Softcore's money stacks, but only 1 of a non-stackable item. Like car prices, the count goes up with bad Fence standing (×1.25 to ×4) and down with good standing (×0.95 to ×0.5), so a single non-stackable item can't be paid once Fence's modifier reaches ×2.
+Softcore doesn't reschedule stock bot waves, bosses, or airdrops, though spawn mods can read the doubled raid length. If you use **BPS 2.1.0**, Softcore sets raid times before BPS builds its schedules. For 2× raids, consider doubling `scavConfig.waves.nonWaveSpawnBotsLimitPerPlayer` (e.g. `20` → `40`) to raise the per-raid respawn budget without crowding the map, leave `stopSpawns` alone, and optionally enable `pmcConfig.waves.enable` (tweaking `secondsBetweenWaves`) for late-raid PMCs. Softcore does not edit BPS configs for you.
 
 </details>
 
-For exact balance numbers, backport quirks and what changed from 3.11, see [PORTING.md](PORTING.md).
+### Quality of Life & Inventory
+- **Bigger storage cases** (med, food, mag, item, weapon cases) and a **5×5 Key Tool**.
+- **Buffed SICC case**: Fits everything a Docs case takes, plus the Key Tool and its usual extras.
+- **Special slots & backpacks**: Dogtag/injector cases, key tools, keycard holders, and wallets fit in special slots. Backpacks can carry cases again (backpack nesting limits stay intact).
+- **10× ammo stacks** (with a bot ammo fix so AI aren't crushed by massive spare stacks) and **100,000** USD/EUR stacks (roubles stay 1M, GP coins 100).
+- **No anti-RMT nonsense**: Raid drop limits and bring-in quantity caps are both removed by default (separate toggles, covers modded items too).
+- **0.2s Examines**: Brings back examining unknown gear at a snappy 0.2 seconds (already examined items stay known).
+- **Optional Skill XP Boosts** *(off by default)*: 10× XP for Vitality, Sniper Rifles, Surgery, and Magazine Drills; 100× for Weapon Maintenance.
+
+---
+
+## Customize Everything
+
+While your SPT server is running, open **[https://127.0.0.1:6969/softcore](https://127.0.0.1:6969/softcore)** in your browser.
+- Every section has its own master switch, search bar, and modified-only filter.
+- Open **Balance data** to edit prices, flea lists, trader barters, crafts, Cultist Circle recipes, Scav Case tiers, item sizes, and co-op extract fees using **in-game item names** (no hunting for 24-character Mongo IDs).
+- Hit **Review & save**, then **restart the server and game**. Something not taking effect? Check the **[Startup Report](https://127.0.0.1:6969/softcore/report)** to see exactly what ran or got skipped.
+
+Prefer a text editor? Everything lives in `SPT_Runtime/user/mods/ODT-Softcore/config.jsonc` and `data/*.jsonc`.
+
+<details>
+<summary>Manual balance file reference (`data/`)</summary>
+
+| File in `data/` | Controls |
+|---|---|
+| `prices.jsonc` | Handbook price overrides |
+| `flea.jsonc` | Listing categories, key/item exceptions, barter request rules (`Price: 0` excludes from requests) |
+| `traders.jsonc` | Sell prices, buy categories, Fence lists, barter costs |
+| `crafts.jsonc` | Edits to existing crafts (times are pre-speedup) |
+| `recipes.jsonc` | Added crafts (`containers` group gets Hideout speedup; `Disabled: true` skips) |
+| `cultist.jsonc` | Changed, removed, or added Cultist Circle fixed rewards (times are pre-speedup) |
+| `scavcase.jsonc` | Launch costs, reward tiers, and filters |
+| `items.jsonc` | Case sizes, stacks, special slots, SICC extras, examine exceptions |
+| `raid.jsonc` | Co-op extract fees per map (`default` or location ID; paid from a single stack, affected by Fence karma) |
+
+Use SPT item/class/trader names (e.g. `MEDKIT_IFAK_INDIVIDUAL_FIRST_AID_KIT`, `BARTER_ITEM`, `THERAPIST`) or 24-character IDs for modded items.
+
+</details>
+
+For exact balance numbers, backport quirks, and what changed from 3.11, see [PORTING.md](PORTING.md).
