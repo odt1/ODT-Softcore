@@ -55,7 +55,7 @@
     "BsgBlacklistHardening": true,
     // Generated flea listings ask for items of similar value instead of money. Very cheap listings or listings without a suitable barter can still ask for cash.
     "BarterOnly": true,
-    // Share of generated listings set to ask for money. Stock SPT: 100% cash. Even at 0%, SPT can still fall back to cash; try 5–15% if you want cash offers more often.
+    // CORE setting of barter-only economy. Share of generated listings set to ask for money. Stock SPT: 100% cash. Even at 0%, SPT can still fall back to cash; try 5–15% if you want to ease the pain somewhat.
     "CashOfferPercent": 0,
     // How far the requested items’ value can be above or below the target price. Stock SPT: ±15% if generated barters are enabled.
     "BarterPriceVariancePercent": 50,
@@ -79,7 +79,7 @@
   "Traders": {
     // Off leaves trader payouts, inventory and currencies to SPT and other mods.
     "Enabled": true,
-    // Affected traders pay a larger share of the item's reference value. Each loyalty level adds 5 percentage points.
+    // Every loyalty level now gives 5% better selling prices, now you really don’t need to sell on flea market
     "BetterSellPrices": true,
     // Therapist takes medical supplies and household goods instead of most barter goods. Ragman also takes valuables; Skier also takes info items.
     "AlternativeBuyCategories": true,
@@ -151,9 +151,9 @@
     "CultistCircleSpeed": 10,
     // Crafting XP tracks time spent crafting. Stock SPT uses an 8-hour interval; at 10× that becomes 48 minutes. Hideout Management XP is separate.
     "HideoutSkillExpMultiplier": 10,
-    // With one GPU, stock SPT takes about 40 hours per coin; 2× cuts that to 20 hours. With HideoutBackport, 2× takes about 42 hours. A full farm stops production.
+    // With one GPU, stock SPT takes about 40 hours per coin; 2× cuts that to 20 hours. With HideoutBackport, 2× takes about 42 hours.
     "BitcoinSpeed": 2,
-    // Each GPU beyond the first adds this much to production speed (0.5 adds 50% of the one-GPU speed). SPT's rate is about 0.0412.
+    // Efficiency/value per GPU - each beyond the first adds this much to production speed (0.5 adds 50% of the one-GPU speed). SPT's rate is about 0.0412.
     "GpuBoostRate": 0.5,
     // A full metal tank lasts about 21 hours in stock SPT, or 2 hours at 10×, before bonuses. Water and air filter drain are unchanged.
     "FuelConsumptionMultiplier": 10,
@@ -179,7 +179,7 @@
     "Enabled": true,
     // Filter cheap attachments and boss, quest or broken items out of the reward pool. Turn off replacement runs and use 1× speed to only filter rewards.
     "BetterRewards": true,
-    // Beer, vodka and whiskey replace the cash runs. Moonshine and intelligence still work. Each run has its own mix of reward tiers.
+    // MAJOR rebalance of scav case rewards, FEELS great for single player experience. Changes all cash launches to alcohol for lore-friendly experience (Pevko -> Vodka -> Whiskey -> Moonshine -> Intel). Completely alters internal rewards tiers, makes every launch tier valuable, fair and TARGETABLE for different item tiers. Pevko is very fast, gives 2 to 3 common items. Vodka gives 3 to 4 common items, with a chance to give 1 rare item. Whiskey gives 4 to 5 common items, and 1 to 2 rare items. Moonshine is fun for gambling, gives 2 to 3 commons, 0 to 3 rares, 1 to 2 superrare items. Intelligence folder is the most consistent, 2 to 3 commons, 3 to 5 rares and 0 to 1 superrares.
     "Rebalance": true,
     // At 10×, a 100-minute run takes 10 minutes. In stock SPT, moonshine takes 4 h 40 min and intelligence takes 5 h 20 min before bonuses.
     "Speed": 10
@@ -199,7 +199,7 @@
     "StashLoyaltyReduction": 1,
     // New profiles start with a waist pouch, regardless of edition. Craft your way up to Gamma; Peacekeeper no longer sells Beta. Existing profiles keep their gear.
     "ProgressiveSecureContainers": true,
-    // Skip the quest prerequisites. You still need the usual hand-ins plus two additional endgame items.
+    // Skip the quest prerequisites. You still need the usual hand-ins plus two additional [REDACTED] endgame items.
     "CollectorRedone": true,
     // Your PMC must reach this level before Collector opens. Stock SPT has no direct level requirement; it requires completing earlier quests instead.
     "CollectorStartLevel": 10,

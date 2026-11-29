@@ -186,7 +186,7 @@ public sealed class FleaOptions
     public bool BarterOnly { get; set; } = true;
 
     [Setting(
-        "Limit what the flea lists",
+        "Pacifist flea",
         "Limit generated listings to meds, food, barter goods and information items. Listing exceptions can add items back; quest-only items are excluded.",
         Group = "Market rules",
         Featured = true,
@@ -196,7 +196,7 @@ public sealed class FleaOptions
     public bool PacifistListings { get; set; } = true;
 
     [Setting(
-        "Keep the flea locked",
+        "Disable the flea market",
         "Sets the unlock to level 99 and skips the other flea changes on this page. Trader offers remain available.",
         Group = "Market rules",
         Featured = true
@@ -214,21 +214,23 @@ public sealed class FleaOptions
     public int? OpenAtLevel { get; set; } = 5;
 
     [Setting(
-        "Stop your flea listings from selling",
+        "No selling on flea",
         "You can still post listings, but nobody will buy them. Turn this off to let them sell as in stock SPT.",
         Group = "Market rules",
+        Note = "Don't blindly turn this off, Softcore changes to traders offer a balanced way out.",
         Featured = true,
         DependsOn = "!Disabled"
     )]
     public bool DisablePlayerSales { get; set; }
 
     [Setting(
-        "Cash listings",
-        "Share of generated listings set to ask for money. Stock SPT: 100% cash. Even at 0%, SPT can still fall back to cash; try 5–15% if you want cash offers more often.",
+        "Cash listings percent",
+        "CORE setting of barter-only economy. Share of generated listings set to ask for money. Stock SPT: 100% cash. Even at 0%, SPT can still fall back to cash; try 5–15% if you want to ease the pain somewhat.",
         Group = "Barter settings",
         Unit = "%",
         Min = 0,
         Max = 100,
+        Featured = true,
         DependsOn = "BarterOnly"
     )]
     public double CashOfferPercent { get; set; }
@@ -237,6 +239,7 @@ public sealed class FleaOptions
         "Require found-in-raid barter items",
         "Pay for flea barters with items marked Found in Raid, including eligible crafted items. Off lets you reuse bought items and can make resale profits easy.",
         Group = "Barter settings",
+        Featured = true,
         DependsOn = "!Disabled"
     )]
     public bool FoundInRaidOnlyBarters { get; set; } = true;
@@ -373,14 +376,13 @@ public sealed class TradersOptions
         "Skier uses euros",
         "Skier uses roubles in stock SPT. This switches his rouble offers and quest rewards to euros. Your sales total converts on restart; cash and reputation stay the same.",
         Group = "Currency",
-        Featured = true,
-        Note = "If an older Softcore build already converted your unmarked sales total to euros, back up your profile. With the server stopped, mark it with \"odtSoftcoreSkierSalesCurrency\": \"EUR\" at the top level of the profile JSON. Ordinary saves need no edit."
+        Featured = true
     )]
     public bool SkierUsesEuros { get; set; } = true;
 
     [Setting(
         "Higher trader payouts",
-        "Affected traders pay a larger share of the item's reference value. Each loyalty level adds 5 percentage points.",
+        "Every loyalty level now gives 5% better selling prices, now you really don’t need to sell on flea market",
         Group = "Selling to traders",
         Featured = true,
         Data = "traders"
@@ -388,7 +390,7 @@ public sealed class TradersOptions
     public bool BetterSellPrices { get; set; } = true;
 
     [Setting(
-        "Change what traders buy from you",
+        "Alternative buying categories",
         "Therapist takes medical supplies and household goods instead of most barter goods. Ragman also takes valuables; Skier also takes info items.",
         Group = "Selling to traders",
         Data = "traders"
@@ -580,7 +582,7 @@ public sealed class HideoutOptions
 
     [Setting(
         "Bitcoin production speed",
-        "With one GPU, stock SPT takes about 40 hours per coin; 2× cuts that to 20 hours. With HideoutBackport, 2× takes about 42 hours. A full farm stops production.",
+        "With one GPU, stock SPT takes about 40 hours per coin; 2× cuts that to 20 hours. With HideoutBackport, 2× takes about 42 hours.",
         Group = "Bitcoin Farm",
         Unit = "x",
         Min = 0.01
@@ -589,7 +591,7 @@ public sealed class HideoutOptions
 
     [Setting(
         "Speed boost per extra GPU",
-        "Each GPU beyond the first adds this much to production speed (0.5 adds 50% of the one-GPU speed). SPT's rate is about 0.0412.",
+        "Efficiency/value per GPU - each beyond the first adds this much to production speed (0.5 adds 50% of the one-GPU speed). SPT's rate is about 0.0412.",
         Group = "Bitcoin Farm",
         Min = 0
     )]
@@ -679,8 +681,8 @@ public sealed class ScavCaseOptions
     public bool Enabled { get; set; } = true;
 
     [Setting(
-        "Replace cash runs with drinks",
-        "Beer, vodka and whiskey replace the cash runs. Moonshine and intelligence still work. Each run has its own mix of reward tiers.",
+        "Scav Case Rework",
+        "MAJOR rebalance of scav case rewards, FEELS great for single player experience. Changes all cash launches to alcohol for lore-friendly experience (Pevko -> Vodka -> Whiskey -> Moonshine -> Intel). Completely alters internal rewards tiers, makes every launch tier valuable, fair and TARGETABLE for different item tiers. Pevko is very fast, gives 2 to 3 common items. Vodka gives 3 to 4 common items, with a chance to give 1 rare item. Whiskey gives 4 to 5 common items, and 1 to 2 rare items. Moonshine is fun for gambling, gives 2 to 3 commons, 0 to 3 rares, 1 to 2 superrare items. Intelligence folder is the most consistent, 2 to 3 commons, 3 to 5 rares and 0 to 1 superrares.",
         Group = "Runs & rewards",
         Featured = true,
         Data = "scavcase"
@@ -688,7 +690,7 @@ public sealed class ScavCaseOptions
     public bool Rebalance { get; set; } = true;
 
     [Setting(
-        "Filter unwanted rewards",
+        "Better Rewards [SPT Fix]",
         "Filter cheap attachments and boss, quest or broken items out of the reward pool. Turn off replacement runs and use 1× speed to only filter rewards.",
         Group = "Runs & rewards",
         Data = "scavcase"
@@ -714,7 +716,7 @@ public sealed class ProgressionOptions
     public bool Enabled { get; set; } = true;
 
     [Setting(
-        "Earn secure containers through crafts",
+        "Progressive secure containers",
         "New profiles start with a waist pouch, regardless of edition. Craft your way up to Gamma; Peacekeeper no longer sells Beta. Existing profiles keep their gear.",
         Group = "Secure containers",
         Featured = true,
@@ -731,7 +733,7 @@ public sealed class ProgressionOptions
     public bool BiggerSecureContainers { get; set; } = true;
 
     [Setting(
-        "Start new profiles with a level 1 stash",
+        "Progressive stash",
         "Start at stash level 1 regardless of edition. Stock SPT’s starting stash depends on edition. Existing profiles keep their upgrades.",
         Group = "Stash",
         Featured = true
@@ -766,7 +768,7 @@ public sealed class ProgressionOptions
 
     [Setting(
         "Unlock Collector without earlier quests",
-        "Skip the quest prerequisites. You still need the usual hand-ins plus two additional endgame items.",
+        "Skip the quest prerequisites. You still need the usual hand-ins plus two additional [REDACTED] endgame items.",
         Group = "Quests",
         Featured = true
     )]
@@ -872,6 +874,7 @@ public sealed class MiscellaneousOptions
         "Make items unknown until examined",
         "Bring back item examination for most gear. Items you've already examined stay known.",
         Group = "Examination",
+        Featured = true,
         Data = "items"
     )]
     public bool UnexaminedItems { get; set; } = true;

@@ -22,7 +22,7 @@ public sealed class FleaData
 {
     [Setting(
         "Listing categories",
-        "Categories that can appear in generated listings when Limit what the flea lists is on."
+        "Categories that can appear in generated listings when Pacifist flea is on."
     )]
     public List<NotedId> ListingCategories { get; set; } = [];
 
@@ -63,7 +63,7 @@ public sealed class TraderData
 
     [Setting(
         "Buy categories",
-        "Edit what a trader buys from you. Turn on Change what traders buy from you in Traders."
+        "Edit what a trader buys from you. Turn on Alternative buying categories in Traders."
     )]
     public List<BuyCategoryChange> BuyCategories { get; set; } = [];
 
@@ -251,7 +251,7 @@ public sealed class ScavCaseData
 {
     [Setting(
         "Value tiers",
-        "Reference price range in roubles for each reward tier, used when Replace cash runs with drinks is on."
+        "Reference price range in roubles for each reward tier, used when Scav Case Rework is on."
     )]
     public Dictionary<string, DoubleRange> ValueRanges { get; set; } = [];
 
@@ -260,7 +260,7 @@ public sealed class ScavCaseData
 
     [Setting(
         "Never rewarded classes",
-        "Replaces SPT’s list of item types excluded from rewards when Filter unwanted rewards is on."
+        "Replaces SPT’s list of item types excluded from rewards when Better Rewards [SPT Fix] is on."
     )]
     [Ref(RefKind.Class)]
     public List<string> ParentBlacklist { get; set; } = [];

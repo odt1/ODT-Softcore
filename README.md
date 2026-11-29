@@ -2,17 +2,19 @@
 
 Fun, Fair and Rewarding flea market, economy, crafting, and hideout vital **overhaul** mod for definitive single-player RPG experience and progression. Variety of SP-focused and anti-MMO quality of life tweaks included.
 
+
+
 The mission of this overhaul mod is to make SPT *feel* like a proper single-player survival-RPG game with as little changes as possible, removing MMO annoyances and cheap flea market abuses, while saving overall tone and vibe, offering fun, thought out, fair and balanced progression and economy experience.
 
 If you are too used to buying all your loadouts, items and keys on (fake)flea market, while totally ignoring trader and quest progression, abusing (fake)flea sales to generate free millions, and bored to death with cheap availability of items in stock SPT, this mod radically changes that aspect of the game. All items, even the cheapest, are valuable now.
 
 In a way, it makes the game *easier*. In other ways - **harder**.
 
+> Actually the name is a joke, it's *not-so-softcore* at all.
+
 But most important of all, it offers fresh, engaging and fun singleplayer Tushonka experience. Enjoy the Softcore!
 
 *New profile highly recommended.*
-
-Actually the name is a joke, it's *not-so-softcore* at all.
 
 ## Softcore 4.0.0 · Built for SPT 4.1.6 · Server mod only
 
@@ -28,17 +30,17 @@ Actually the name is a joke, it's *not-so-softcore* at all.
 
 ### Flea market and economy
 
-The flea opens at **level 5**. It's a "pacifist" market: mostly meds, barter goods, food and info items, with a few exceptions for crafting and barter ingredients, quest gear, headsets and keys. Random-spawn quest keys and marked keys have their own lists, now including the Corpse room and Rusted bloody keys as marked keys. BSG's bans still apply to generated listings unless Softcore explicitly opens the item. Trader offers are separate.
+The flea opens at **level 5**. It's a **Pacifist flea**: mostly meds, barter goods, food and info items, with a few exceptions for crafting and barter ingredients, quest gear, headsets and keys. Random-spawn quest keys and marked keys have their own lists, now including the Corpse room and Rusted bloody keys as marked keys. BSG's bans still apply to generated listings unless Softcore explicitly opens the item. Trader offers are separate.
 
 Pay with stuff you've found in raid or crafted. The flea asks for random items around the same value, with enough wiggle room for some frankly ridiculous trades. Check it again after a few raids. You might already have what the next seller wants.
 
 Softcore uses SPT 4.1's handbook-based price generation and fixes the old market snapshot getting added on top of those prices. Most items start at **1.5× handbook value**, with craft ingredients and some keys worth extra. Generated offers come in pristine condition and ordinary offers cost a bit extra, so there's still a reason to loot or make things yourself. Ammo boxes are priced for the rounds inside, and a Physical Bitcoin has a handbook value of **₽100,000**.
 
-Cash offers are set to **0%** by default. SPT can still fall back to cash if it can't find a suitable barter. The shipped settings stop your own listings from selling. You can turn that off, set a small cash share, or keep the flea locked at **level 99** without removing trader offers or handbook price changes.
+**Cash listings percent** is the core of the barter-only economy and starts at **0%**. SPT can still fall back to cash if it can't find a suitable barter. Try 5–15% if you want to ease the pain somewhat. **No selling on flea** is on in the shipped settings: you can still post listings, but nobody buys them. Don't turn it off blindly, the trader changes below are the balanced way out. **Disable the flea market** locks it at **level 99** without removing trader offers or handbook price changes.
 
 ### Stash, secure containers and Collector
 
-Start at **stash level 1 and with a waist pouch**, whatever edition you picked. The stash sizes go up to **50 / 100 / 150 / 200 / 250 rows** across the supported stash sizes. Upgrade cash costs are divided by 10, and upgrades ask for one less trader loyalty level where applicable. You still need the parts.
+**Progressive stash** and **Progressive secure containers** start you at **stash level 1 with a waist pouch**, whatever edition you picked. The stash sizes go up to **50 / 100 / 150 / 200 / 250 rows** across the supported stash sizes. Upgrade cash costs are divided by 10, and upgrades ask for one less trader loyalty level where applicable. You still need the parts.
 
 Work your way up through **Alpha → Beta → Epsilon → Gamma** with hideout crafts. They're expensive on purpose. Peacekeeper's Beta is off the shelf, and the container crafts work even with the optional Crafting section turned off.
 
@@ -58,7 +60,7 @@ Running HideoutBackport? Softcore uses the backported recipes it finds, then app
 
 ### Scav Case
 
-**On in the shipped settings.** Runs are **10× faster**. **Filter unwanted rewards** cuts out cheap attachments you can already buy, along with boss, quest and broken items. **Replace cash runs with drinks** replaces the three cash runs with beer, vodka and whiskey. Moonshine and intel stay. To keep the original runs and just clean up the rewards, turn off the replacement runs and set **Scav Case speed** to 1.
+**On in the shipped settings.** Runs are **10× faster**. **Better Rewards [SPT Fix]** cuts out cheap attachments you can already buy, along with boss, quest and broken items. **Scav Case Rework** swaps the three cash runs for beer, vodka and whiskey, so the runs climb Pevko → Vodka → Whiskey → Moonshine → Intel, and gives every run its own mix of reward tiers. To keep the original runs and just clean up the rewards, turn off **Scav Case Rework** and set **Scav Case speed** to 1.
 
 | Send the Scavs out with | Common | Rare | Superrare |
 |---|---:|---:|---:|
@@ -72,18 +74,11 @@ Common goes up to **₽20,000** in handbook value, rare runs from **₽20,001 to
 
 ### Traders and insurance
 
-Traders pay better, and each loyalty level adds **5 percentage points** to the handbook payout for the traders Softcore rebalances. Therapist gets pickier about barter junk and takes medical supplies and household goods. Try Ragman with valuables or Skier with info items. Fence stocks pacifist goods and drops the weapon and gear presets. At **6 Scav karma**, Fence's discount stock costs close to what a max-loyalty Therapist would pay you for it.
+**Higher trader payouts**: each loyalty level adds **5 percentage points** to the handbook payout for the traders Softcore rebalances, so you really don't need to sell on the flea. With **Alternative buying categories**, Therapist gets pickier about barter junk and takes medical supplies and household goods. Try Ragman with valuables or Skier with info items. Fence stocks pacifist goods and drops the weapon and gear presets. At **6 Scav karma**, Fence's discount stock costs close to what a max-loyalty Therapist would pay you for it.
 
 Case deals are cheaper. Peacekeeper's THICC item case, for example, asks for **5 intelligence folders, 7 tapes and 7 flash drives**. Therapist's LEDX dogtag barter takes fewer tags. Purchase limits per restock double for the supported vanilla traders, including Ref. Restocks themselves are unchanged.
 
 **Skier uses euros by default.** Rouble-priced offers and rouble quest rewards switch to euros. You can still buy euros from Skier with roubles. Turn **Skier uses euros** off and restart to bring back rouble prices. Softcore converts your saved sales total in either direction, once per switch, so it counts correctly towards loyalty. Your wallet and reputation stay put.
-
-<details>
-<summary>Already converted Skier's sales total in an older Softcore build?</summary>
-
-If the saved total is **already in euros**, stop the server and back up `SPT_Runtime/user/profiles/<id>.json`. Add `"odtSoftcoreSkierSalesCurrency": "EUR"` at the top level of that profile before starting this build. Ordinary saves need no edit. Softcore treats an unmarked total as roubles and can't untangle a total that already mixes both currencies.
-
-</details>
 
 | Insurance | Cost (% of handbook value) | Return chance per item |
 |---|---:|---:|
@@ -97,7 +92,7 @@ I save Prapor for the kit I want back. Therapist is cheap enough for the throwaw
 - Raids last **twice as long**: Factory 40 minutes, Customs 80, Streets 100. A map mod's own raid time is doubled too, so FumsCustoms' 35-minute Customs runs 70. The Reserve and Lighthouse trains come at the same point of the longer raid, and SPT still drops scavs in late by its usual share.
 - **Co-op extracts take a bitcoin instead of a friendly scav.** Hand over **1 Physical bitcoin** like the money at a car extract and the countdown starts. It pays for what a PMC still gets for using one, as in SPT: Fence standing and his gift. With bad Fence standing (level −3 and below) the price doubles, and a single bitcoin can't pay it unless Charisma brings it back down. Set another price per map, in money or any item, in the raid data.
 - **Car extracts leave after 10 seconds** instead of 60. Co-op and all other extracts keep their timers unless you set one; secret and scav extracts count as other extracts.
-- Softcore doesn't reschedule stock bot waves, boss spawns or airdrops. Spawn mods can use the longer raid time to build their own schedules.
+- **Softcore doesn't reschedule stock bot waves, boss spawns or airdrops.** Spawn mods can use the longer raid time to build their own schedules.
 
 **Using Bot Placement System (BPS)?** Softcore sets raid lengths before BPS 2.1.0 builds its spawn schedules, so its Scav respawn window follows the longer raid from the first run. In BPS's settings, consider scaling `scavConfig.waves.nonWaveSpawnBotsLimitPerPlayer` by your raid multiplier: if you started at **20**, try **40** for **2×** raids. This raises the per-raid respawn budget, not the number of Scavs allowed alive at once. Leave `stopSpawns` alone to keep the same quiet period before raid end. If you want fresh PMCs later in the raid, optionally enable `pmcConfig.waves.enable` and increase `secondsBetweenWaves` if the waves feel too frequent. Save and restart the server and game. Softcore does not change BPS's settings for you.
 
@@ -107,7 +102,7 @@ I save Prapor for the kit I want back. Therapist is cheap enough for the throwaw
 - Dogtag and injector cases, key tools, keycard holders and wallets fit in special slots. Backpacks that used to refuse cases can carry them. Remember that medicine case in 314 you couldn't pick up?
 - **10× ammo stacks**. Roubles stack to **1 million**, euros and dollars to **100,000**, GP coins to **100**. The bot ammo fix cuts the number of oversized spare ammo stacks bots carry.
 - Raid item quantity caps and anti-RMT discard limits are separate switches. Both are removed by default, including discard limits on mod-added items. Backpack nesting and flea listing limits are unchanged.
-- **0.2-second examines**, with an option to bring unexamined items back. Optional XP boosts for Vitality, Sniper, Surgery, Mag Drills and Weapon Treatment are off by default.
+- **0.2-second examines**, and **Make items unknown until examined** brings item examination back for most gear. Items you've already examined stay known. Optional XP boosts for Vitality, Sniper, Surgery, Mag Drills and Weapon Treatment are off by default.
 - **Crisis** starts at level 30. **Drip-Out** asks for 10 hand-ins or 20 kills, depending on the part. **Circulate** asks for 50 sales. The keycards for **Colleagues – Part 3** no longer have to be found in raid.
 
 ## Change what you like
@@ -139,9 +134,9 @@ Use SPT's item, class and trader names (such as `MEDKIT_IFAK_INDIVIDUAL_FIRST_AI
 
 A craft change matches the `Recipe` ID and checks its `Product`. Edits run in this order: `Requirements` (replace the whole list), `Need`, `Swap`, `AllCounts`, `Add`, then output `Count`, `Time` in seconds and `AreaLevel`. Requirements can use an `Item` and `Count`, a `Tool`, a `Resource` and `Count` (resource points), an `Area` and `Level`, or a `Quest` ID. Keep any `Native` fields on existing requirements so SPT's extra rules are preserved.
 
-Times in `crafts.jsonc` are before the Hideout speed-up. For `recipes.jsonc`, use group `containers` for Progressive Secure Containers. Those recipes get the Hideout speed-up, while other added recipes keep the time you write. Use `Disabled: true` to keep a recipe in the file without adding it to the game.
+Times in `crafts.jsonc` are before the Hideout speed-up. For `recipes.jsonc`, use group `containers` for **Progressive secure containers**. Those recipes get the Hideout speed-up, while other added recipes keep the time you write. Use `Disabled: true` to keep a recipe in the file without adding it to the game.
 
-A `cultist.jsonc` entry with `Original` changes the direct reward with that `Sacrifice` and `Reward`. Set a new `Sacrifice`, `Reward`, `Time` in seconds or `Repeatable`, or `Remove: true`, and leave out what stays the same. An entry without `Original` adds a recipe and needs `Sacrifice`, `Reward` and `Time`; it's one-time unless `Repeatable` is true or **All cultist recipes repeatable** is on. List an item twice to need or give two. The sacrifice has to match exactly: everything in the circle counts, including what's in or on a sacrificed item, and a stack counts as one item. Times are before the Cultist Circle speed-up.
+A `cultist.jsonc` entry with `Original` changes the direct reward with that `Sacrifice` and `Reward`. Set a new `Sacrifice`, `Reward`, `Time` in seconds or `Repeatable`, or `Remove: true`, and leave out what stays the same. An entry without `Original` adds a recipe and needs `Sacrifice`, `Reward` and `Time`; it's one-time unless `Repeatable` is true or **Make all fixed rewards repeatable** is on. List an item twice to need or give two. The sacrifice has to match exactly: everything in the circle counts, including what's in or on a sacrificed item, and a stack counts as one item. Times are before the Cultist Circle speed-up.
 
 A `raid.jsonc` payment has a `Map` (a location id such as `bigmap`, `woods`, `rezervbase` or `sandbox_high`, or `default` for every map without its own entry), an `Item` and a `Count`. The game takes the payment from a single stack, so the count has to fit into one: up to 1 million roubles with Softcore's money stacks, but only 1 of a non-stackable item. Like car prices, the count goes up with bad Fence standing (×1.25 to ×4) and down with good standing (×0.95 to ×0.5), so a single non-stackable item can't be paid once Fence's modifier reaches ×2.
 
