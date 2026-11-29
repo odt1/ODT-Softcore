@@ -1688,8 +1688,8 @@ Exit ExitOf(LocationTable table, string map, string name) =>
 var locationConfig = Read<LocationConfig>(System.IO.Path.Combine(data, "configs/location.json"));
 var shippedRaid = Read<RaidData>(System.IO.Path.Combine(source, "data/raid.jsonc"));
 Check(
-    shippedRaid.CoopPayments is [{ Map: "default", Item: "MONEY_ROUBLES", Count: 5000 }],
-    "raid.jsonc ships one default co-op payment of 5000 roubles"
+    shippedRaid.CoopPayments is [{ Map: "default", Item: "BARTER_PHYSICAL_BITCOIN", Count: 1 }],
+    "raid.jsonc ships one default co-op payment of 1 physical bitcoin"
 );
 var raidDefaults = new RaidOptions();
 Check(
@@ -1792,14 +1792,14 @@ bool TrainFits(LocationBase map, Exit train) =>
             {
                 PassageRequirement: RequirementState.TransferItem,
                 ExfiltrationType: ExfiltrationType.SharedTimer,
-                Count: 5000,
-                CountPVE: 5000,
+                Count: 1,
+                CountPVE: 1,
                 PlayersCount: 0,
                 RequirementTip: "EXFIL_Item",
             }
-                && exit.Id == ItemTpl.MONEY_ROUBLES.ToString()
+                && exit.Id == ItemTpl.BARTER_PHYSICAL_BITCOIN.ToString()
                 && exit.ExfiltrationTime == time,
-            $"{map} {name}: paid with 5000 roubles on a shared timer, its own countdown kept"
+            $"{map} {name}: paid with 1 physical bitcoin on a shared timer, its own countdown kept"
         );
     }
     foreach (var (map, name) in vanillaCars)

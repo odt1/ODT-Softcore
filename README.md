@@ -91,7 +91,7 @@ I save Prapor for the kit I want back. Therapist is cheap enough for the throwaw
 ## Raids
 
 - Raids last **twice as long**: Factory 40 minutes, Customs 80, Streets 100. A map mod's own raid time is doubled too, so FumsCustoms' 35-minute Customs runs 70. The Reserve and Lighthouse trains come at the same point of the longer raid, and SPT still drops scavs in late by its usual share.
-- **Co-op extracts take money instead of a friendly scav.** Pay **5,000 ₽** like at a car extract and the countdown starts. Set the price per map, or ask for an item instead, in the raid data. As in SPT, a PMC who uses one still gets Fence standing and his gift.
+- **Co-op extracts take a bitcoin instead of a friendly scav.** Hand over **1 Physical bitcoin** like the money at a car extract and the countdown starts. It pays for what a PMC still gets for using one, as in SPT: Fence standing and his gift. With bad Fence standing (level −3 and below) the price doubles, and a single bitcoin can't pay it unless Charisma brings it back down. Set another price per map, in money or any item, in the raid data.
 - **Car extracts leave after 10 seconds** instead of 60. Co-op and all other extracts keep their timers unless you set one; secret and scav extracts count as other extracts.
 - Bot waves, boss spawn times and airdrops keep their vanilla timing.
 
