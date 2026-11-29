@@ -9,11 +9,11 @@ using SPTarkov.Server.Core.Models.Spt.Tables;
 namespace Softcore.Modules;
 
 /// <summary>
-/// Raid length, trains, paid co-op extracts and extraction timers: location data only, applied by the raid pass
-/// (SoftcoreRaidLoad), after the mods that replace maps' exits and raid times. The client reads the raid time from
-/// EscapeTimeLimit, in whole minutes, and an extract's timer from ExfiltrationTime; the PVE and co-op twins are kept
-/// in step for SPT and other mods. Scav raids use the same exits plus the scav extracts of AllExtracts, which SPT adds
-/// at raid start (LocationLifecycleService.AdjustExtracts).
+/// Raid length, trains, paid co-op extracts and extraction timers: location data only. Raid length is applied by
+/// SoftcoreRaidTimeLoad before spawn mods read it; the remaining features are applied by SoftcoreRaidLoad after map
+/// mods that edit extracts. The client reads the raid time from EscapeTimeLimit, in whole minutes, and an extract's
+/// timer from ExfiltrationTime; the PVE and co-op twins are kept in step for SPT and other mods. Scav raids use the
+/// same exits plus the scav extracts of AllExtracts, which SPT adds at raid start (LocationLifecycleService.AdjustExtracts).
 /// </summary>
 [Injectable]
 public sealed class RaidModule(
@@ -31,6 +31,18 @@ public sealed class RaidModule(
     public string Name => "Raid";
 
     public bool IsEnabled(SoftcoreConfig config) => config.Raid.Enabled;
+
+    /// <summary>Applies only the raid length, before bot and spawn mods build their time-based schedules.</summary>
+    public void ApplyRaidTime(FeatureRunner run)
+    {
+        var options = state.Config.Raid;
+        state.RaidTimeChanges.Clear();
+        run.Feature(
+            "Raid time",
+            options.RaidTimeMultiplier != 1,
+            () => StretchRaids(RaidMaps(), options.RaidTimeMultiplier)
+        );
+    }
 
     public void Apply(FeatureRunner run)
     {
@@ -64,16 +76,10 @@ public sealed class RaidModule(
             )
             .ToList();
 
-        var stretched = new List<(RaidMap Map, double Ratio)>();
-        run.Feature(
-            "Raid time",
-            options.RaidTimeMultiplier != 1,
-            () => StretchRaids(maps, options.RaidTimeMultiplier, stretched)
-        );
         run.Feature(
             "Train schedule",
             options.ScaleTrainSchedule && options.RaidTimeMultiplier != 1,
-            () => StretchTrains(stretched, run)
+            () => StretchTrains(maps, run)
         );
         run.Feature(
             "Paid co-op extracts",
@@ -105,7 +111,8 @@ public sealed class RaidModule(
         locations
             .GetDictionary()
             .Values.Where(location =>
-                location?.Base is { Locked: not true, EscapeTimeLimit: > 0 and < PlaceholderMinutes }
+                location?.Base is { Locked: not true, EscapeTimeLimit: > 0 and var minutes } map
+                && (minutes < PlaceholderMinutes || state.RaidTimeChanges.ContainsKey(map.Id))
             )
             .Select(location => new RaidMap(location.Base.Id.ToLowerInvariant(), location, location.Base))
             .ToList();
@@ -132,11 +139,7 @@ public sealed class RaidModule(
             .ToList();
 
     /// <summary>The raid time, the twins nothing reads and the map screen's average raid time, in whole minutes.</summary>
-    private static string StretchRaids(
-        List<RaidMap> maps,
-        double multiplier,
-        List<(RaidMap Map, double Ratio)> stretched
-    )
+    private string StretchRaids(List<RaidMap> maps, double multiplier)
     {
         var changes = new List<string>();
         foreach (var map in maps)
@@ -157,7 +160,7 @@ public sealed class RaidModule(
                 map.Base.AveragePlayTime = Minutes(average * multiplier);
             }
 
-            stretched.Add((map, after / before));
+            state.RaidTimeChanges[map.Id] = new(before, after);
             changes.Add($"{map.Id} {before:0.##} → {after}");
         }
 
@@ -169,30 +172,41 @@ public sealed class RaidModule(
     /// takes SPT's observed arrival delay (90 s) to pull in, waits Count seconds and leaves with its ExfiltrationTime
     /// countdown (RaidTimeAdjustmentService.GetExitAdjustments), all of which has to fit into the raid.
     /// </summary>
-    private string StretchTrains(List<(RaidMap Map, double Ratio)> stretched, FeatureRunner run)
+    private string StretchTrains(List<RaidMap> maps, FeatureRunner run)
     {
         var delay = locationConfig.ScavRaidTimeSettings.Settings.TrainArrivalDelayObservedSeconds;
         var changes = new List<string>();
-        foreach (var (map, ratio) in stretched)
+        foreach (var map in maps)
         {
-            foreach (
-                var train in (map.Base.Exits ?? []).Where(exit =>
-                    exit.PassageRequirement == RequirementState.Train
-                )
-            )
+            var trains = (map.Base.Exits ?? [])
+                .Where(exit => exit.PassageRequirement == RequirementState.Train)
+                .ToList();
+            if (trains.Count == 0 || !state.RaidTimeChanges.TryGetValue(map.Id, out var timing))
+            {
+                continue;
+            }
+            if (map.Base.EscapeTimeLimit != timing.After)
+            {
+                run.Warn(
+                    $"{map.Id}: raid time changed after Softcore's raid-time pass (expected {timing.After:0.##} min, found {map.Base.EscapeTimeLimit:0.##} min); train schedules are left alone"
+                );
+                continue;
+            }
+
+            foreach (var train in trains)
             {
                 var departure = delay + (train.Count ?? 0) + (train.ExfiltrationTime ?? 0);
-                var latest = map.Base.EscapeTimeLimit!.Value * 60 - departure;
+                var latest = timing.After * 60 - departure;
                 if (latest < 0)
                 {
                     run.Warn(
-                        $"{map.Id}: {train.Name} needs {departure:0} s from arriving to leaving, more than the {map.Base.EscapeTimeLimit} min raid; its schedule is left alone"
+                        $"{map.Id}: {train.Name} needs {departure:0} s from arriving to leaving, more than the {timing.After} min raid; its schedule is left alone"
                     );
                     continue;
                 }
 
-                var min = Math.Round((train.MinTime ?? 0) * ratio);
-                var max = Math.Round((train.MaxTime ?? 0) * ratio);
+                var min = Math.Round((train.MinTime ?? 0) * timing.Ratio);
+                var max = Math.Round((train.MaxTime ?? 0) * timing.Ratio);
                 if (max > latest)
                 {
                     max = latest;

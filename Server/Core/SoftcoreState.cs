@@ -23,6 +23,14 @@ public sealed class SoftcoreState
     public ItemData Items { get; set; } = new();
     public RaidData Raid { get; set; } = new();
 
+    /// <summary>Raid lengths written by the early pass, for the late pass's train schedules.</summary>
+    internal Dictionary<string, RaidTimeChange> RaidTimeChanges { get; } = new(StringComparer.OrdinalIgnoreCase);
+
+    internal readonly record struct RaidTimeChange(double Before, double After)
+    {
+        public double Ratio => After / Before;
+    }
+
     /// <summary>Problems found while reading config and data files.</summary>
     public List<string> LoadWarnings { get; } = [];
 

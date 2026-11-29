@@ -7,10 +7,9 @@ using SPTarkov.Server.Core.DI;
 namespace Softcore;
 
 /// <summary>
-/// Softcore's last pass: the Raid section, then the startup summary. It runs after the mods that replace maps' exits
-/// and raid times instead of editing them, which would otherwise undo it: FumsCustoms swaps in its Customs base at
-/// PostLoad + 101, one slot after the late pass, and acidphantasm's EnableLabyrinth sets Labyrinth's extract at
-/// 1090000. MapVariants takes its snapshot of the maps later (1500000). Mods that load later still win.
+/// Softcore's last pass: trains, extract requirements and timers, then the startup summary. It runs after map mods
+/// have edited their extracts, including FumsCustoms (PostLoad + 101) and EnableLabyrinth (1090000), and before
+/// MapVariants takes its snapshot (1500000). Raid lengths are set earlier by SoftcoreRaidTimeLoad.
 /// </summary>
 [Injectable(TypePriority = OnLoadOrder.PostLoad + 200000)]
 public sealed class SoftcoreRaidLoad(

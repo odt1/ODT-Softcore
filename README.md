@@ -93,7 +93,9 @@ I save Prapor for the kit I want back. Therapist is cheap enough for the throwaw
 - Raids last **twice as long**: Factory 40 minutes, Customs 80, Streets 100. A map mod's own raid time is doubled too, so FumsCustoms' 35-minute Customs runs 70. The Reserve and Lighthouse trains come at the same point of the longer raid, and SPT still drops scavs in late by its usual share.
 - **Co-op extracts take a bitcoin instead of a friendly scav.** Hand over **1 Physical bitcoin** like the money at a car extract and the countdown starts. It pays for what a PMC still gets for using one, as in SPT: Fence standing and his gift. With bad Fence standing (level −3 and below) the price doubles, and a single bitcoin can't pay it unless Charisma brings it back down. Set another price per map, in money or any item, in the raid data.
 - **Car extracts leave after 10 seconds** instead of 60. Co-op and all other extracts keep their timers unless you set one; secret and scav extracts count as other extracts.
-- Bot waves, boss spawn times and airdrops keep their vanilla timing.
+- Softcore doesn't reschedule stock bot waves, boss spawns or airdrops. Spawn mods can use the longer raid time to build their own schedules.
+
+**Using Bot Placement System (BPS)?** Softcore sets raid lengths before BPS 2.1.0 builds its spawn schedules, so its Scav respawn window follows the longer raid from the first run. In BPS's settings, consider scaling `scavConfig.waves.nonWaveSpawnBotsLimitPerPlayer` by your raid multiplier: if you started at **20**, try **40** for **2×** raids. This raises the per-raid respawn budget, not the number of Scavs allowed alive at once. Leave `stopSpawns` alone to keep the same quiet period before raid end. If you want fresh PMCs later in the raid, optionally enable `pmcConfig.waves.enable` and increase `secondsBetweenWaves` if the waves feel too frequent. Save and restart the server and game. Softcore does not change BPS's settings for you.
 
 ## The little stuff
 

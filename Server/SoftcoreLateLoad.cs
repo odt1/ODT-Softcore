@@ -11,7 +11,7 @@ namespace Softcore;
 /// Runs after ordinary PostLoad content mods: recipes they added after the main pass (HideoutBackport's pending
 /// crafts at 999999, CratesInAirdrop at PostLoad + 1) and the absolute Miscellaneous edits, without repeating the
 /// early price, skill or stack multipliers. Mods that deliberately load later than this priority can still override
-/// the results. The Raid section and the startup summary come later still, in SoftcoreRaidLoad.
+/// the results. The Raid section runs in two passes after this; SoftcoreRaidLoad writes the final summary.
 /// </summary>
 [Injectable(TypePriority = OnLoadOrder.PostLoad + 100)]
 public sealed class SoftcoreLateLoad(

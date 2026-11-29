@@ -1735,6 +1735,7 @@ Check(
     configure(local.Config.Raid);
     var table = Locations();
     var run = Runner();
+    new RaidModule(local, table, locationConfig, templates).ApplyRaidTime(run);
     new RaidModule(local, table, locationConfig, templates).Apply(run);
     return (local, table, run);
 }
@@ -1906,7 +1907,16 @@ bool TrainFits(LocationBase map, Exit train) =>
     );
 }
 
-// The raid pass: appends to the earlier results, honours both switches, writes the summary time.
+// The two raid passes: BPS sees the longer raid before trains and extracts change, and the summary is written once.
+int LoadPriority<T>() => typeof(T).GetCustomAttribute<SPTarkov.DI.Annotations.Injectable>()!.TypePriority;
+const int postLoad = SPTarkov.Server.Core.DI.OnLoadOrder.PostLoad;
+Check(
+    postLoad + 101 < LoadPriority<SoftcoreRaidTimeLoad>()
+        && LoadPriority<SoftcoreRaidTimeLoad>() < postLoad + 69420
+        && postLoad + 90000 < LoadPriority<SoftcoreRaidLoad>()
+        && LoadPriority<SoftcoreRaidLoad>() < postLoad + 500000,
+    "Raid length runs after FumsCustoms and before BPS; extracts run after EnableLabyrinth and before MapVariants"
+);
 foreach (var (softcoreOn, raidOn) in new[] { (true, true), (true, false), (false, true) })
 {
     var local = new SoftcoreState { Raid = Clone(shippedRaid) };
@@ -1915,29 +1925,77 @@ foreach (var (softcoreOn, raidOn) in new[] { (true, true), (true, false), (false
     var earlier = new FeatureResult("Hideout", "Earlier", FeatureStatus.Applied, null, []);
     local.Results = [earlier];
     var table = Locations();
-    var raidLoad = Construct<SoftcoreRaidLoad>(
-        new()
-        {
-            ["logger"] = Silent<SoftcoreMod>.Create(),
-            ["files"] = files,
-            ["state"] = local,
-            ["raid"] = new RaidModule(local, table, locationConfig, templates),
-        }
+    var customs = MapOf(table, "bigmap");
+    customs.EscapeTimeLimit = 35; // FumsCustoms' backported duration.
+    var logger = Silent<SoftcoreMod>.Create();
+    var earlyLoad = new SoftcoreRaidTimeLoad(logger, local, new RaidModule(local, table, locationConfig, templates));
+    var lateLoad = new SoftcoreRaidLoad(logger, files, local, new RaidModule(local, table, locationConfig, templates));
+    await earlyLoad.OnLoadAsync(CancellationToken.None);
+    var enabled = softcoreOn && raidOn;
+    Check(
+        customs.EscapeTimeLimit == (enabled ? 70 : 35)
+            && ExitOf(table, "rezervbase", "EXFIL_Train").MinTime == 1450
+            && ExitOf(table, "bigmap", "Dorms V-Ex").ExfiltrationTime == 60,
+        "The early pass stretches the backported raid length before BPS, without editing trains or car extracts"
     );
-    await raidLoad.OnLoadAsync(CancellationToken.None);
+    Check(
+        local.AppliedAt is null && local.Results.Count == (enabled ? 2 : 1),
+        "The early pass reports only raid length when enabled and does not write a summary"
+    );
+    await lateLoad.OnLoadAsync(CancellationToken.None);
     var raidResults = local.Results.Where(result => result.Module == "Raid").ToList();
-    Check(local.Results[0] == earlier, "The raid pass keeps the earlier results first");
+    Check(local.Results[0] == earlier, "The raid passes keep the earlier results first");
     Check(
         softcoreOn
             ? raidOn
-                ? raidResults.Count == 6 && local.AppliedAt is not null
+                ? raidResults.Count == 6 && raidResults[0].Feature == "Raid time" && raidResults[1].Feature == "Train schedule"
                 : raidResults is [{ Feature: "(whole section)", Status: FeatureStatus.Disabled }]
-            : raidResults.Count == 0 && local.AppliedAt is null,
-        $"Raid pass with Softcore {softcoreOn} and Raid {raidOn}"
+            : raidResults.Count == 0,
+        $"Raid reports with Softcore {softcoreOn} and Raid {raidOn}"
     );
     Check(
-        (MapOf(table, "bigmap").EscapeTimeLimit == 80) == (softcoreOn && raidOn),
-        "Maps change only with Softcore and Raid on"
+        (local.AppliedAt is not null) == softcoreOn
+            && customs.EscapeTimeLimit == (enabled ? 70 : 35)
+            && ExitOf(table, "rezervbase", "EXFIL_Train").MinTime == (enabled ? 2900 : 1450)
+            && ExitOf(table, "bigmap", "Dorms V-Ex").ExfiltrationTime == (enabled ? 10 : 60),
+        "The late pass writes the summary if Softcore is on, changes extracts under both switches, and never stretches raid time again"
+    );
+}
+
+// Late map edits: use the current train window and the actual rounded ratio; leave a changed raid length alone.
+{
+    var local = new SoftcoreState { Raid = Clone(shippedRaid) };
+    local.Config.Raid.RaidTimeMultiplier = 1.5;
+    var table = Locations();
+    MapOf(table, "rezervbase").EscapeTimeLimit = 41;
+    var run = Runner();
+    new RaidModule(local, table, locationConfig, templates).ApplyRaidTime(run);
+    var reserveTrain = ExitOf(table, "rezervbase", "EXFIL_Train");
+    reserveTrain.MinTime = 1000;
+    reserveTrain.MaxTime = 1100;
+    MapOf(table, "lighthouse").EscapeTimeLimit = 65;
+    new RaidModule(local, table, locationConfig, templates).Apply(run);
+    Check(
+        reserveTrain is { MinTime: 1512, MaxTime: 1663 },
+        "The late pass applies the rounded raid ratio (62/41) to the latest train window"
+    );
+    Check(
+        MapOf(table, "lighthouse").EscapeTimeLimit == 65
+            && ExitOf(table, "lighthouse", "EXFIL_Train") is { MinTime: 1300, MaxTime: 1420 }
+            && ResultOf(run, "Train schedule").Warnings is [var warning]
+            && warning.Contains("lighthouse: raid time changed"),
+        "A later change to raid length is not overwritten, and only that map's train schedule is skipped with a warning"
+    );
+}
+
+{
+    var (_, table, run) = Raid(raid => raid.RaidTimeMultiplier = 1);
+    Check(
+        ResultOf(run, "Raid time").Status == FeatureStatus.Disabled
+            && ResultOf(run, "Train schedule").Status == FeatureStatus.Disabled
+            && ExitOf(table, "rezervbase", "EXFIL_Train").MinTime == 1450
+            && ExitOf(table, "bigmap", "Dorms V-Ex").ExfiltrationTime == 10,
+        "A multiplier of 1 skips raid time and trains without disabling the other extract edits"
     );
 }
 
