@@ -18,6 +18,16 @@ But most important of all, it offers fresh, engaging and fun singleplayer Tushon
 
 ## Softcore 4.0.0 · Built for SPT 4.1.6 · Server mod only
 
+- **Pacifist, barter-only flea** from level 5: meds, food, barter goods and info items, paid for with found-in-raid loot.
+- **Traders pay better** with every loyalty level, case barters are cheaper and Skier trades in euros.
+- **Start from scratch**: stash level 1 and a waist pouch, secure containers crafted up to Gamma, Collector from level 10.
+- **Faster hideout** with rebalanced and nine new crafts: builds and crafts 100×, moonshine, water and the Cultist Circle 10×.
+- **Scav Case Rework**: alcohol runs from Pevko to Intel, each aimed at its own reward tiers.
+- **Cheap, fast insurance** with lower return odds.
+- **Raids twice as long**, co-op extracts paid with a bitcoin, 10-second car extracts.
+- **Quality of life**: bigger cases and secure containers, 10× ammo stacks, no discard limits, 0.2-second examines.
+- **Browser configurator** for every setting and balance file.
+
 ## Installation
 
 1. Close the game and stop the SPT server. Back up `SPT_Runtime/user/profiles/` if you're keeping an existing save.
@@ -36,7 +46,7 @@ Pay with stuff you've found in raid or crafted. The flea asks for random items a
 
 Softcore uses SPT 4.1's handbook-based price generation and fixes the old market snapshot getting added on top of those prices. Most items start at **1.5× handbook value**, with craft ingredients and some keys worth extra. Generated offers come in pristine condition and ordinary offers cost a bit extra, so there's still a reason to loot or make things yourself. Ammo boxes are priced for the rounds inside, and a Physical Bitcoin has a handbook value of **₽100,000**.
 
-**Cash listings percent** is the core of the barter-only economy and starts at **0%**. SPT can still fall back to cash if it can't find a suitable barter. Try 5–15% if you want to ease the pain somewhat. **No selling on flea** is on in the shipped settings: you can still post listings, but nobody buys them. Don't turn it off blindly, the trader changes below are the balanced way out. **Disable the flea market** locks it at **level 99** without removing trader offers or handbook price changes.
+**Cash listings percent** is the core of the barter-only economy and starts at **0%**. SPT can still fall back to cash if it can't find a suitable barter. Try 5–15% if you want to ease the pain somewhat. **No selling on flea** is on in the shipped settings: you can still post listings, but nobody buys them. Don't turn it off blindly: the trader changes below are the balanced way out. **Disable the flea market** locks it at **level 99** without removing trader offers or handbook price changes.
 
 ### Stash, secure containers and Collector
 
@@ -76,7 +86,7 @@ Common goes up to **₽20,000** in handbook value, rare runs from **₽20,001 to
 
 **Higher trader payouts**: each loyalty level adds **5 percentage points** to the handbook payout for the traders Softcore rebalances, so you really don't need to sell on the flea. With **Alternative buying categories**, Therapist gets pickier about barter junk and takes medical supplies and household goods. Try Ragman with valuables or Skier with info items. Fence stocks pacifist goods and drops the weapon and gear presets. At **6 Scav karma**, Fence's discount stock costs close to what a max-loyalty Therapist would pay you for it.
 
-Case deals are cheaper. Peacekeeper's THICC item case, for example, asks for **5 intelligence folders, 7 tapes and 7 flash drives**. Therapist's LEDX dogtag barter takes fewer tags. Purchase limits per restock double for the supported vanilla traders, including Ref. Restocks themselves are unchanged.
+Case deals are cheaper. Peacekeeper's THICC item case, for example, asks for **5 "Blue Folders" materials, 7 secure tapes and 7 secure flash drives** instead of 20, 30 and 30. Therapist's LEDX dogtag barter takes fewer tags. Purchase limits per restock double for the supported vanilla traders, including Ref. Restocks themselves are unchanged.
 
 **Skier uses euros by default.** Rouble-priced offers and rouble quest rewards switch to euros. You can still buy euros from Skier with roubles. Turn **Skier uses euros** off and restart to bring back rouble prices. Softcore converts your saved sales total in either direction, once per switch, so it counts correctly towards loyalty. Your wallet and reputation stay put.
 
@@ -100,9 +110,9 @@ I save Prapor for the kit I want back. Therapist is cheap enough for the throwaw
 
 - Bigger medicine, food, magazine, item and weapon cases. The key tool gets **5×5**. SICC takes what the Docs case takes, plus its usual extras and the key tool.
 - Dogtag and injector cases, key tools, keycard holders and wallets fit in special slots. Backpacks that used to refuse cases can carry them. Remember that medicine case in 314 you couldn't pick up?
-- **10× ammo stacks**. Roubles stack to **1 million**, euros and dollars to **100,000**, GP coins to **100**. The bot ammo fix cuts the number of oversized spare ammo stacks bots carry.
+- **10× ammo stacks**. Euros and dollars stack to **100,000**; roubles (1 million) and GP coins (100) keep their stock stacks. The bot ammo fix cuts the number of oversized spare ammo stacks bots carry.
 - Raid item quantity caps and anti-RMT discard limits are separate switches. Both are removed by default, including discard limits on mod-added items. Backpack nesting and flea listing limits are unchanged.
-- **0.2-second examines**, and **Make items unknown until examined** brings item examination back for most gear. Items you've already examined stay known. Optional XP boosts for Vitality, Sniper, Surgery, Mag Drills and Weapon Treatment are off by default.
+- **0.2-second examines**, and **Make items unknown until examined** brings item examination back for most gear. Items you've already examined stay known. Optional XP boosts for Vitality, Sniper Rifles, Surgery, Magazine Drills and Weapon Maintenance are off by default.
 - **Crisis** starts at level 30. **Drip-Out** asks for 10 hand-ins or 20 kills, depending on the part. **Circulate** asks for 50 sales. The keycards for **Colleagues – Part 3** no longer have to be found in raid.
 
 ## Change what you like
