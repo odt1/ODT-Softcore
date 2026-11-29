@@ -51,6 +51,37 @@ void Check(bool condition, string message)
 }
 string Snapshot(object? value) => JsonSerializer.Serialize(value, options);
 T Read<T>(string path) => JsonSerializer.Deserialize<T>(File.ReadAllText(path), options)!;
+
+var shippedSettings = Read<SoftcoreConfig>(
+    System.IO.Path.Combine(AppContext.BaseDirectory, SoftcoreFiles.ConfigFile)
+);
+Check(
+    SettingsCatalog.Fields.All(field => !field.Differs(shippedSettings, DraftSession.Defaults)),
+    "Editor defaults match the packaged config, including explicit nulls and settings that differ from C# fallbacks"
+);
+Check(
+    SettingsCatalog.Fields.All(field => !string.IsNullOrWhiteSpace(field.Help)),
+    "Every setting has player-facing help"
+);
+var fleaSettings = SettingsCatalog.Section("Flea")!;
+Check(
+    fleaSettings.Fields.First(field => !field.IsSectionSwitch) is { Path: "Flea.BarterOnly", Featured: true, Group: "Market rules" },
+    "Barter-only economy leads the Flea section and is highlighted"
+);
+Check(
+    SettingsCatalog.Section("Insurance")!.Fields.Select(field => field.Group).Distinct().SequenceEqual([null, "Prapor", "Therapist", "Shared rules"]),
+    "Insurance separates its two traders from shared rules"
+);
+Check(
+    SettingsCatalog.Search("nonWaveSpawnBotsLimitPerPlayer").Single().Path == "Raid.RaidTimeMultiplier",
+    "Searching for the BPS setting finds the raid length help"
+);
+Check(
+    SettingsCatalog.Field("Economy.BitcoinPrice")!.Format(100000d) == "100000 ₽"
+        && SettingsCatalog.Field("Raid.RaidTimeMultiplier")!.Format(2d) == "2×",
+    "Rouble and multiplier units render correctly in change summaries"
+);
+
 T Clone<T>(T value) => cloner.Clone(value)!;
 FeatureRunner Runner()
 {

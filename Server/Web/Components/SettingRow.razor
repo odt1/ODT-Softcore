@@ -2,32 +2,34 @@
 @using System.Globalization
 @inject DraftSession Session
 
-<div class="sc-setting @(Pending ? "sc-pending" : "") @(Active ? "" : "sc-inactive")">
+<div class="sc-setting @(Pending ? "sc-pending" : "") @(Active ? "" : "sc-inactive") @(Field.Featured ? "sc-featured" : "")">
     <div class="sc-setting-text">
         <div class="sc-setting-label">
             @Field.Label
+            @if (Field.Featured)
+            {
+                <span class="sc-featured-badge">Major change</span>
+            }
             @if (Pending)
             {
-                <MudChip T="string" Size="Size.Small" Color="Color.Warning" Variant="Variant.Text">edited</MudChip>
-            }
-            @if (NonDefault)
-            {
-                <MudTooltip Text="@($"Softcore default: {Field.Format(Default)}")">
-                    <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined">not default</MudChip>
-                </MudTooltip>
-            }
-            @if (ShowPath)
-            {
-                <span class="sc-ref">@Field.Path</span>
+                <span class="sc-edited-badge">Unsaved</span>
             }
         </div>
         @if (Field.Help is { } help)
         {
             <div class="sc-help">@help</div>
         }
+        @if (Field.Note is { } note)
+        {
+            <div class="sc-setting-note">@note</div>
+        }
+        @if (Field.Data is { } data && Session.File(data) is { } file)
+        {
+            <MudLink Href="@file.Page" Typo="Typo.body2">Edit @file.Title.ToLowerInvariant()</MudLink>
+        }
         @if (!Active && InactiveReason is { } reason)
         {
-            <div class="sc-help sc-reason">No effect now: @reason</div>
+            <div class="sc-help sc-reason">Does not apply with these settings: @reason</div>
         }
     </div>
 
@@ -47,7 +49,7 @@
                 break;
             case SettingKind.NullableInt:
             case SettingKind.NullableDouble:
-                <MudSwitch T="bool" Value="@(Value is not null)" ValueChanged="@(on => Set(on ? Fallback() : null))" Color="Color.Primary">@(Value is null ? "Vanilla" : "Change")</MudSwitch>
+                <MudSwitch T="bool" Value="@(Value is not null)" ValueChanged="@(on => Set(on ? Fallback() : null))" Color="Color.Primary">@(Value is null ? "Use game value" : "Override")</MudSwitch>
                 @if (Value is int number)
                 {
                     <MudNumericField T="int" Value="@number" ValueChanged="@(value => Set((int?)value))" Min="IntMin" Max="IntMax" Culture="CultureInfo.InvariantCulture"
@@ -68,13 +70,7 @@
                 break;
         }
 
-        <div style="width:108px; display:flex; justify-content:flex-end">
-            @if (Field.Data is { } data && Session.File(data) is { } file)
-            {
-                <MudTooltip Text="@($"Edit the {file.Title.ToLowerInvariant()} it uses")">
-                    <MudIconButton Icon="@Icons.Material.Filled.EditNote" Size="Size.Small" Href="@file.Page" />
-                </MudTooltip>
-            }
+        <div class="sc-setting-actions">
             @if (Pending)
             {
                 <MudTooltip Text="@($"Undo: back to the saved value, {Field.Format(Saved)}")">
@@ -83,7 +79,7 @@
             }
             @if (NonDefault)
             {
-                <MudTooltip Text="@($"Back to the Softcore default, {Field.Format(Default)}")">
+                <MudTooltip Text="@($"Reset to the shipped value: {Field.Format(Default)}")">
                     <MudIconButton Icon="@Icons.Material.Filled.SettingsBackupRestore" Size="Size.Small" OnClick="@(() => Set(Default))" />
                 </MudTooltip>
             }
@@ -93,9 +89,6 @@
 
 @code {
     [Parameter, EditorRequired] public SettingField Field { get; set; } = default!;
-
-    /// <summary>Show the config.jsonc path (search results, where the section isn't obvious).</summary>
-    [Parameter] public bool ShowPath { get; set; }
 
     private SoftcoreConfig Config => Session.Config.Value;
     private object? Value => Field.Get(Config);
@@ -147,7 +140,7 @@
         }
 
         var start = Field.Min ?? 1;
-        return Field.Kind == SettingKind.NullableInt ? (int)start : start;
+        return Field.Kind == SettingKind.NullableInt ? (object)(int)start : start;
     }
 
     private void Set(object? value)

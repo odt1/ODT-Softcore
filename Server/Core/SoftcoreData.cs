@@ -12,7 +12,7 @@ public sealed class PriceData
 {
     [Setting(
         "Handbook prices",
-        "Absolute handbook prices (Economy → Handbook price fixes). Everything priced from the handbook follows: flea, traders, scav case tiers."
+        "Set reference values used for trader payouts, flea prices and Scav Case tiers. Turn on Use custom handbook prices in Economy."
     )]
     public List<PriceEntry> HandbookPrices { get; set; } = [];
 }
@@ -22,32 +22,32 @@ public sealed class FleaData
 {
     [Setting(
         "Listing categories",
-        "Handbook categories whose items may be offered on the flea (Flea → Pacifist listings)."
+        "Categories that can appear in generated listings when Limit what the flea lists is on."
     )]
     public List<NotedId> ListingCategories { get; set; } = [];
 
-    [Setting("Allow-listed items", "Offered outside those categories (Flea → Allow-listed items).")]
+    [Setting("Selected item exceptions", "These items can be listed even if their category is excluded. Turn on Allow selected items in Flea market.")]
     [Ref(RefKind.Item)]
     public List<string> AllowListed { get; set; } = [];
 
-    [Setting("Quest keys", "Random-spawn quest keys offered on the flea (Flea → Quest keys).")]
+    [Setting("Quest keys", "Keys added to the flea when Allow quest keys is on.")]
     [Ref(RefKind.Item)]
     public List<string> QuestKeys { get; set; } = [];
 
-    [Setting("Marked keys", "Offered on the flea with Flea → Marked keys.")]
+    [Setting("Marked keys", "Keys added to the flea when Allow marked keys is on.")]
     [Ref(RefKind.Item)]
     public List<string> MarkedKeys { get; set; } = [];
 
     [Setting(
-        "Barter request classes",
-        "Base classes an offer may ask for (Flea → Barter-only economy). Every other class is blacklisted for barter requests."
+        "Item types accepted as payment",
+        "Generated barters can ask for items of these types. This list controls what you pay with, not what is sold."
     )]
     [Ref(RefKind.Class)]
     public List<string> BarterRequestClasses { get; set; } = [];
 
     [Setting(
         "Barter request rules",
-        "Per-item rules applied after the class filter: price 0 = never asked for; any other price = may be asked for even if quest or flea-banned, at this flea price."
+        "Set a price for a specific barter item, or set it to 0 to keep sellers from asking for it. A positive price does not bypass item type restrictions and may still get a markup."
     )]
     public List<PriceEntry> BarterRequestPrices { get; set; } = [];
 }
@@ -57,17 +57,17 @@ public sealed class TraderData
 {
     [Setting(
         "Sell prices",
-        "buy_price_coef per loyalty level = base coefficient + trader bonus - step × (level - 1). Lower = the trader pays more. Traders without a bonus are left alone."
+        "Set how much below an item’s reference value each trader pays you. Lower deductions mean better payouts. Traders not listed here are unchanged."
     )]
     public SellPriceData SellPrices { get; set; } = new();
 
     [Setting(
         "Buy categories",
-        "Categories added to or removed from what a trader buys (Traders → Alternative buy categories)."
+        "Edit what a trader buys from you. Turn on Change what traders buy from you in Traders."
     )]
     public List<BuyCategoryChange> BuyCategories { get; set; } = [];
 
-    [Setting("Fence sells", "Base classes Fence may sell (Traders → Pacifist Fence).")]
+    [Setting("Fence sells", "Item types Fence can sell when Limit Fence’s stock is on.")]
     [Ref(RefKind.Class)]
     public List<string> FenceAllowedClasses { get; set; } = [];
 
@@ -77,7 +77,7 @@ public sealed class TraderData
 
     [Setting(
         "Barter edits",
-        "Traders → Fair case barters. For every barter of the trader that sells the item and asks for \"if requires\", every requirement count becomes \"set count\", or round(count / divide by) + add. As in 3.11, this touches all requirements of a matching barter, not only the \"if requires\" one."
+        "Apply a rule to a barter that sells the chosen item and asks for the matching requirement. The rule changes every requirement in that barter, not just the one used to match it."
     )]
     public List<BarterChange> Barters { get; set; } = [];
 }
@@ -85,18 +85,18 @@ public sealed class TraderData
 public sealed class SellPriceData
 {
     [Setting(
-        "Base coefficient",
-        "Coefficient at loyalty level 1, before the trader bonus.",
+        "Base deduction",
+        "Share of the item value the trader keeps at loyalty level 1, before their adjustment below.",
         Unit = "%"
     )]
     public double BaseCoefficient { get; set; } = 35;
 
-    [Setting("Step per level", "Subtracted per loyalty level above 1.", Unit = "%")]
+    [Setting("Payout increase per loyalty level", "How many percentage points each loyalty level adds to your payout.", Unit = "%")]
     public double StepPerLevel { get; set; } = 5;
 
     [Setting(
-        "Trader bonus",
-        "Added to the base coefficient; traders without an entry keep their vanilla prices."
+        "Deduction adjustment by trader",
+        "Add to the base deduction. A positive number lowers your payout; a negative number raises it."
     )]
     [Ref(RefKind.Trader)]
     public Dictionary<string, double> TraderBonus { get; set; } = [];
@@ -125,17 +125,17 @@ public sealed class BarterChange
     [Ref(RefKind.Item)]
     public string Item { get; set; } = "";
 
-    [Setting("If requires")]
+    [Setting("Match if it asks for")]
     [Ref(RefKind.Item)]
     public string IfRequires { get; set; } = "";
 
-    [Setting("Set count")]
+    [Setting("Set each amount to", "Leave blank to adjust the existing amounts instead.")]
     public double? SetCount { get; set; }
 
-    [Setting("Divide by")]
+    [Setting("Divide each amount by")]
     public double? DivideBy { get; set; }
 
-    [Setting("Add")]
+    [Setting("Add to each amount", "Applied after division and rounding.")]
     public double? Add { get; set; }
 
     public string? Note { get; set; }
@@ -251,16 +251,16 @@ public sealed class ScavCaseData
 {
     [Setting(
         "Value tiers",
-        "Rouble value range per reward tier (\"common\", \"rare\", \"superrare\"), used by Scav case → Rebalance."
+        "Reference price range in roubles for each reward tier, used when Replace cash runs with drinks is on."
     )]
     public Dictionary<string, DoubleRange> ValueRanges { get; set; } = [];
 
-    [Setting("Launches", "Replace every scav case launch (Scav case → Rebalance).")]
+    [Setting("Scav Case runs", "Set the price, time before the speed adjustment, and number of rewards from each tier.")]
     public List<ScavRecipeData> Recipes { get; set; } = [];
 
     [Setting(
         "Never rewarded classes",
-        "Replaces SPT's reward class blacklist (Scav case → Better rewards)."
+        "Replaces SPT’s list of item types excluded from rewards when Filter unwanted rewards is on."
     )]
     [Ref(RefKind.Class)]
     public List<string> ParentBlacklist { get; set; } = [];
@@ -310,25 +310,25 @@ public sealed class ItemData
     [Setting("Grid sizes")]
     public GridData Grids { get; set; } = new();
 
-    [Setting("Stack sizes", "Miscellaneous → Bigger money stacks.")]
+    [Setting("Currency stack sizes", "Used when Larger currency stacks is on in Inventory & skills.")]
     public List<StackEntry> StackSizes { get; set; } = [];
 
     [Setting("Pockets with special slots", "Pockets whose special slots get the items below.")]
     [Ref(RefKind.Item)]
     public List<string> SpecialSlotPockets { get; set; } = [];
 
-    [Setting("Small cases", "Miscellaneous → Small cases in special slots.")]
+    [Setting("Special-slot cases", "Allowed in the pockets above when Allow small cases in special slots is on.")]
     [Ref(RefKind.Item)]
     public List<string> SpecialSlotSmallCases { get; set; } = [];
 
     [Setting(
         "SICC extras",
-        "Allowed in the SICC on top of the documents case filter (Miscellaneous → SICC case buff)."
+        "Items added to the SICC case, on top of the types accepted by the documents case."
     )]
     [Ref(RefKind.Item)]
     public List<string> SiccExtraItems { get; set; } = [];
 
-    [Setting("Stay examined", "Exceptions to Miscellaneous → Unexamined items.")]
+    [Setting("Stay examined", "Items and item types that stay known when Make items unknown until examined is on.")]
     public ExamineExceptions ExaminedExceptions { get; set; } = new();
 }
 
@@ -336,14 +336,14 @@ public sealed class GridData
 {
     [Setting(
         "Secure containers",
-        "Progression → Bigger secure containers. Width × height of the first grid; empty = vanilla."
+        "Width and height of the main grid. Leave a dimension blank to keep its original size."
     )]
     public List<GridEntry> SecureContainers { get; set; } = [];
 
-    [Setting("Hideout containers", "Miscellaneous → Bigger hideout containers.")]
+    [Setting("Stash cases", "Used when Larger storage cases is on in Inventory & skills.")]
     public List<GridEntry> HideoutContainers { get; set; } = [];
 
-    [Setting("Stashes", "Progression → Bigger stash. Only the height (rows) is used.")]
+    [Setting("Stashes", "Used when Larger stashes is on in Progression. Only height (rows) is used.")]
     public List<GridEntry> Stashes { get; set; } = [];
 }
 
@@ -398,7 +398,7 @@ public sealed class RaidData
 {
     [Setting(
         "Co-op extract payment",
-        "What a co-op extract costs once Raid → Paid co-op extracts is on: one entry per map, and \"default\" for every map without one. Money or any other item. The game takes it from a single stack, so the count must fit into one; a non-stackable item works only at a count of 1, and only while Fence's standing doesn't double the price. Like at car extracts, the game scales the count with Fence's standing (×0.95 down to ×0.5 above 0, ×1.25 up to ×4 below), Charisma and the Mark of the Unknown, and never asks for less than 1."
+        "Turn on Pay to use co-op extracts alone in Raids. The payment must fit in one stack. Fence reputation, Charisma and the Mark of the Unknown can change the price, so low reputation can make even a one-item non-stackable payment impossible."
     )]
     public List<ExtractPayment> CoopPayments { get; set; } = [];
 }

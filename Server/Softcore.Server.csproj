@@ -12,6 +12,8 @@
   <!-- Runtime files: the user-facing config and the balance data. -->
   <ItemGroup>
     <None Update="config.jsonc" CopyToOutputDirectory="PreserveNewest" />
+    <!-- Reset targets the shipped settings, never the player's installed file. -->
+    <EmbeddedResource Include="config.jsonc" LogicalName="Softcore.ShippedConfig" />
     <None Update="data\**" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 

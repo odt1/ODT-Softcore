@@ -8,10 +8,15 @@
             <MudStack Spacing="0">
                 <MudText Typo="Typo.h4">Craft changes</MudText>
                 <MudText Typo="Typo.body2" Style="color:var(--mud-palette-text-secondary)">
-                    @SoftcoreFiles.CraftsFile, used by Crafting → Craft changes. Pick a recipe to compare it with its change and edit the change. Recipes marked "later" were added by other mods after Softcore's main pass; their changes need Crafting → Recipes added later.
+                    Pick a recipe to change its ingredients, output or time. To apply edits, enable <MudLink Href="/softcore/settings/Crafting">Crafting → Use custom recipes for existing crafts</MudLink>. Recipes marked "Added later" also need <strong>Include crafts added by other mods later</strong>.
                 </MudText>
             </MudStack>
         </MudStack>
+
+        @if (!SettingsCatalog.IsActive(SettingsCatalog.Field("Crafting.CraftChanges")!, Session.Config.Value) || !Session.Config.Value.Crafting.CraftChanges)
+        {
+            <MudAlert Severity="Severity.Warning" Dense="true">These recipe edits won't apply with your current settings. Check General and Crafting.</MudAlert>
+        }
 
         <MudGrid Spacing="3">
             <MudItem xs="12" lg="6">
@@ -44,7 +49,7 @@
                             <MudTd Style="white-space:nowrap">
                                 @if (IsLate(context))
                                 {
-                                    <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" title="Added by another mod after Softcore's main pass">later</MudChip>
+                                    <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" title="Added by another mod later during server startup">Added later</MudChip>
                                 }
                                 @if (ChangeOf(context.Id.ToString()) is { } change)
                                 {
@@ -74,19 +79,19 @@
                             @if (IsLate(_selected))
                             {
                                 <MudAlert Severity="@(Session.Config.Value.Crafting.LateRecipes ? Severity.Info : Severity.Warning)" Dense="true" Class="mt-2">
-                                    Another mod added this recipe after Softcore's main pass.
+                                    Another mod added this recipe later during startup.
                                     @(Session.Config.Value.Crafting.LateRecipes
-                                        ? "Softcore's late pass applies its change and the Hideout speeds."
-                                        : "Its change applies only with Crafting → Recipes added later on, which also gives it the Hideout speeds.")
+                                        ? "Softcore can edit it and apply any enabled Hideout speeds."
+                                        : "To apply the edit, turn on Include crafts added by other mods later in Crafting.")
                                 </MudAlert>
                             }
                             <MudGrid Spacing="2" Class="mt-2">
-                                <MudItem xs="12" md="4">@RecipeCard(IsLate(_selected) ? "As its mod added it" : "Vanilla", _selected, [])</MudItem>
+                                <MudItem xs="12" md="4">@RecipeCard("Before Softcore", _selected, [])</MudItem>
                                 <MudItem xs="12" md="4">@RecipeCard("With this change", _preview, _previewWarnings)</MudItem>
                                 <MudItem xs="12" md="4">@RecipeCard("Running server", _live, [])</MudItem>
                             </MudGrid>
                             <MudText Typo="Typo.caption" Style="color:var(--mud-palette-text-secondary)">
-                                "With this change" leaves out Hideout speed settings; "Running server" is what was applied at startup, including them.
+                                The starting recipe can include other mods' edits. The preview uses the time before Hideout speed settings. The running recipe won't change until you save and restart.
                             </MudText>
                         </MudPaper>
 
@@ -110,7 +115,8 @@
                                 }
                                 else
                                 {
-                                    <MudText Typo="Typo.subtitle2">Item counts (vanilla requirement → count)</MudText>
+                                    <MudText Typo="Typo.subtitle2">Change ingredient amounts</MudText>
+                                    <MudText Typo="Typo.caption">Amount changes and swaps affect the first matching requirement. Use Replace all requirements if you need to edit duplicate ingredients individually.</MudText>
                                     @foreach (var row in _draft.Need.ToList())
                                     {
                                         <MudStack Row="true" Spacing="2" AlignItems="AlignItems.Center">
@@ -119,9 +125,9 @@
                                             <MudIconButton Icon="@Icons.Material.Filled.Delete" Size="Size.Small" OnClick="@(() => Edit(() => _draft.Need.Remove(row)))" />
                                         </MudStack>
                                     }
-                                    <MudButton Size="Size.Small" StartIcon="@Icons.Material.Filled.Add" OnClick="@(() => Edit(() => _draft.Need.Add(new NeedRow())))" Style="align-self:flex-start">Count</MudButton>
+                                    <MudButton Size="Size.Small" StartIcon="@Icons.Material.Filled.Add" OnClick="@(() => Edit(() => _draft.Need.Add(new NeedRow())))" Style="align-self:flex-start">Add amount change</MudButton>
 
-                                    <MudText Typo="Typo.subtitle2">Swaps (vanilla requirement → other item)</MudText>
+                                    <MudText Typo="Typo.subtitle2">Swap ingredients</MudText>
                                     @foreach (var row in _draft.Swap.ToList())
                                     {
                                         <MudStack Row="true" Spacing="2" AlignItems="AlignItems.Center">
@@ -131,7 +137,7 @@
                                             <MudIconButton Icon="@Icons.Material.Filled.Delete" Size="Size.Small" OnClick="@(() => Edit(() => _draft.Swap.Remove(row)))" />
                                         </MudStack>
                                     }
-                                    <MudButton Size="Size.Small" StartIcon="@Icons.Material.Filled.Add" OnClick="@(() => Edit(() => _draft.Swap.Add(new SwapRow())))" Style="align-self:flex-start">Swap</MudButton>
+                                    <MudButton Size="Size.Small" StartIcon="@Icons.Material.Filled.Add" OnClick="@(() => Edit(() => _draft.Swap.Add(new SwapRow())))" Style="align-self:flex-start">Add swap</MudButton>
 
                                     <MudText Typo="Typo.subtitle2">Extra requirements</MudText>
                                     <RequirementList Requirements="@_draft.Add" OnChange="Edited" />
@@ -348,7 +354,7 @@
 
     /// <summary>Picks one of the selected recipe's own requirement items (Need and Swap keys refer to those).</summary>
     private RenderFragment VanillaItemSelect(string? value, Action<string?> set) =>
-        @<MudSelect T="string" Label="Vanilla requirement" Value="@value" ValueChanged="@(selected => Edit(() => set(selected)))" Dense="true" Variant="Variant.Outlined" Margin="Margin.Dense" Style="min-width:320px">
+        @<MudSelect T="string" Label="Starting ingredient" Value="@value" ValueChanged="@(selected => Edit(() => set(selected)))" Dense="true" Variant="Variant.Outlined" Margin="Margin.Dense" Style="min-width:320px">
             @foreach (var requirement in _selected!.Requirements ?? [])
             {
                 if (requirement.TemplateId is { } tpl && requirement.Type is "Item" or "Tool")

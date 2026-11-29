@@ -76,16 +76,26 @@ public static class SoftcoreUi
     public const string Styles = """
         .sc-setting { display: flex; gap: 24px; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--mud-palette-lines-default); }
         .sc-setting:last-child { border-bottom: none; }
-        .sc-setting.sc-pending { box-shadow: inset 3px 0 0 var(--mud-palette-warning); }
+        .sc-setting.sc-featured { background: var(--mud-palette-background-gray); border-inline-start: 3px solid var(--mud-palette-primary); padding-inline-start: 13px; }
+        .sc-setting.sc-pending { box-shadow: inset 0 -2px 0 var(--mud-palette-warning); }
+        .sc-featured-badge, .sc-edited-badge { font-size: .75rem; font-weight: 600; }
+        .sc-featured-badge { color: var(--mud-palette-primary); border: 1px solid currentColor; padding: 0 6px; border-radius: 4px; }
+        .sc-edited-badge { color: var(--mud-palette-warning); }
+        .sc-setting-note { border-inline-start: 2px solid var(--mud-palette-info); padding-inline-start: 8px; margin-block: 6px; font-size: .875rem; overflow-wrap: anywhere; }
+        .sc-setting-actions { display: flex; align-items: center; }
         .sc-setting.sc-inactive .sc-setting-text { opacity: .55; }
         .sc-setting-text { flex: 1 1 auto; min-width: 0; }
         .sc-setting-label { font-weight: 600; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
         .sc-help { color: var(--mud-palette-text-secondary); font-size: .875rem; margin-top: 2px; }
         .sc-reason { font-style: italic; }
-        .sc-setting-control { flex: 0 0 auto; display: flex; align-items: center; gap: 4px; min-width: 300px; justify-content: flex-end; }
+        .sc-setting-control { flex: 0 0 auto; display: flex; align-items: center; gap: 4px; justify-content: flex-end; }
         .sc-number { width: 170px; }
         .sc-range { width: 110px; }
-        .sc-group-title { padding: 10px 16px 4px; color: var(--mud-palette-primary); font-weight: 600; text-transform: uppercase; letter-spacing: .06em; font-size: .8rem; }
+        .sc-group-title { margin: 0; padding: 10px 16px; border-bottom: 1px solid var(--mud-palette-lines-default); font-weight: 650; font-size: 1rem; }
+        @media (max-width: 780px) {
+            .sc-setting { align-items: flex-start; flex-direction: column; gap: 8px; }
+            .sc-setting-control { flex-wrap: wrap; justify-content: flex-start; }
+        }
         .sc-ref { color: var(--mud-palette-text-secondary); font-size: .75rem; margin-left: 6px; }
         .sc-card { height: 100%; cursor: pointer; transition: border-color .15s; }
         .sc-card:hover { border-color: var(--mud-palette-primary); }

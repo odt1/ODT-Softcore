@@ -12,8 +12,8 @@ namespace Softcore.Core;
 public static class ConfigWriter
 {
     private const string Header = """
-        // Softcore settings. Every section has its own Enabled. Multipliers and speeds: 1 = vanilla. Values that can be null: null = vanilla.
-        // Balance data (recipes, lists, sizes) lives in data/*.jsonc. The Softcore web editor (/softcore on the server's web page) writes this file, comments included.
+        // Softcore settings. The configurator is available at /softcore on your SPT server.
+        // Save changes, then restart the SPT server and game. Separate prices, lists and recipes live in data/*.jsonc.
         """;
 
     public static string Write(SoftcoreConfig config, JsonSerializerOptions options)

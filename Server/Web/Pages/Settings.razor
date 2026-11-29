@@ -7,7 +7,7 @@
 <MudStack Row="true" Spacing="3" AlignItems="AlignItems.Center" Class="mb-4" Wrap="Wrap.Wrap">
     <MudTextField T="string" @bind-Value="_search" Immediate="true" DebounceInterval="150" Placeholder="Search every setting" Clearable="true"
                   Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" Variant="Variant.Outlined" Margin="Margin.Dense" Style="max-width:420px" />
-    <MudSwitch T="bool" @bind-Value="_notDefaultOnly" Color="Color.Primary">Only settings that differ from the Softcore default</MudSwitch>
+    <MudSwitch T="bool" @bind-Value="_notDefaultOnly" Color="Color.Primary">Only show changes from shipped settings</MudSwitch>
 </MudStack>
 
 @if (Searching)
@@ -23,12 +23,7 @@
         <MudText Typo="Typo.h6" Class="mt-4 mb-1">
             <MudLink Href="@($"/softcore/settings/{section.Key}")" Color="Color.Inherit">@section.Title</MudLink>
         </MudText>
-        <MudPaper Outlined="true">
-            @foreach (var field in group)
-            {
-                <SettingRow @key="field.Path" Field="field" ShowPath="true" />
-            }
-        </MudPaper>
+        @SettingGroups(section, group)
     }
 }
 else
@@ -61,9 +56,9 @@ else
             {
                 <MudButton Variant="Variant.Outlined" Size="Size.Small" StartIcon="@SoftcoreUi.FileIcon(file.Key)" Href="@file.Page">@file.Title</MudButton>
             }
-            <MudTooltip Text="Every setting of this section back to the Softcore default (unsaved until you save)">
+            <MudTooltip Text="Restore this section to its shipped settings. Nothing is applied until you save and restart.">
                 <MudButton Variant="Variant.Outlined" Size="Size.Small" StartIcon="@Icons.Material.Filled.SettingsBackupRestore"
-                           Disabled="@(!Section.Fields.Any(field => field.Differs(Session.Config.Value, DraftSession.Defaults)))" OnClick="ResetSection">Defaults</MudButton>
+                           Disabled="@(!Section.Fields.Any(field => field.Differs(Session.Config.Value, DraftSession.Defaults)))" OnClick="ResetSection">Reset section</MudButton>
             </MudTooltip>
         </MudStack>
         @foreach (var warning in results.SelectMany(result => result.Warnings.Select(text => $"{result.Feature}: {text}")).Take(5))
@@ -76,27 +71,14 @@ else
         }
     </MudPaper>
 
-    <MudPaper Outlined="true">
-        @{
-            string? group = null;
-        }
-        @foreach (var field in Section.Fields.Where(Shown))
-        {
-            if (field.Group != group)
-            {
-                group = field.Group;
-                if (group is not null)
-                {
-                    <div class="sc-group-title">@group</div>
-                }
-            }
-            <SettingRow @key="field.Path" Field="field" />
-        }
-        @if (!Section.Fields.Any(Shown))
-        {
-            <MudText Class="pa-4" Style="color:var(--mud-palette-text-secondary)">Every setting of this section is at the Softcore default.</MudText>
-        }
-    </MudPaper>
+    @if (Section.Fields.Any(Shown))
+    {
+        @SettingGroups(Section, Section.Fields.Where(Shown))
+    }
+    else
+    {
+        <MudText Class="pa-4" Style="color:var(--mud-palette-text-secondary)">This section matches the shipped settings.</MudText>
+    }
 }
 
 @code {
@@ -125,6 +107,23 @@ else
         results.Any(result => result.Status == FeatureStatus.Failed) ? Color.Error
         : results.Any(result => result.Status == FeatureStatus.Warning) ? Color.Warning
         : Color.Success;
+
+    private RenderFragment SettingGroups(SettingSection section, IEnumerable<SettingField> fields) =>
+        @<div>
+            @foreach (var group in section.Groups(fields))
+            {
+                <MudPaper Outlined="true" Class="mb-3">
+                    @if (group.Key is { } title)
+                    {
+                        <h2 class="sc-group-title">@title</h2>
+                    }
+                    @foreach (var field in group)
+                    {
+                        <SettingRow @key="field.Path" Field="field" />
+                    }
+                </MudPaper>
+            }
+        </div>;
 
     private void ResetSection()
     {

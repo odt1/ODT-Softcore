@@ -1,80 +1,60 @@
 namespace Softcore.Core;
 
-// User-facing settings, read from config.jsonc. Every default here is the Softcore default, so a missing key
-// (or a missing file) behaves like the shipped config. Conventions: one Enabled per section; multipliers and
-// speeds use 1 = vanilla; nullable absolute values use null = leave vanilla alone.
+// C# defaults are fallbacks for missing keys, not necessarily the values in the shipped config.jsonc.
+// Nullable overrides use null to leave the value alone.
 // The [Section] and [Setting] texts are the documentation: the web editor shows them, and ConfigWriter writes them
 // into config.jsonc as comments.
 
 public sealed class SoftcoreConfig
 {
-    [Section("General", "Master switch and logging.")]
+    [Section("General", "Turn Softcore on or off and control server logging.")]
     public GeneralOptions General { get; set; } = new();
 
     [Section(
-        "Economy",
-        "Handbook (trader) prices are the base of every price: flea, traders, scav case tiers.",
-        Data = "prices"
-    )]
-    public EconomyOptions Economy { get; set; } = new();
-
-    [Section(
         "Flea market",
-        "A \"pacifist\", barter-only flea market: meds, barter items, food and info, paid for with found-in-raid items.",
+        "Choose what appears on the flea, what it costs, and whether your own listings can sell. Trader offers are separate.",
         Data = "flea"
     )]
     public FleaOptions Flea { get; set; } = new();
 
+    [Section("Raids", "Set how long raids last, what co-op extracts cost and how fast you can leave.", Data = "raid")]
+    public RaidOptions Raid { get; set; } = new();
+
+    [Section("Progression", "Change starting gear, stash upgrades, secure container crafts and quests.")]
+    public ProgressionOptions Progression { get; set; } = new();
+
+    [Section("Hideout", "Set build and production speeds, fuel use, and Cultist Circle rewards.", Data = "cultist")]
+    public HideoutOptions Hideout { get; set; } = new();
+
+    [Section("Economy", "Change reference item values and how the flea uses them to price listings.", Data = "prices")]
+    public EconomyOptions Economy { get; set; } = new();
+
     [Section(
         "Traders",
-        "Better sell prices, different buy categories, a pacifist Fence, fair case barters, Skier in euros.",
+        "Set what traders buy and sell, what they pay, and which currency Skier uses.",
         Data = "traders"
     )]
     public TradersOptions Traders { get; set; } = new();
 
-    [Section(
-        "Insurance",
-        "Prapor is the reliable one; Therapist is cheap, good for quick returns of cheap quest loadouts or plain gambling."
-    )]
+    [Section("Insurance", "Set the cost, odds and timing of gear returns. Labs and Labyrinth still have no insurance.")]
     public InsuranceOptions Insurance { get; set; } = new();
 
     [Section(
-        "Hideout",
-        "Much faster construction and crafts, a stronger bitcoin farm, and more fuel use to compensate.",
-        Data = "cultist"
+        "Crafting",
+        "Change ingredients, outputs and requirements for hideout crafts, or add recipes.",
+        Data = "crafts"
     )]
-    public HideoutOptions Hideout { get; set; } = new();
-
-    [Section("Crafting", "Rebalanced vanilla recipes and nine new ones.", Data = "crafts")]
     public CraftingOptions Crafting { get; set; } = new();
 
     [Section(
-        "Scav case",
-        "Alcohol-only launches with targetable value tiers, and a reward pool without junk.",
+        "Scav Case",
+        "Change what you send the Scavs out with, what they bring back and how long it takes.",
         Data = "scavcase"
     )]
     public ScavCaseOptions ScavCase { get; set; } = new();
 
-    [Section(
-        "Progression",
-        "The stash grows with the hideout, secure containers are earned through crafts, Collector is reachable, and a few quests are less tedious.",
-        Data = "recipes"
-    )]
-    public ProgressionOptions Progression { get; set; } = new();
-
-    [Section(
-        "Miscellaneous",
-        "Container sizes, special slots, examining, stacks, inventory restrictions, skill leveling and a fix for bots' ammo.",
-        Data = "items"
-    )]
+    [Section("Inventory & skills", "Change case sizes, stack limits, item handling and skill XP.", Data = "items")]
     public MiscellaneousOptions Miscellaneous { get; set; } = new();
-
-    [Section(
-        "Raid",
-        "Longer raids with trains that keep up, co-op extracts you pay for like car extracts, and extraction timers.",
-        Data = "raid"
-    )]
-    public RaidOptions Raid { get; set; } = new();
 
     /// <summary>Missing keys use defaults; explicitly null sections and option objects are invalid.</summary>
     public IReadOnlyList<string> ValidationErrors()
@@ -107,27 +87,37 @@ public sealed class SoftcoreConfig
 
 public sealed class GeneralOptions
 {
-    [Setting("Softcore enabled", "Off leaves the whole game vanilla.")]
+    [Setting(
+        "Enable Softcore",
+        "Off stops Softcore from making changes. It does not undo changes already saved to a profile.",
+        Featured = true
+    )]
     public bool Enabled { get; set; } = true;
 
-    [Setting("Debug logging", "Logs every applied feature to the server console.")]
+    [Setting("Detailed server logging", "List each Softcore change in the server console at startup.")]
     public bool Debug { get; set; }
 }
 
 public sealed class EconomyOptions
 {
-    [Setting("Economy enabled")]
+    [Setting(
+        "Enable economy changes",
+        "Off leaves reference prices and flea price calculation to SPT and other mods. Flea rules have their own section."
+    )]
     public bool Enabled { get; set; } = true;
 
     [Setting(
-        "Flea prices from handbook",
-        "Core of the mod: flea base prices come from the handbook (trader) prices through SPT's own flea price generation, not from the live-market dump SPT 3.x used. The three settings below tune it; Vanilla keeps SPT's values. Off leaves the generation exactly as SPT's ragfair.json has it."
+        "Base flea prices on handbook value",
+        "Use the game's reference item values to calculate flea prices without adding old market prices on top. Off leaves SPT's price calculation in charge.",
+        Group = "Flea base prices",
+        Featured = true
     )]
     public bool FleaPricesFromHandbook { get; set; } = true;
 
     [Setting(
-        "Flea price multiplier",
-        "Flea base price = handbook price Ã— this. SPT: 1.5. SPT's per-item and per-class exceptions stay (keycards Ã—2.5, Dorm room 314 marked key Ã—1.8).",
+        "Flea base price multiplier",
+        "Sets the starting flea price as a multiple of handbook value. SPT uses 1.5× for most items; special rates for items and categories still apply.",
+        Group = "Flea base prices",
         Unit = "x",
         Min = 0,
         DependsOn = "FleaPricesFromHandbook"
@@ -136,7 +126,8 @@ public sealed class EconomyOptions
 
     [Setting(
         "Craft ingredient markup",
-        "Added to the multiplier for items that hideout crafts use. SPT: 0.8. 0 turns it off.",
+        "Adds to the price multiplier for hideout ingredients. SPT adds 0.8; use 0 to remove the markup.",
+        Group = "Flea base prices",
         Unit = "x",
         Min = 0,
         DependsOn = "FleaPricesFromHandbook"
@@ -144,29 +135,33 @@ public sealed class EconomyOptions
     public double? CraftIngredientMarkup { get; set; }
 
     [Setting(
-        "Never below trader price",
-        "A flea base price below what the best trader pays for the item is raised to that. SPT: on.",
+        "Use trader payout as a price floor",
+        "Raise the flea base price if a trader would pay more for the item.",
+        Group = "Flea base prices",
         DependsOn = "FleaPricesFromHandbook"
     )]
     public bool NeverBelowTraderPrice { get; set; } = true;
 
     [Setting(
-        "Handbook price fixes",
-        "Absolute handbook prices for single items (intelligence folder, military flash drive, ...).",
+        "Use custom handbook prices",
+        "Replace reference values for selected items. These values can affect trader payouts, flea prices and Scav Case tiers.",
+        Group = "Item values",
         Data = "prices"
     )]
     public bool HandbookPriceFixes { get; set; } = true;
 
     [Setting(
-        "Ammo box prices from contents",
-        "Ammo boxes are worth the rounds inside them; the vanilla handbook prices them flat."
+        "Price ammo boxes by their contents",
+        "Set the reference value of a full ammo box to the value of the rounds inside.",
+        Group = "Item values"
     )]
     public bool AmmoBoxPricesFromContents { get; set; } = true;
 
     [Setting(
-        "Bitcoin price",
-        "Handbook price of a Physical Bitcoin, 100k as in 0.12. Flea barter requests use the separate rule in the flea data.",
-        Unit = "â‚½",
+        "Physical Bitcoin value",
+        "Set the reference value of one bitcoin in roubles. Flea barter requests and co-op extract payments have separate rules.",
+        Group = "Item values",
+        Unit = "₽",
         Min = 1
     )]
     public double? BitcoinPrice { get; set; } = 100000;
@@ -174,18 +169,44 @@ public sealed class EconomyOptions
 
 public sealed class FleaOptions
 {
-    [Setting("Flea changes enabled")]
+    [Setting(
+        "Enable flea changes",
+        "Off keeps Softcore out of flea rules. To also keep SPT's prices, turn off the Economy section."
+    )]
     public bool Enabled { get; set; } = true;
 
     [Setting(
-        "No flea market",
-        "The flea opens at level 99, i.e. never; the interface still shows trader offers. Overrides everything else in this section."
+        "Barter-only economy",
+        "Generated flea listings ask for items of similar value instead of money. Very cheap listings or listings without a suitable barter can still ask for cash.",
+        Group = "Market rules",
+        Featured = true,
+        DependsOn = "!Disabled",
+        Data = "flea"
+    )]
+    public bool BarterOnly { get; set; } = true;
+
+    [Setting(
+        "Limit what the flea lists",
+        "Limit generated listings to meds, food, barter goods and information items. Listing exceptions can add items back; quest-only items are excluded.",
+        Group = "Market rules",
+        Featured = true,
+        DependsOn = "!Disabled",
+        Data = "flea"
+    )]
+    public bool PacifistListings { get; set; } = true;
+
+    [Setting(
+        "Keep the flea locked",
+        "Sets the unlock to level 99 and skips the other flea changes on this page. Trader offers remain available.",
+        Group = "Market rules",
+        Featured = true
     )]
     public bool Disabled { get; set; }
 
     [Setting(
-        "Opens at level",
-        "PMC level the flea opens at.",
+        "Flea unlock level",
+        "Your PMC must reach this level to use the flea.",
+        Group = "Market rules",
         Min = 1,
         Max = 99,
         DependsOn = "!Disabled"
@@ -193,70 +214,18 @@ public sealed class FleaOptions
     public int? OpenAtLevel { get; set; } = 5;
 
     [Setting(
-        "Pacifist listings",
-        "Core: only meds, barter items, food and info items are offered (handbook categories in the flea data). Quest items never.",
-        DependsOn = "!Disabled",
-        Data = "flea"
-    )]
-    public bool PacifistListings { get; set; } = true;
-
-    [Setting(
-        "Allow-listed items",
-        "Exceptions for craft/barter ingredients, quest equipment, three headsets and legacy preferences. Also opens the PM (t) pistol, VOG-25 ammunition and a Mk47 barrel.",
-        DependsOn = "!Disabled",
-        Data = "flea"
-    )]
-    public bool AllowListedItems { get; set; } = true;
-
-    [Setting(
-        "Allow-listed price",
-        "Flea price multiplier of allow-listed items.",
-        Unit = "x",
-        Min = 0,
-        DependsOn = "AllowListedItems"
-    )]
-    public double AllowListedPriceMultiplier { get; set; } = 2;
-
-    [Setting(
-        "Quest keys",
-        "Random-spawn quest keys are offered.",
-        DependsOn = "!Disabled",
-        Data = "flea"
-    )]
-    public bool QuestKeys { get; set; } = true;
-
-    [Setting("Quest key price", Unit = "x", Min = 0, DependsOn = "QuestKeys")]
-    public double QuestKeysPriceMultiplier { get; set; } = 2;
-
-    [Setting(
-        "Marked keys",
-        "Marked room keys are offered.",
-        DependsOn = "!Disabled",
-        Data = "flea"
-    )]
-    public bool MarkedKeys { get; set; } = true;
-
-    [Setting("Marked key price", Unit = "x", Min = 0, DependsOn = "MarkedKeys")]
-    public double MarkedKeysPriceMultiplier { get; set; } = 2;
-
-    [Setting(
-        "BSG blacklist hardening",
-        "BSG's flea-banned items are never offered, even when another mod makes them sellable, whatever its load order. Items the allow-lists above open stay on the flea.",
+        "Stop your flea listings from selling",
+        "You can still post listings, but nobody will buy them. Off lets your listings sell under the usual flea rules.",
+        Group = "Market rules",
+        Featured = true,
         DependsOn = "!Disabled"
     )]
-    public bool BsgBlacklistHardening { get; set; } = true;
+    public bool DisablePlayerSales { get; set; }
 
     [Setting(
-        "Barter-only economy",
-        "Core: offers ask for found-in-raid or crafted items (meds, barter items, food, info) of similar value instead of money.",
-        DependsOn = "!Disabled",
-        Data = "flea"
-    )]
-    public bool BarterOnly { get; set; } = true;
-
-    [Setting(
-        "Cash offers",
-        "Share of offers still buyable for cash. 0 is a true barter economy (except the cheapest items); 5 to 15 makes item deadlocks rarer.",
+        "Cash listings",
+        "Share of generated listings set to ask for money. Even at 0%, SPT can fall back to cash. Try 5–15% if sellers too often want items you don't have.",
+        Group = "Barter settings",
         Unit = "%",
         Min = 0,
         Max = 100,
@@ -265,8 +234,17 @@ public sealed class FleaOptions
     public double CashOfferPercent { get; set; }
 
     [Setting(
-        "Barter value variance",
-        "Â± percent between an offer's value and what it asks for. Higher = wilder, more varied trades, and more offers you happen to have an item for. Recommended 20 to 50.",
+        "Require found-in-raid barter items",
+        "Pay for flea barters with items marked Found in Raid, including eligible crafted items. Off lets you reuse bought items and can make resale profits easy.",
+        Group = "Barter settings",
+        DependsOn = "!Disabled"
+    )]
+    public bool FoundInRaidOnlyBarters { get; set; } = true;
+
+    [Setting(
+        "Barter value tolerance",
+        "How far the requested items' value can be above or below the target price. Higher values allow a wider range of trades.",
+        Group = "Barter settings",
         Unit = "%",
         Min = 0,
         Max = 100,
@@ -275,8 +253,9 @@ public sealed class FleaOptions
     public double BarterPriceVariancePercent { get; set; } = 50;
 
     [Setting(
-        "Items per barter",
-        "At most this many items asked per offer (2 = \"2 for 1\" barters at most).",
+        "Max items requested per barter",
+        "Caps the number of items a generated barter can ask you to hand over.",
+        Group = "Barter settings",
         Min = 1,
         Max = 10,
         DependsOn = "BarterOnly"
@@ -284,24 +263,92 @@ public sealed class FleaOptions
     public int BarterMaxItemCount { get; set; } = 2;
 
     [Setting(
-        "Offers per item",
-        "Too low a number made the 3.x server throw client errors on completed trades. Applied with the barter-only economy.",
+        "Listings per item",
+        "Sets the usual range of generated listings for one item. Some item categories have their own ranges.",
+        Group = "Barter settings",
         Min = 1,
         DependsOn = "BarterOnly"
     )]
     public IntRange OfferItemCount { get; set; } = new(10, 20);
 
     [Setting(
-        "Non-stackable items per offer",
-        "Applied with the barter-only economy.",
+        "Non-stackable items sold per listing",
+        "Sets how many non-stackable items a single listing can sell. This is what you get, not what you hand over.",
+        Group = "Barter settings",
         Min = 1,
         DependsOn = "BarterOnly"
     )]
     public IntRange NonStackableCount { get; set; } = new(1, 2);
 
     [Setting(
-        "Offer price",
-        "Flea prices a bit above value, so looting and crafting beat buying. Variance still gives plenty of good deals.",
+        "Allow selected items",
+        "Add specific items to the flea despite listing restrictions, including some ingredients, quest gear and headsets.",
+        Group = "Listing exceptions",
+        DependsOn = "!Disabled",
+        Data = "flea"
+    )]
+    public bool AllowListedItems { get; set; } = true;
+
+    [Setting(
+        "Selected item price multiplier",
+        "Multiply the flea base price of the items in the selected-item list.",
+        Group = "Listing exceptions",
+        Unit = "x",
+        Min = 0,
+        DependsOn = "AllowListedItems"
+    )]
+    public double AllowListedPriceMultiplier { get; set; } = 2;
+
+    [Setting(
+        "Allow quest keys",
+        "Add selected keys needed for quests, including keys that otherwise rely on random loot.",
+        Group = "Listing exceptions",
+        DependsOn = "!Disabled",
+        Data = "flea"
+    )]
+    public bool QuestKeys { get; set; } = true;
+
+    [Setting(
+        "Quest key price multiplier",
+        "Multiply the flea base price of keys in the quest-key list.",
+        Group = "Listing exceptions",
+        Unit = "x",
+        Min = 0,
+        DependsOn = "QuestKeys"
+    )]
+    public double QuestKeysPriceMultiplier { get; set; } = 2;
+
+    [Setting(
+        "Allow marked keys",
+        "Add selected marked-room and other rare keys to the flea.",
+        Group = "Listing exceptions",
+        DependsOn = "!Disabled",
+        Data = "flea"
+    )]
+    public bool MarkedKeys { get; set; } = true;
+
+    [Setting(
+        "Marked key price multiplier",
+        "Multiply the flea base price of keys in the marked-key list.",
+        Group = "Listing exceptions",
+        Unit = "x",
+        Min = 0,
+        DependsOn = "MarkedKeys"
+    )]
+    public double MarkedKeysPriceMultiplier { get; set; } = 2;
+
+    [Setting(
+        "Keep original Tarkov flea bans",
+        "Keep items banned by the base game out of generated listings, even if another mod makes them sellable. Softcore's exceptions still apply.",
+        Group = "Listing exceptions",
+        DependsOn = "!Disabled"
+    )]
+    public bool BsgBlacklistHardening { get; set; } = true;
+
+    [Setting(
+        "Generated listing price multiplier",
+        "At 1.3×, the normal price range is 30% higher. This does not set prices for your own listings.",
+        Group = "Prices & condition",
         Unit = "x",
         Min = 0.1,
         DependsOn = "!Disabled"
@@ -309,72 +356,75 @@ public sealed class FleaOptions
     public double PriceMultiplier { get; set; } = 1.3;
 
     [Setting(
-        "Pristine offers only",
-        "Offered items are always in perfect condition.",
+        "List items at full condition",
+        "Generated listings offer items at full condition rather than used or damaged.",
+        Group = "Prices & condition",
         DependsOn = "!Disabled"
     )]
     public bool PristineOnly { get; set; } = true;
-
-    [Setting(
-        "Found-in-raid only barters",
-        "Be a man, don't change this: with the price variance, non-FIR barters are close to infinite money.",
-        DependsOn = "!Disabled"
-    )]
-    public bool FoundInRaidOnlyBarters { get; set; } = true;
-
-    [Setting(
-        "Player offers never sell",
-        "Sets the sell chance of your own offers to 0. 3.11 called this \"sellingOnFlea\" and documented the opposite; see PORTING.md.",
-        DependsOn = "!Disabled"
-    )]
-    public bool DisablePlayerSales { get; set; }
 }
 
 public sealed class TradersOptions
 {
-    [Setting("Trader changes enabled")]
+    [Setting("Enable trader changes", "Off leaves trader payouts, inventory and currencies to SPT and other mods.")]
     public bool Enabled { get; set; } = true;
 
     [Setting(
-        "Better sell prices",
-        "Traders pay more; each loyalty level adds 5 percentage points of handbook value (coefficients in the trader data).",
+        "Skier uses euros",
+        "Skier's rouble offers and quest rewards switch to euros. On restart, your saved sales total converts to the new currency. Your cash and reputation stay the same.",
+        Group = "Currency",
+        Featured = true,
+        Note = "If an older Softcore build already converted your unmarked sales total to euros, back up your profile. With the server stopped, mark it with \"odtSoftcoreSkierSalesCurrency\": \"EUR\" at the top level of the profile JSON. Ordinary saves need no edit."
+    )]
+    public bool SkierUsesEuros { get; set; } = true;
+
+    [Setting(
+        "Higher trader payouts",
+        "Affected traders pay a larger share of the item's reference value. Each loyalty level adds 5 percentage points.",
+        Group = "Selling to traders",
+        Featured = true,
         Data = "traders"
     )]
     public bool BetterSellPrices { get; set; } = true;
 
     [Setting(
-        "Alternative buy categories",
-        "Therapist replaces broad barter-item buying with medical supplies and household goods; her other categories stay. Ragman also buys valuables, Skier also buys info items.",
+        "Change what traders buy from you",
+        "Therapist takes medical supplies and household goods instead of most barter goods. Ragman also takes valuables; Skier also takes info items.",
+        Group = "Selling to traders",
         Data = "traders"
     )]
     public bool AlternativeBuyCategories { get; set; } = true;
 
     [Setting(
-        "Pacifist Fence",
-        "Fence sells only \"pacifist\" items too, and no presets; with high scav karma his prices get close to what Therapist pays you.",
+        "Limit Fence's stock",
+        "Fence sells selected supplies instead of weapons or gear presets. Better Scav reputation still gives you better prices.",
+        Group = "Buying from traders",
+        Featured = true,
         Data = "traders"
     )]
     public bool PacifistFence { get; set; } = true;
 
-    [Setting("Fence offer count", Min = 0, DependsOn = "PacifistFence")]
+    [Setting(
+        "Fence listings",
+        "Set how many listings Fence aims to stock in his regular assortment.",
+        Group = "Buying from traders",
+        Min = 0,
+        DependsOn = "PacifistFence"
+    )]
     public int FenceOfferCount { get; set; } = 30;
 
     [Setting(
-        "Fair case barters",
-        "Fair prices and barters for hideout cases and the LEDX dogtag barter.",
+        "Cheaper case and LEDX barters",
+        "Change selected barters for storage cases and Therapist's dogtag trade for a LEDX.",
+        Group = "Buying from traders",
         Data = "traders"
     )]
     public bool FairCaseBarters { get; set; } = true;
 
     [Setting(
-        "Skier uses euros",
-        "Skier trades, pays quest rewards and counts loyalty in euros. Changing this setting converts saved Skier sales totals in either direction after a server restart."
-    )]
-    public bool SkierUsesEuros { get; set; } = true;
-
-    [Setting(
-        "Buy limits",
-        "Multiplies per-restock purchase limits for the nine listed vanilla traders, including Ref. Does not change stock or offers added after Softcore; edition bonuses apply afterward.",
+        "Purchase limits per restock",
+        "Multiply how many you can buy per restock from supported traders, including Ref. Does not increase stock. Edition bonuses still apply.",
+        Group = "Buying from traders",
         Unit = "x",
         Min = 0
     )]
@@ -383,7 +433,10 @@ public sealed class TradersOptions
 
 public sealed class InsuranceOptions
 {
-    [Setting("Insurance changes enabled")]
+    [Setting(
+        "Enable insurance changes",
+        "Change Prapor and Therapist independently. Shared settings still apply if you turn off changes for one trader."
+    )]
     public bool Enabled { get; set; } = true;
 
     [Setting("Prapor")]
@@ -395,85 +448,122 @@ public sealed class InsuranceOptions
         new() { ReturnChancePercent = 60, CostPercent = 5 };
 
     [Setting(
-        "Return check interval",
-        "How often the server checks for insurance returns.",
-        Unit = "s",
-        Min = 1
-    )]
-    public double RunIntervalSeconds { get; set; } = 10;
-
-    [Setting(
-        "Storage time",
-        "Returned items wait this long in messages. 0 uses each trader's own storage time.",
+        "Time to claim returned gear",
+        "How long an insurance message holds your gear before it expires. Use 0 to keep each trader's own claim window.",
+        Group = "Shared rules",
         Unit = "days",
         Min = 0
     )]
     public double StorageDays { get; set; } = 30;
 
     [Setting(
-        "Attachments kept",
-        "Chance a surviving parent item skips all attachment-theft rolls. Other theft rolls can also spare attachments, so this is not the final retention percentage.",
+        "Chance to keep all attachments",
+        "Chance a returned item skips all attachment loss rolls. Even if the rolls happen, some attachments may come back.",
+        Group = "Shared rules",
         Unit = "%",
         Min = 0,
         Max = 100
     )]
     public double AttachmentsKeptPercent { get; set; } = 50;
+
+    [Setting(
+        "Time between return checks",
+        "How often the server sends returns that are due. A return can wait up to one more check after it is ready.",
+        Group = "Shared rules",
+        Unit = "s",
+        Min = 1
+    )]
+    public double RunIntervalSeconds { get; set; } = 10;
 }
 
 public sealed class TraderInsuranceOptions
 {
-    [Setting("Change this trader's insurance")]
+    [Setting(
+        "Change this trader's insurance",
+        "Off keeps this trader's own price, return odds and delay. Shared settings still apply."
+    )]
     public bool Enabled { get; set; } = true;
 
-    [Setting("Return chance", Unit = "%", Min = 0, Max = 100, DependsOn = "Enabled")]
+    [Setting(
+        "Gear return chance",
+        "Chance for eligible insured gear to come back. Items you extracted with or gear insurance can't recover do not count.",
+        Unit = "%",
+        Min = 0,
+        Max = 100,
+        DependsOn = "Enabled"
+    )]
     public double ReturnChancePercent { get; set; }
 
     [Setting(
-        "Earliest return",
-        "With both return bounds at 0, returns are due after the raid and delivered on the next check. SPT's positive return-time override takes precedence.",
+        "Insurance cost",
+        "Insuring an item costs this share of its reference value, rounded up to a whole rouble. The rate is the same at all loyalty levels.",
+        Unit = "%",
+        Min = 0,
+        DependsOn = "Enabled"
+    )]
+    public double CostPercent { get; set; }
+
+    [Setting(
+        "Shortest return delay",
+        "Earliest a return can be due after a raid. Set both delays to 0 for returns at the next server check. A positive SPT return-time override takes priority.",
         Unit = "h",
         Min = 0,
         DependsOn = "Enabled"
     )]
     public int ReturnHoursMin { get; set; }
 
-    [Setting("Latest return", Unit = "h", Min = 0, DependsOn = "Enabled")]
-    public int ReturnHoursMax { get; set; }
-
     [Setting(
-        "Cost",
-        "Share of each insured item's handbook value, rounded up to whole roubles; applied at every loyalty level.",
-        Unit = "%",
+        "Longest return delay",
+        "Latest a return can be due after a raid, before the server's next check. Keep it at least as high as the shortest delay.",
+        Unit = "h",
         Min = 0,
         DependsOn = "Enabled"
     )]
-    public double CostPercent { get; set; }
+    public int ReturnHoursMax { get; set; }
 }
 
 public sealed class HideoutOptions
 {
-    [Setting("Hideout changes enabled")]
+    [Setting(
+        "Enable hideout changes",
+        "Off keeps Softcore from changing hideout speeds, fuel, workouts and Cultist Circle rewards."
+    )]
     public bool Enabled { get; set; } = true;
 
     [Setting(
         "Construction speed",
-        "Construction times are divided by this.",
+        "At 100×, a 100-minute upgrade takes 1 minute. Use 1× to keep the original time.",
+        Group = "Build & craft speed",
+        Featured = true,
         Unit = "x",
         Min = 0.01
     )]
     public double ConstructionSpeed { get; set; } = 100;
 
     [Setting(
-        "Craft speed",
-        "Base craft times are divided by this, except bitcoin, moonshine and purified water, which have their own speeds. Secure container recipes get it too, and recipes other mods add later only with Crafting → Recipes added later. SPT's five-second minimum and native time caps still apply.",
+        "Crafting speed",
+        "At 100×, a 100-minute craft takes 1 minute. Specialized production has separate settings below. Other mods' late-added crafts need the matching Crafting option.",
+        Group = "Build & craft speed",
+        Featured = true,
         Unit = "x",
         Min = 0.01
     )]
     public double CraftSpeed { get; set; } = 100;
 
     [Setting(
+        "Generator fuel use",
+        "At 10×, a full metal fuel tank lasts about 2 hours before bonuses. This does not change water or air filter drain.",
+        Group = "Build & craft speed",
+        Featured = true,
+        Unit = "x",
+        Min = 0
+    )]
+    public double FuelConsumptionMultiplier { get; set; } = 10;
+
+    [Setting(
         "Moonshine speed",
-        "Divides moonshine production time only; each bottle still consumes two sugar packs and one purified-water canister.",
+        "Shortens each moonshine batch. Ingredient costs stay the same.",
+        Group = "Build & craft speed",
         Unit = "x",
         Min = 0.01
     )]
@@ -481,67 +571,67 @@ public sealed class HideoutOptions
 
     [Setting(
         "Purified water speed",
-        "Divides production time. SPT drains filters by elapsed time, so faster production also uses less filter per canister.",
+        "Shortens each batch. Faster batches also use less of the filter, which drains over time.",
+        Group = "Build & craft speed",
         Unit = "x",
         Min = 0.01
     )]
     public double PurifiedWaterSpeed { get; set; } = 10;
 
     [Setting(
-        "Cultist recipes",
-        "Applies the cultist recipe edits, which change, remove or add direct rewards: the fixed rewards for sacrificing exactly the listed items. Their times are before Cultist circle speed.",
-        Data = "cultist"
-    )]
-    public bool CultistRecipes { get; set; } = true;
-
-    [Setting(
-        "All cultist recipes repeatable",
-        "Removes the one-time flag from every direct reward, including those from the cultist recipe edits: each can be received again and again. Where several rewards share a sacrifice, the circle picks one of them at random every time instead of handing out the one-time ones first."
-    )]
-    public bool CultistAllRepeatable { get; set; }
-
-    [Setting(
-        "Cultist circle speed",
-        "Divides normal, bonus and direct ritual times. SPT's craftTimeOverride takes precedence for normal/bonus rituals, but direct swaps use their own times.",
-        Unit = "x",
-        Min = 0.01
-    )]
-    public double CultistCircleSpeed { get; set; } = 10;
-
-    [Setting(
-        "Crafting skill exp",
-        "Crafting time needed per Crafting skill point (vanilla 8 h) is divided by this, to make up for the faster crafts. Hideout Management gets a fixed amount per finished craft and isn't affected. SPT 4.1 stores the result in whole seconds.",
-        Unit = "x",
-        Min = 0.01
-    )]
-    public double HideoutSkillExpMultiplier { get; set; } = 10;
-
-    [Setting(
-        "Bitcoin farm speed",
-        "Base time divided by this. SPT 4.1.6: 1 GPU 40h 16m 40s, 50 GPUs about 13h 20m 13s per bitcoin. Softcore defaults: 20h 8m 20s and about 47m 23s. HideoutBackport's live base time is about twice as long (Softcore defaults: 41h 40m and about 1h 38m). Production pauses when native coin storage is full (normally three).",
+        "Bitcoin production speed",
+        "At 2×, one GPU takes about 20 hours per coin in stock SPT or about 42 hours with HideoutBackport. Collect coins when storage fills or production stops.",
+        Group = "Bitcoin Farm",
         Unit = "x",
         Min = 0.01
     )]
     public double BitcoinSpeed { get; set; } = 2;
 
     [Setting(
-        "GPU efficiency",
-        "Each GPU after the first adds this to the production-speed multiplier: time = base / (1 + (GPUs - 1) x rate). SPT 4.1.6 uses 0.041225.",
+        "Speed boost per extra GPU",
+        "Each GPU beyond the first adds this much to production speed (0.5 adds 50% of the one-GPU speed). SPT's rate is about 0.0412.",
+        Group = "Bitcoin Farm",
         Min = 0
     )]
     public double? GpuBoostRate { get; set; } = 0.5;
 
     [Setting(
-        "Fuel consumption",
-        "Multiplies generator fuel drain, not water or air-filter drain. At default x10, before bonuses, full metal/expeditionary tanks last about 2h 6m / 1h 16m.",
-        Unit = "x",
-        Min = 0
+        "Use custom Cultist Circle rewards",
+        "Change the fixed rewards for sacrificing an exact set of items.",
+        Group = "Cultist Circle",
+        Data = "cultist"
     )]
-    public double FuelConsumptionMultiplier { get; set; } = 10;
+    public bool CultistRecipes { get; set; } = true;
 
     [Setting(
-        "Gym with severe muscle pain",
-        "Share of workout experience lost with severe muscle pain: 1 = no training (vanilla), 0.75 = 25% efficiency, 0 = full efficiency. Mild muscle pain loses 0.5 in vanilla.",
+        "Make all fixed rewards repeatable",
+        "Get one-time rewards again. If one sacrifice matches several rewards, the Circle picks one at random each time instead of prioritizing one-time rewards.",
+        Group = "Cultist Circle"
+    )]
+    public bool CultistAllRepeatable { get; set; }
+
+    [Setting(
+        "Cultist Circle speed",
+        "Shortens rituals, including fixed rewards. An SPT time override for random rewards takes priority.",
+        Group = "Cultist Circle",
+        Unit = "x",
+        Min = 0.01
+    )]
+    public double CultistCircleSpeed { get; set; } = 10;
+
+    [Setting(
+        "Crafting skill XP rate",
+        "Crafting earns XP for time spent crafting. At 10×, it takes one tenth as long to earn a point. Does not affect Hideout Management XP.",
+        Group = "Skills",
+        Unit = "x",
+        Min = 0.01
+    )]
+    public double HideoutSkillExpMultiplier { get; set; } = 10;
+
+    [Setting(
+        "Gym XP lost with severe muscle pain",
+        "Use 1 to lose all workout XP, 0.75 to lose 75%, or 0 to keep all XP. Does not change mild muscle pain.",
+        Group = "Skills",
         Min = 0,
         Max = 1
     )]
@@ -550,232 +640,314 @@ public sealed class HideoutOptions
 
 public sealed class CraftingOptions
 {
-    [Setting("Crafting changes enabled")]
+    [Setting(
+        "Enable crafting changes",
+        "Change ordinary recipes without affecting secure container crafts under Progression."
+    )]
     public bool Enabled { get; set; } = true;
 
     [Setting(
-        "Craft changes",
-        "Rebalance of vanilla recipes around component rarity, usefulness, trader prices and plain lore logic.",
+        "Use custom recipes for existing crafts",
+        "Change what existing crafts cost and produce. The editor shows the starting recipe, which may already come from a backport.",
+        Group = "Recipe changes",
+        Featured = true,
         Data = "crafts"
     )]
     public bool CraftChanges { get; set; } = true;
 
     [Setting(
-        "New recipes",
-        "Ophthalmoscope, Obdolbos, CALOK-B, Adrenaline, 3-(b-TG), OLOLO, L1, Trimadol, Meldonin. Secure container recipes belong to Progression.",
+        "Add new ordinary crafts",
+        "Add crafts such as Ophthalmoscope, CALOK-B and stims. Secure containers are controlled under Progression.",
+        Group = "Recipe changes",
+        Featured = true,
+        Note = "Finish crafts in progress before upgrading Softcore or removing a recipe. If a recipe goes away, you may not be able to collect its output.",
         Data = "recipes"
     )]
     public bool NewRecipes { get; set; } = true;
 
     [Setting(
-        "Recipes added later",
-        "Other mods can add recipes after Softcore's main pass, such as HideoutBackport's crafts for items from content backports or CratesInAirdrop's contraband box. On: Softcore's late pass (PostLoad + 100) takes them from the running server, applies their craft changes and divides their times by the Hideout speeds, like every other recipe; the craft editor lists them either way. Off: they keep the values their mods gave them."
+        "Include crafts added by other mods later",
+        "Apply recipe edits and Hideout speeds to crafts loaded later, such as some HideoutBackport recipes. The editor lists them either way.",
+        Group = "Mod compatibility"
     )]
     public bool LateRecipes { get; set; }
 }
 
 public sealed class ScavCaseOptions
 {
-    [Setting("Scav case changes enabled")]
+    [Setting("Enable Scav Case changes", "Off leaves Scav Case payments, rewards and timers to SPT and other mods.")]
     public bool Enabled { get; set; } = true;
 
     [Setting(
-        "Better rewards",
-        "Filters cheap or useless items (cheap weapon-specific mods, iron sights, gas blocks, mounts, ...) and boss, quest and broken items out of the reward pool. Safe to use on its own.",
+        "Replace cash runs with drinks",
+        "Beer, vodka and whiskey replace the cash runs. Moonshine and intelligence still work. Each run has its own mix of reward tiers.",
+        Group = "Runs & rewards",
+        Featured = true,
+        Data = "scavcase"
+    )]
+    public bool Rebalance { get; set; } = true;
+
+    [Setting(
+        "Filter unwanted rewards",
+        "Filter cheap attachments and boss, quest or broken items out of the reward pool. Turn off replacement runs and use 1× speed to only filter rewards.",
+        Group = "Runs & rewards",
         Data = "scavcase"
     )]
     public bool BetterRewards { get; set; } = true;
 
     [Setting(
-        "Rebalance",
-        "Alcohol-only launches (Pevko, vodka, whiskey, moonshine, intel) and new reward tiers: common under 20k, rare 20k to 60k, superrare 60k to 1.2M.",
-        Data = "scavcase"
+        "Scav Case speed",
+        "At 10×, a 100-minute run takes 10 minutes. Use 1× to keep the original time.",
+        Group = "Runs & rewards",
+        Unit = "x",
+        Min = 0.01
     )]
-    public bool Rebalance { get; set; } = true;
-
-    [Setting("Scav case speed", "Scav case times are divided by this.", Unit = "x", Min = 0.01)]
     public double Speed { get; set; } = 10;
 }
 
 public sealed class ProgressionOptions
 {
-    [Setting("Progression changes enabled")]
+    [Setting(
+        "Enable progression changes",
+        "Off stops new Softcore progression changes. It does not reset gear or upgrades saved to your profile."
+    )]
     public bool Enabled { get; set; } = true;
 
-    [Setting("Progressive stash", "New profiles start with a level 1 stash, whatever the edition.")]
+    [Setting(
+        "Earn secure containers through crafts",
+        "New profiles start with a waist pouch, regardless of edition. Craft your way up to Gamma; Peacekeeper no longer sells Beta. Existing profiles keep their gear.",
+        Group = "Secure containers",
+        Featured = true,
+        Data = "recipes"
+    )]
+    public bool ProgressiveSecureContainers { get; set; } = true;
+
+    [Setting(
+        "Larger secure containers",
+        "Increase space in selected containers, from the waist pouch (4×2) to Kappa (5×5). Does not change what you start with.",
+        Group = "Secure containers",
+        Data = "items"
+    )]
+    public bool BiggerSecureContainers { get; set; } = true;
+
+    [Setting(
+        "Start new profiles with a level 1 stash",
+        "All editions start at level 1 and unlock space through the hideout. Existing profiles keep their upgrades.",
+        Group = "Stash",
+        Featured = true
+    )]
     public bool ProgressiveStash { get; set; } = true;
 
     [Setting(
-        "Bigger stash",
-        "Stash sizes from the item data (50/100/150/200/250 rows).",
+        "Larger stashes",
+        "Use the configured sizes for each stash tier. Softcore ships with tiers from 50 to 250 rows.",
+        Group = "Stash",
         Data = "items"
     )]
     public bool BiggerStash { get; set; } = true;
 
     [Setting(
-        "Cheaper stash upgrades",
-        "Money requirements of stash upgrades are divided by this.",
+        "Stash upgrade cash discount",
+        "At 10×, stash upgrades cost one tenth as much money. Parts are still required.",
+        Group = "Stash",
         Unit = "x",
         Min = 0.01
     )]
     public double StashCurrencyDivisor { get; set; } = 10;
 
     [Setting(
-        "Easier stash loyalty",
-        "Trader loyalty requirements of stash upgrades are lowered by this many levels.",
+        "Stash upgrade loyalty discount",
+        "Lower the required trader loyalty by this many levels.",
+        Group = "Stash",
         Min = 0,
         Max = 3
     )]
     public int StashLoyaltyReduction { get; set; } = 1;
 
     [Setting(
-        "Progressive secure containers",
-        "New profiles start with a waist pouch and work up to Gamma through expensive but fair container crafts (recipes of group \"containers\"). Beta is no longer sold by Peacekeeper.",
-        Data = "recipes"
-    )]
-    public bool ProgressiveSecureContainers { get; set; } = true;
-
-    [Setting(
-        "Collector redone",
-        "Collector starts at the level below with no quest prerequisites, but also asks for two [REDACTED] end-game items."
+        "Unlock Collector without earlier quests",
+        "Skip the quest prerequisites. You still need the usual hand-ins plus two additional endgame items.",
+        Group = "Quests",
+        Featured = true
     )]
     public bool CollectorRedone { get; set; } = true;
 
-    [Setting("Collector start level", Min = 1, Max = 79, DependsOn = "CollectorRedone")]
+    [Setting(
+        "Collector unlock level",
+        "Your PMC must reach this level before Collector becomes available.",
+        Group = "Quests",
+        Min = 1,
+        Max = 79,
+        DependsOn = "CollectorRedone"
+    )]
     public int CollectorStartLevel { get; set; } = 10;
 
     [Setting(
-        "Bigger secure containers",
-        "Waist pouch 4x2, Alpha 3x3, Beta 4x3, Epsilon 5x3, Gamma 5x4, Kappa 5x5; the Unheard Gamma and the desecrated Kappa get the same sizes as Gamma and Kappa (item data).",
-        Data = "items"
-    )]
-    public bool BiggerSecureContainers { get; set; } = true;
-
-    [Setting(
-        "Quest tweaks",
-        "Easier Crisis (level 30), Drip-Out (10 items, 20 kills), Circulate (50 sales) and Colleagues 3 (keycards need not be found in raid)."
+        "Ease selected quests",
+        "Crisis starts at level 30, Drip-Out needs 10 hand-ins or 20 kills depending on the part, and Circulate needs 50 sales. Colleagues – Part 3 accepts keycards that aren't found in raid.",
+        Group = "Quests"
     )]
     public bool QuestTweaks { get; set; } = true;
 }
 
 public sealed class MiscellaneousOptions
 {
-    [Setting("Miscellaneous changes enabled")]
+    [Setting(
+        "Enable inventory and skill changes",
+        "Off leaves inventory rules, examination and skill XP to SPT and other mods."
+    )]
     public bool Enabled { get; set; } = true;
 
     [Setting(
-        "Bigger hideout containers",
-        "Medicine case, Holodilnick, magazine case, item case, weapon cases and key tool get bigger.",
+        "Remove drop limits in raid",
+        "Turn off limits on how many of certain items you can drop in raid, including modded items. Does not change what you can bring in.",
+        Group = "Raid inventory rules",
+        Featured = true
+    )]
+    public bool RemoveDiscardLimit { get; set; } = true;
+
+    [Setting(
+        "Remove bring-in limits for raids",
+        "Turn off limits on how many of certain items, like cash, you can bring into a raid. Does not change what you can drop.",
+        Group = "Raid inventory rules",
+        Featured = true
+    )]
+    public bool RemoveRaidItemLimits { get; set; } = true;
+
+    [Setting(
+        "Larger storage cases",
+        "Increase space in selected stash cases and the key tool.",
+        Group = "Cases & slots",
         Data = "items"
     )]
     public bool BiggerHideoutContainers { get; set; } = true;
 
     [Setting(
-        "SICC case buff",
-        "SICC takes everything the documents case takes, plus the key tool. An end-game item you can't easily buy anyway.",
+        "More items fit in the SICC case",
+        "Adds items accepted by the documents case and the key tool without removing what already fits.",
+        Group = "Cases & slots",
         Data = "items"
     )]
     public bool SiccCaseBuff { get; set; } = true;
 
     [Setting(
-        "Small cases in special slots",
-        "Dogtag case, injector case, key tool, keycard holder and wallets fit the special slots."
+        "Allow small cases in special slots",
+        "Fit dogtag and injector cases, key tools, keycard holders and wallets in special slots.",
+        Group = "Cases & slots"
     )]
     public bool SmallCasesInSpecialSlots { get; set; } = true;
 
     [Setting(
-        "Unexamined items",
-        "Reverts BSG making almost every item examined by default.",
-        Data = "items"
-    )]
-    public bool UnexaminedItems { get; set; } = true;
-
-    [Setting("Examine time", "Examine time of every item.", Unit = "s", Min = 0)]
-    public double? ExamineTime { get; set; } = 0.2;
-
-    [Setting(
-        "No backpack restrictions",
-        "Backpacks take cases and secure containers. Never again an unlootable medcase in 314."
+        "Allow cases in backpacks",
+        "Backpacks can carry cases and secure containers. Backpack nesting limits are unchanged.",
+        Group = "Cases & slots"
     )]
     public bool RemoveBackpackRestrictions { get; set; } = true;
 
     [Setting(
-        "No discard limit",
-        "Disables the global anti-RMT discard limits, including items added by other mods; item templates are left unchanged."
+        "Ammo stack size",
+        "At 10×, ammo that normally stacks to 60 stacks to 600.",
+        Group = "Stacks",
+        Unit = "x",
+        Min = 1
     )]
-    public bool RemoveDiscardLimit { get; set; } = true;
-
-    [Setting("Ammo stacks", "Ammo stack sizes are multiplied by this.", Unit = "x", Min = 1)]
     public double AmmoStackMultiplier { get; set; } = 10;
 
     [Setting(
-        "Bigger money stacks",
-        "Roubles stack to 1M, euros and dollars to 100k, GP coins to 100.",
+        "Larger currency stacks",
+        "With the shipped sizes, one stack holds 1 million roubles, 100,000 dollars or euros, or 100 GP coins.",
+        Group = "Stacks",
         Data = "items"
     )]
     public bool CurrencyStacks { get; set; } = true;
 
-    [Setting("No raid item limits", "No limits on how many of an item you can take into a raid.")]
-    public bool RemoveRaidItemLimits { get; set; } = true;
-
     [Setting(
-        "Skill exp buffs",
-        "Optional; disabled by default. Vitality, Sniper, Surgery and MagDrills x10, WeaponTreatment x100."
-    )]
-    public bool SkillExpBuffs { get; set; }
-
-    [Setting(
-        "Bot ammo stack fix",
-        "Bosses spawned with a hidden container full of huge ammo stacks and were overweight; divides their secure-container ammo stack count by the ammo stack multiplier above."
+        "Reduce bots' oversized spare ammo stacks",
+        "Cuts the number of spare stacks bots carry in their hidden container so larger ammo stacks don't weigh them down.",
+        Group = "Stacks"
     )]
     public bool BotAmmoStackFix { get; set; } = true;
+
+    [Setting(
+        "Make items unknown until examined",
+        "Bring back item examination for most gear. Items you've already examined stay known.",
+        Group = "Examination",
+        Data = "items"
+    )]
+    public bool UnexaminedItems { get; set; } = true;
+
+    [Setting(
+        "Time to examine an item",
+        "How long it takes to identify an unknown item.",
+        Group = "Examination",
+        Unit = "s",
+        Min = 0
+    )]
+    public double? ExamineTime { get; set; } = 0.2;
+
+    [Setting(
+        "Faster leveling for selected skills",
+        "Vitality, Sniper Rifles, Surgery and Magazine Drills earn 10× XP. Weapon Maintenance earns 100×.",
+        Group = "Skills"
+    )]
+    public bool SkillExpBuffs { get; set; }
 }
 
 public sealed class RaidOptions
 {
-    [Setting("Raid changes enabled")]
+    [Setting("Enable raid changes", "Off keeps Softcore from changing raid lengths, train arrivals or extracts.")]
     public bool Enabled { get; set; } = true;
 
     [Setting(
-        "Raid time multiplier",
-        "Every map's raid time is multiplied by this and rounded to whole minutes, which is all the game takes: at 2, Factory 20 → 40 min, Customs 40 → 80, Streets 50 → 100. Scav raids too; SPT still drops scavs in late by its usual share of the raid. The average raid time on the map screen follows. Bot waves, boss spawn times and airdrops keep their vanilla times.",
+        "Raid length multiplier",
+        "At 2×, a 40-minute raid lasts 80 minutes. Works for PMC and Scav raids, uses each map's current time, and rounds to whole minutes.",
+        Group = "Raid length",
+        Featured = true,
+        Note = "Stock bot waves, bosses and airdrops keep their schedules. Bot Placement System (BPS) 2.1.0 uses the new raid length. For 2× raids, try doubling BPS's per-raid Scav respawn budget (nonWaveSpawnBotsLimitPerPlayer, e.g. 20 to 40), not its limit on Scavs alive at once. Leave stopSpawns alone to keep the same quiet period at the end. For fresh PMCs later, enable BPS's PMC waves and adjust secondsBetweenWaves if needed. Softcore does not edit BPS settings.",
         Unit = "x",
         Min = 0.1
     )]
     public double RaidTimeMultiplier { get; set; } = 2;
 
     [Setting(
-        "Trains follow the raid time",
-        "The arrival window of the Reserve and Lighthouse trains is stretched like the raid time, so the train comes at the same point of the longer raid; how long it waits at the platform stays. A train that could no longer leave before the raid ends arrives early enough to."
+        "Match train arrivals to raid length",
+        "Move Reserve and Lighthouse train arrivals to the same point in the raid, or earlier if needed to depart in time. Platform wait time stays the same. At 1×, there is no change.",
+        Group = "Raid length"
     )]
     public bool ScaleTrainSchedule { get; set; } = true;
 
     [Setting(
-        "Paid co-op extracts",
-        "Co-op extracts no longer need a PMC and a scav together: pay at them like at a car extract and their countdown starts. The payment, money or an item, per map if you like, is in the raid data. SPT still counts them as co-op extracts, so a PMC using one still gets Fence standing and Fence's gift.",
+        "Pay to use co-op extracts alone",
+        "Pay like at a car extract instead of finding a PMC or Scav partner. Default: one Physical Bitcoin. PMCs still get Fence reputation and a gift.",
+        Group = "Extracts",
+        Featured = true,
+        Note = "Fence reputation and Charisma can change the price. Very low Fence reputation can make payment impossible with a non-stackable item. You can set a different item or a cash price for each map.",
         Data = "raid"
     )]
     public bool PaidCoopExtracts { get; set; } = true;
 
     [Setting(
-        "Car extract time",
-        "Countdown of car extracts after paying. Vanilla: 60 s.",
+        "Car extract countdown",
+        "How long the car waits after payment. Stock car extracts usually wait 60 seconds.",
+        Group = "Extracts",
         Unit = "s",
         Min = 1
     )]
     public double? CarExtractTime { get; set; } = 10;
 
     [Setting(
-        "Co-op extract time",
-        "Countdown of co-op extracts, paid or not. Vanilla: 8 s, Factory Gate on Woods 20 s.",
+        "Co-op extract countdown",
+        "Time until extraction after paying or meeting the normal co-op requirement. Stock co-op exits usually take 8 seconds; Factory Gate on Woods takes 20.",
+        Group = "Extracts",
         Unit = "s",
         Min = 1
     )]
     public double? CoopExtractTime { get; set; }
 
     [Setting(
-        "Other extract time",
-        "Time to stand in every other extract: PMC, scav and secret ones. Trains keep theirs. Vanilla: mostly 8 or 10 s, secret extracts 15 s.",
+        "Other extract countdowns",
+        "Time to stand in other PMC, Scav or secret extracts. Does not change trains.",
+        Group = "Extracts",
         Unit = "s",
         Min = 1
     )]

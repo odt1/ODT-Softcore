@@ -7,7 +7,7 @@
     <MudStack Spacing="0">
         <MudText Typo="Typo.h4">Softcore @ModInfo.Version</MudText>
         <MudText Typo="Typo.body2" Style="color:var(--mud-palette-text-secondary)">
-            A survival RPG rebalance: economy, crafting, hideout and progression. Pick a section to change how it plays.
+            Choose which changes you want in your game. Each settings section can be turned off independently.
         </MudText>
     </MudStack>
     <MudStack Row="true" Spacing="2">
@@ -27,6 +27,11 @@
     </MudStack>
 </MudStack>
 
+<MudAlert Severity="Severity.Info" Variant="Variant.Outlined" Class="mb-4">
+    <strong>Start here:</strong> Check <MudLink Href="/softcore/settings/Flea">Flea market</MudLink>, <MudLink Href="/softcore/settings/Raid">Raids</MudLink>, <MudLink Href="/softcore/settings/Progression">Progression</MudLink> and <MudLink Href="/softcore/settings/Hideout">Hideout</MudLink> for the biggest changes. A new profile gets the intended starting stash and pouch; existing profiles keep their gear and upgrades. Back up your profile before changing mods.
+    <div class="mt-1">After editing, click <strong>Review &amp; save</strong> in the top bar and save. Restart the server and game to apply the changes. Check the startup report if something didn't apply.</div>
+</MudAlert>
+
 <MudText Typo="Typo.overline">Settings</MudText>
 <MudGrid Spacing="3" Class="mb-6">
     @foreach (var section in SettingsCatalog.Sections)
@@ -43,7 +48,7 @@
                     </MudStack>
                     <MudText Typo="Typo.body2" Class="mt-2" Style="color:var(--mud-palette-text-secondary)">@section.Summary</MudText>
                     <MudText Typo="Typo.caption" Class="mt-2" Style="color:var(--mud-palette-text-secondary)">
-                        @section.Fields.Count settings@(changed > 0 ? $", {changed} not at the Softcore default" : "")
+                        @section.Fields.Count settings@(changed > 0 ? $", {changed} different from shipped settings" : "")
                     </MudText>
                 </MudCardContent>
             </MudCard>
@@ -73,10 +78,7 @@
     }
 </MudGrid>
 
-<MudAlert Severity="Severity.Info" Variant="Variant.Outlined" Dense="true">
-    Softcore changes the game database once, when the server starts. Saved changes apply after a server restart, and the game reads its data at launch, so restart it too.
-    Files: @Web.Files.Root.
-</MudAlert>
+<MudText Typo="Typo.caption">Settings files: @Web.Files.Root</MudText>
 
 @code {
     [Inject] private NavigationManager Navigation { get; set; } = default!;

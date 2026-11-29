@@ -30,7 +30,7 @@ Pay with stuff you've found in raid or crafted. The flea asks for random items a
 
 Softcore uses SPT 4.1's handbook-based price generation and fixes the old market snapshot getting added on top of those prices. Most items start at **1.5× handbook value**, with craft ingredients and some keys worth extra. Generated offers come in pristine condition and ordinary offers cost a bit extra, so there's still a reason to loot or make things yourself. Ammo boxes are priced for the rounds inside, and a Physical Bitcoin has a handbook value of **₽100,000**.
 
-Cash offers are set to **0%** by default. SPT can still fall back to cash if it can't find a suitable barter. Your own listings can sell if they meet the flea rules. You can set a small cash share yourself, stop your listings from selling, or move the flea unlock to **level 99** and leave trader offers and the handbook price changes in place.
+Cash offers are set to **0%** by default. SPT can still fall back to cash if it can't find a suitable barter. The shipped settings stop your own listings from selling. You can turn that off, set a small cash share, or keep the flea locked at **level 99** without removing trader offers or handbook price changes.
 
 ## Stash, secure containers and Collector
 
@@ -44,17 +44,17 @@ Bigger secure containers are a separate switch: waist pouch **4×2**, Alpha **3�
 
 ## Hideout and crafting
 
-Build and craft **100× faster**. Moonshine, purified water and the Cultist Circle run **10× faster** instead. The generator drinks fuel **10× faster**, too. A full metal tank lasts about two hours before bonuses, so check the gauge before you walk away. Softcore adjusts time-based Crafting XP for the shorter timers and lets you use the gym with severe muscle pain at 25% efficiency. Turn on **All cultist recipes repeatable** (off by default) to get every one-time Cultist Circle reward again and again.
+Build and craft **100× faster**. Moonshine, purified water and the Cultist Circle run **10× faster** instead. The generator drinks fuel **10× faster**, too. A full metal tank lasts about two hours before bonuses, so check the gauge before you walk away. Softcore adjusts time-based Crafting XP for the shorter timers and lets you use the gym with severe muscle pain at 25% efficiency. Turn on **Make all fixed rewards repeatable** (off by default) to get every one-time Cultist Circle reward again and again.
 
 The Bitcoin Farm gets a **2× base speed-up** and a much bigger boost from each extra GPU. On stock SPT 4.1.6, that's about **20 hours per coin with one GPU** or **47 minutes with 50**. With HideoutBackport's longer base time, it's about **42 hours** or **1 hour 38 minutes**. Empty the farm when it fills up. The usual three-coin cap still applies.
 
-**Crafting is off by default.** Turn it on for rebalanced costs and yields on dozens of recipes. An eTG-change craft makes two, the SOST craft gives you 150 rounds, and yes, toilet paper needed a nerf. The nine added crafts are Ophthalmoscope, CALOK-B, Adrenaline, 3-(b-TG), OLOLO, L1, Trimadol, Meldonin and Obdolbos. There you go. Your own little underground lab.
+**Crafting is on in the shipped settings.** It rebalances costs and yields on dozens of recipes. An eTG-change craft makes two, the SOST craft gives you 150 rounds, and yes, toilet paper needed a nerf. The nine added crafts are Ophthalmoscope, CALOK-B, Adrenaline, 3-(b-TG), OLOLO, L1, Trimadol, Meldonin and Obdolbos. There you go. Your own little underground lab.
 
-Running HideoutBackport? Softcore uses the backported recipes it finds, then applies its edits. It leaves the water bottle, emergency ration, Surv12 and UHF RFID reader recipes alone, and no longer adds its own copies of Zagustin, AHF1-M or Perfotoran. Crafts another mod adds later in startup, such as HideoutBackport's crafts for content-backport items, miss the speed-up and Softcore's edits unless you turn on **Recipes added later** in the Crafting section. The craft editor lists them either way. Finish any older Softcore crafts before replacing the mod: removed recipes already in progress may no longer be collectable.
+Running HideoutBackport? Softcore uses the backported recipes it finds, then applies its edits. It leaves the water bottle, emergency ration, Surv12 and UHF RFID reader recipes alone, and no longer adds its own copies of Zagustin, AHF1-M or Perfotoran. Crafts another mod adds later in startup, such as HideoutBackport's crafts for content-backport items, miss the speed-up and Softcore's edits unless **Include crafts added by other mods later** is on in Crafting (on in the shipped settings). The craft editor lists them either way. Finish any older Softcore crafts before replacing the mod: removed recipes already in progress may no longer be collectable.
 
 ## Scav Case
 
-**Off by default.** Enable the section for runs that are **10× faster** and a reward pool with less junk. **Better Rewards** cuts out cheap attachments you can already buy, along with boss, quest and broken items. **Rebalance** replaces the three cash runs with beer, vodka and whiskey. Moonshine and intel stay. To keep vanilla launches and just clean up the rewards, turn off **Rebalance** and set **Speed** to 1.
+**On in the shipped settings.** Runs are **10× faster**. **Filter unwanted rewards** cuts out cheap attachments you can already buy, along with boss, quest and broken items. **Replace cash runs with drinks** replaces the three cash runs with beer, vodka and whiskey. Moonshine and intel stay. To keep the original runs and just clean up the rewards, turn off the replacement runs and set **Scav Case speed** to 1.
 
 | Send the Scavs out with | Common | Rare | Superrare |
 |---|---:|---:|---:|
@@ -108,11 +108,11 @@ I save Prapor for the kit I want back. Therapist is cheap enough for the throwaw
 
 ## Change what you like
 
-Open [Softcore on the SPT server's web page](https://127.0.0.1:6969/softcore) while the server is running. Use your server's admin login if prompted. Every section has its own switch. You can keep the stash and trader changes, for example, and leave the flea alone by turning off **Flea** and its matching price changes in **Economy**.
+Open [Softcore on the SPT server's web page](https://127.0.0.1:6969/softcore) while the server is running. Use your server's admin login if prompted. The configurator explains each setting and what to watch out for. Every section has its own switch. You can keep the stash and trader changes, for example, and leave the flea alone by turning off **Flea** and its matching price changes in **Economy**.
 
 Search for a setting by name, filter for settings you've changed from the defaults, or open **Balance data** to edit prices, lists and recipes. Item pickers use in-game names, so you don't have to look up an ID for every can of beans. The craft editor shows the recipe Softcore started with, your edits and what the server is running. With a backport installed, that starting recipe may already be different from stock SPT. The cultist recipe editor does the same for the Cultist Circle's direct rewards, the fixed rewards for sacrificing exactly the right items: change, remove or add them, and see which one-time rewards your profiles have already received.
 
-Click the **unsaved changes** counter at the top to review, save or discard your edits. You can move between pages without losing your draft. **Restart the server and the game after saving.** If something didn't take, check the [startup report](https://127.0.0.1:6969/softcore/report) before changing the numbers again. It shows what ran and what got skipped or failed.
+Click **Review & save** at the top to review, save or discard your edits. You can move between pages without losing your draft. **Restart the server and the game after saving.** If something didn't take, check the [startup report](https://127.0.0.1:6969/softcore/report) before changing the numbers again. It shows what ran and what got skipped or failed.
 
 Prefer a text editor? Use `config.jsonc` and `data/` in `SPT_Runtime/user/mods/ODT-Softcore/`. `config.jsonc` has comments for each setting and every section has an `Enabled` switch. If that file is invalid, Softcore leaves it alone and tells you what's wrong in the server log.
 

@@ -26,7 +26,9 @@ public sealed class SettingField
         Path = string.Join('.', chain.Select(property => property.Name));
         Name = chain[^1].Name;
         Section = section;
-        Group = group;
+        Group = group ?? setting?.Group;
+        Featured = setting?.Featured ?? false;
+        Note = setting?.Note;
         Label = setting?.Label ?? SettingsCatalog.Humanize(Name);
         Help = setting?.Help;
         Unit = setting?.Unit;
@@ -49,11 +51,13 @@ public sealed class SettingField
     public string Name { get; }
     public string Section { get; }
 
-    /// <summary>Label of the nested object the setting belongs to ("Prapor"), or null.</summary>
+    /// <summary>Configurator heading, including nested option groups such as Prapor.</summary>
     public string? Group { get; }
 
     public string Label { get; }
     public string? Help { get; }
+    public string? Note { get; }
+    public bool Featured { get; }
     public string? Unit { get; }
     public double? Min { get; }
     public double? Max { get; }
@@ -92,13 +96,13 @@ public sealed class SettingField
 
     public bool Differs(SoftcoreConfig a, SoftcoreConfig b) => !Equals(Get(a), Get(b));
 
-    /// <summary>The value as people read it: On/Off, "vanilla" for null, numbers with their unit.</summary>
+    /// <summary>The value as people read it: On/Off, "Use game value" for null, numbers with their unit.</summary>
     public string Format(object? value)
     {
-        var unit = Unit is null ? "" : Unit is "%" or "x" ? Unit : $" {Unit}";
+        var unit = Unit is null ? "" : Unit == "x" ? "×" : Unit == "%" ? "%" : $" {Unit}";
         return value switch
         {
-            null => "vanilla",
+            null => "Use game value",
             bool on => on ? "On" : "Off",
             IntRange range => $"{range.Min} to {range.Max}{unit}",
             IFormattable number => number.ToString(null, CultureInfo.InvariantCulture) + unit,
@@ -106,7 +110,7 @@ public sealed class SettingField
         };
     }
 
-    internal string SearchText => $"{Path} {Label} {Group} {Help}";
+    internal string SearchText => $"{Path} {Label} {Group} {Help} {Note}";
 
     private static SettingKind KindOf(Type type) =>
         type == typeof(bool) ? SettingKind.Bool
@@ -128,6 +132,9 @@ public sealed class SettingSection
     public required IReadOnlyList<SettingField> Fields { get; init; }
 
     public SettingField EnabledField => Fields.First(candidate => candidate.IsSectionSwitch);
+
+    public IEnumerable<IGrouping<string?, SettingField>> Groups(IEnumerable<SettingField> fields) =>
+        fields.GroupBy(field => field.Group);
 }
 
 /// <summary>

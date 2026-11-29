@@ -12,7 +12,8 @@ else
         <MudStack Spacing="0">
             <MudText Typo="Typo.h4">@File.Title</MudText>
             <MudText Typo="Typo.body2" Style="color:var(--mud-palette-text-secondary)">
-                @File.RelativePath. Items, classes and traders are stored by their SPT constant names, so the file stays readable; use the Note fields for comments.
+                @Description(File.Key) Changes only apply if the matching settings are on. Save and restart the server and game.
+                <MudLink Href="@SettingsPage(File.Key)">Go to related settings</MudLink>
             </MudText>
         </MudStack>
         <MudButton Variant="Variant.Outlined" Size="Size.Small" StartIcon="@Icons.Material.Filled.Undo" Disabled="@(!File.IsDirty)"
@@ -29,4 +30,22 @@ else
     private DraftFile? File => Session.File(Key) is { } file && file.Key is not ("config" or "crafts" or "recipes") ? file : null;
 
     private object Value => File!.Draft;
+
+    private static string Description(string key) => key switch
+    {
+        "prices" => "Change the game's reference values for specific items.",
+        "flea" => "Choose what can be listed on the flea and what sellers can ask for in barters.",
+        "traders" => "Edit trader payouts, buying categories, Fence's stock and specific trades.",
+        "scavcase" => "Edit payments, timers and possible rewards for each Scav Case run.",
+        "items" => "Edit case sizes, stacks, pockets and item exceptions. Stash and secure container sizes are controlled under Progression.",
+        "raid" => "Set one payment for all maps, or add individual map overrides. Each map can have only one entry.",
+        _ => "Edit Softcore balance data.",
+    };
+
+    private static string SettingsPage(string key) => "/softcore/settings/" + (key switch
+    {
+        "prices" => "Economy",
+        "items" => "Miscellaneous",
+        _ => key,
+    });
 }

@@ -8,11 +8,21 @@
             <MudStack Spacing="0">
                 <MudText Typo="Typo.h4">New recipes</MudText>
                 <MudText Typo="Typo.body2" Style="color:var(--mud-palette-text-secondary)">
-                    @SoftcoreFiles.RecipesFile. Group "containers" belongs to Progression → Progressive secure containers and gets the Hideout craft speed-up; other groups belong to Crafting → New recipes and keep the time written here.
+                    Add a craft to any hideout station. The group <code>containers</code> (exact spelling) uses <MudLink Href="/softcore/settings/Progression">Earn secure containers through crafts</MudLink> and follows Hideout craft speed. Every other group uses <MudLink Href="/softcore/settings/Crafting">Add new ordinary crafts</MudLink> and uses the time you enter.
                 </MudText>
             </MudStack>
             <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" OnClick="AddRecipe" Style="white-space:nowrap; flex-shrink:0">New recipe</MudButton>
         </MudStack>
+
+        <MudAlert Severity="Severity.Info" Dense="true">Finish any craft already in progress before removing or disabling its recipe. You may not be able to collect the result if the recipe is gone.</MudAlert>
+        @if (!OrdinaryCraftsEnabled || !ContainerCraftsEnabled)
+        {
+            <MudAlert Severity="Severity.Warning" Dense="true">
+                @(!OrdinaryCraftsEnabled && !ContainerCraftsEnabled ? "Neither ordinary nor secure container recipes are enabled with these settings."
+                    : !OrdinaryCraftsEnabled ? "Ordinary recipes won't be added with these settings. Check Crafting."
+                    : "Secure container recipes won't be added with these settings. Check Progression.")
+            </MudAlert>
+        }
 
         <MudGrid Spacing="3">
             <MudItem xs="12" lg="6">
@@ -91,6 +101,12 @@
 
 @code {
     private readonly string[] _areas = Enum.GetNames<HideoutAreas>().Where(name => name != nameof(HideoutAreas.NotSet)).ToArray();
+
+    private bool OrdinaryCraftsEnabled => Enabled("Crafting.NewRecipes");
+    private bool ContainerCraftsEnabled => Enabled("Progression.ProgressiveSecureContainers");
+
+    private bool Enabled(string path) => SettingsCatalog.Field(path) is { } field
+        && field.Get(Session.Config.Value) is true && SettingsCatalog.IsActive(field, Session.Config.Value);
 
     private NewRecipe? _selected;
     private IReadOnlyList<string> _previewWarnings = [];

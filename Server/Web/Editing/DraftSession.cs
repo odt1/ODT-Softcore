@@ -222,7 +222,7 @@ public sealed class DraftSession
             state.ScavCase
         );
         Items = Data("items", "Item data", SoftcoreFiles.ItemsFile, null, state.Items);
-        Raid = Data("raid", "Raid data", SoftcoreFiles.RaidFile, null, state.Raid);
+        Raid = Data("raid", "Co-op extract payments", SoftcoreFiles.RaidFile, null, state.Raid);
         Files = [Config, Crafts, Recipes, Cultist, Prices, Flea, Traders, ScavCase, Items, Raid];
 
         DraftFile<T> Data<T>(string key, string title, string path, string? page, T running)
@@ -256,7 +256,19 @@ public sealed class DraftSession
     /// <summary>Problems found while reading the files for the editor.</summary>
     public List<string> LoadWarnings { get; } = [];
 
-    public static SoftcoreConfig Defaults { get; } = new();
+    /// <summary>The shipped preset, not the C# fallbacks used to read missing keys.</summary>
+    public static SoftcoreConfig Defaults { get; } = ReadShippedDefaults();
+
+    private static SoftcoreConfig ReadShippedDefaults()
+    {
+        using var stream = typeof(DraftSession).Assembly.GetManifestResourceStream("Softcore.ShippedConfig")
+            ?? throw new InvalidOperationException("Missing Softcore.ShippedConfig resource.");
+        return JsonSerializer.Deserialize<SoftcoreConfig>(stream, new JsonSerializerOptions
+        {
+            ReadCommentHandling = JsonCommentHandling.Skip,
+            AllowTrailingCommas = true,
+        }) ?? throw new JsonException("The shipped settings must not be empty.");
+    }
 
     public DraftFile? File(string? key) =>
         Files.FirstOrDefault(file =>

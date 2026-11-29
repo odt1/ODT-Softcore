@@ -21,6 +21,15 @@ public sealed class SettingAttribute(string label, string? help = null) : Attrib
     public string Label { get; } = label;
     public string? Help { get; } = help;
 
+    /// <summary>Heading for related settings in the configurator.</summary>
+    public string? Group { get; set; }
+
+    /// <summary>Visually flags a setting that changes a major game rule.</summary>
+    public bool Featured { get; set; }
+
+    /// <summary>Important usage or compatibility guidance displayed below the help text.</summary>
+    public string? Note { get; set; }
+
     /// <summary>Shown next to the value ("x", "%", "s").</summary>
     public string? Unit { get; set; }
 

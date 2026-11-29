@@ -10,7 +10,7 @@
         <MudStack Spacing="0">
             <MudText Typo="Typo.h4">Cultist recipes</MudText>
             <MudText Typo="Typo.body2" Style="color:var(--mud-palette-text-secondary)">
-                @SoftcoreFiles.CultistFile, used by Hideout → Cultist recipes. A direct reward is the fixed reward for sacrificing exactly the listed items: everything in the circle counts, including what's in or on a sacrificed item, and a stack counts as one item. Any other sacrifice is a normal ritual with random rewards. Times here are before Hideout → Cultist circle speed.
+                Set fixed rewards for sacrificing the exact items listed. Order doesn't matter, but contents and attachments count, and a stack counts as one item. An unmatched sacrifice gives random rewards. Times are before the <MudLink Href="/softcore/settings/Hideout">Cultist Circle speed</MudLink> adjustment.
             </MudText>
         </MudStack>
         <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" OnClick="AddRecipe" Style="white-space:nowrap; flex-shrink:0">New recipe</MudButton>
@@ -22,7 +22,7 @@
     }
     @if (AllRepeatable)
     {
-        <MudAlert Severity="Severity.Info" Dense="true">Hideout → All cultist recipes repeatable is on: in game every recipe is repeatable, whatever its own setting here.</MudAlert>
+        <MudAlert Severity="Severity.Info" Dense="true">Make all fixed rewards repeatable is on in Hideout. It overrides the individual repeat settings on this page.</MudAlert>
     }
 
     <MudGrid Spacing="3">
@@ -110,7 +110,7 @@
                             <MudItem xs="12" md="4">@RecipeCard("Running server", RunningOf(row), [], false, "not in the running server")</MudItem>
                         </MudGrid>
                         <MudText Typo="Typo.caption" Style="color:var(--mud-palette-text-secondary)">
-                            "As found" is the list when Softcore started, including other mods' changes. "With your edits" gives base times and what Cultist circle speed makes of them; "Running server" is what sacrifices get now.
+                            "As found" can include other mods' changes. The preview shows the base and adjusted times. The running rewards won't change until you save and restart.
                         </MudText>
                     </MudPaper>
 
@@ -139,7 +139,7 @@
                                     <MudText Typo="Typo.body2">@SoftcoreWeb.FormatTime(TimeOf(row))@InGame(TimeOf(row))</MudText>
                                     <MudSwitch T="bool" Label="Repeatable" Value="@RepeatableOf(row)" ValueChanged="@(value => EditEntry((_, entry) => entry.Repeatable = value))" Color="Color.Primary" />
                                 </MudStack>
-                                <MudText Typo="Typo.caption" Style="color:var(--mud-palette-text-secondary)">A one-time reward is given once per profile; after that, these items give the sacrifice's repeatable rewards, or a normal ritual if it has none.</MudText>
+                                <MudText Typo="Typo.caption" Style="color:var(--mud-palette-text-secondary)">One-time claims are tracked per profile and set of sacrificed items. Editing a reward or making it repeatable does not erase claim history.</MudText>
                                 <MudTextField T="string" Label="Note" Value="@row.Entry?.Note" ValueChanged="@(value => EditEntry((_, entry) => entry.Note = string.IsNullOrWhiteSpace(value) ? null : value))" Lines="2" Variant="Variant.Outlined" Margin="Margin.Dense" />
                             }
 
@@ -254,7 +254,7 @@
             var config = Session.Config.Value;
             return !config.General.Enabled ? "Softcore is off, so none of these edits apply."
                 : !config.Hideout.Enabled ? "The Hideout section is off, so these edits don't apply."
-                : !config.Hideout.CultistRecipes ? "Hideout → Cultist recipes is off, so these edits don't apply."
+                : !config.Hideout.CultistRecipes ? "Use custom Cultist Circle rewards is off in Hideout, so these edits don't apply."
                 : null;
         }
     }
