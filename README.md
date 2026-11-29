@@ -1,6 +1,6 @@
 # Softcore: Proper Singleplayer Experience for SPT
 
-Fun, Fair and Rewarding flea market, economy, crafting, and hideout vital overhaul mod for definitive single-player RPG experience and progression. Variety of SP-focused and anti-MMO quality of life tweaks included. Actually not so softcore at all.
+Fun, Fair and Rewarding flea market, economy, crafting, and hideout vital **overhaul** mod for definitive single-player RPG experience and progression. Variety of SP-focused and anti-MMO quality of life tweaks included.
 
 The mission of this overhaul mod is to make SPT *feel* like a proper single-player survival-RPG game with as little changes as possible, removing MMO annoyances and cheap flea market abuses, while saving overall tone and vibe, offering fun, thought out, fair and balanced progression and economy experience.
 
@@ -12,17 +12,21 @@ But most important of all, it offers fresh, engaging and fun singleplayer Tushon
 
 *New profile highly recommended.*
 
+Actually the name is a joke, it's *not-so-softcore* at all.
+
 ## Softcore 4.0.0 · Built for SPT 4.1.6 · Server mod only
 
 ## Installation
 
 1. Close the game and stop the SPT server. Back up `SPT_Runtime/user/profiles/` if you're keeping an existing save.
 2. Extract the release ZIP into your SPT folder, next to `EscapeFromTarkov.exe`. You should end up with `SPT_Runtime/user/mods/ODT-Softcore/`. If you're replacing an older Softcore install, back up its settings and use the files from this release as your starting point.
-3. Start the server. Open [Softcore configurator in your browser](https://127.0.0.1:6969/softcore) to pick your settings before you launch the game. Save any changes and ***restart the server*** first.
+3. Start the server. Open the **[Softcore configurator in your browser](https://127.0.0.1:6969/softcore)** to pick your settings before you launch the game. Save any changes and ***restart the server*** first.
 
 **A new profile is recommended.** The level 1 stash and waist pouch are starting gear rules. They won't take away the stash upgrades or secure container you already have. You can still use the other features on an existing save.
 
-## Flea market and economy
+## Features:
+
+### Flea market and economy
 
 The flea opens at **level 5**. It's a "pacifist" market: mostly meds, barter goods, food and info items, with a few exceptions for crafting and barter ingredients, quest gear, headsets and keys. Random-spawn quest keys and marked keys have their own lists, now including the Corpse room and Rusted bloody keys as marked keys. BSG's bans still apply to generated listings unless Softcore explicitly opens the item. Trader offers are separate.
 
@@ -32,7 +36,7 @@ Softcore uses SPT 4.1's handbook-based price generation and fixes the old market
 
 Cash offers are set to **0%** by default. SPT can still fall back to cash if it can't find a suitable barter. The shipped settings stop your own listings from selling. You can turn that off, set a small cash share, or keep the flea locked at **level 99** without removing trader offers or handbook price changes.
 
-## Stash, secure containers and Collector
+### Stash, secure containers and Collector
 
 Start at **stash level 1 and with a waist pouch**, whatever edition you picked. The stash sizes go up to **50 / 100 / 150 / 200 / 250 rows** across the supported stash sizes. Upgrade cash costs are divided by 10, and upgrades ask for one less trader loyalty level where applicable. You still need the parts.
 
@@ -42,7 +46,7 @@ Bigger secure containers are a separate switch: waist pouch **4×2**, Alpha **3�
 
 **Collector opens at level 10** without the long list of prerequisite quests. You still need the usual hand-ins, plus two extra endgame items. I'm leaving those a surprise.
 
-## Hideout and crafting
+### Hideout and crafting
 
 Build and craft **100× faster**. Moonshine, purified water and the Cultist Circle run **10× faster** instead. The generator drinks fuel **10× faster**, too. A full metal tank lasts about two hours before bonuses, so check the gauge before you walk away. Softcore adjusts time-based Crafting XP for the shorter timers and lets you use the gym with severe muscle pain at 25% efficiency. Turn on **Make all fixed rewards repeatable** (off by default) to get every one-time Cultist Circle reward again and again.
 
@@ -52,7 +56,7 @@ The Bitcoin Farm gets a **2× base speed-up** and a much bigger boost from each 
 
 Running HideoutBackport? Softcore uses the backported recipes it finds, then applies its edits. It leaves the water bottle, emergency ration, Surv12 and UHF RFID reader recipes alone, and no longer adds its own copies of Zagustin, AHF1-M or Perfotoran. Crafts another mod adds later in startup, such as HideoutBackport's crafts for content-backport items, miss the speed-up and Softcore's edits unless **Include crafts added by other mods later** is on in Crafting (on in the shipped settings). The craft editor lists them either way. Finish any older Softcore crafts before replacing the mod: removed recipes already in progress may no longer be collectable.
 
-## Scav Case
+### Scav Case
 
 **On in the shipped settings.** Runs are **10× faster**. **Filter unwanted rewards** cuts out cheap attachments you can already buy, along with boss, quest and broken items. **Replace cash runs with drinks** replaces the three cash runs with beer, vodka and whiskey. Moonshine and intel stay. To keep the original runs and just clean up the rewards, turn off the replacement runs and set **Scav Case speed** to 1.
 
@@ -66,7 +70,7 @@ Running HideoutBackport? Softcore uses the backported recipes it finds, then app
 
 Common goes up to **₽20,000** in handbook value, rare runs from **₽20,001 to ₽60,000**, and superrare from **₽60,001 to ₽1.2 million**. Send beer for a quick haul, whiskey for a couple of shots at the rare pool, or moonshine if you fancy a gamble. Intel gives you a guaranteed superrare roll. I'd sooner bring the booze home from a raid or make it in the hideout than pay flea prices for it.
 
-## Traders and insurance
+### Traders and insurance
 
 Traders pay better, and each loyalty level adds **5 percentage points** to the handbook payout for the traders Softcore rebalances. Therapist gets pickier about barter junk and takes medical supplies and household goods. Try Ragman with valuables or Skier with info items. Fence stocks pacifist goods and drops the weapon and gear presets. At **6 Scav karma**, Fence's discount stock costs close to what a max-loyalty Therapist would pay you for it.
 
@@ -88,7 +92,7 @@ If the saved total is **already in euros**, stop the server and back up `SPT_Run
 
 I save Prapor for the kit I want back. Therapist is cheap enough for the throwaway quest loadout. New returns are due as soon as the raid ends and delivered on the next check, normally within **10 seconds**, unless you've set a server return-time override. The mail waits **30 days**, and by default half of surviving items skip the attachment-theft roll. **Labs and Labyrinth still have no insurance.**
 
-## Raids
+### Raids
 
 - Raids last **twice as long**: Factory 40 minutes, Customs 80, Streets 100. A map mod's own raid time is doubled too, so FumsCustoms' 35-minute Customs runs 70. The Reserve and Lighthouse trains come at the same point of the longer raid, and SPT still drops scavs in late by its usual share.
 - **Co-op extracts take a bitcoin instead of a friendly scav.** Hand over **1 Physical bitcoin** like the money at a car extract and the countdown starts. It pays for what a PMC still gets for using one, as in SPT: Fence standing and his gift. With bad Fence standing (level −3 and below) the price doubles, and a single bitcoin can't pay it unless Charisma brings it back down. Set another price per map, in money or any item, in the raid data.
@@ -97,7 +101,7 @@ I save Prapor for the kit I want back. Therapist is cheap enough for the throwaw
 
 **Using Bot Placement System (BPS)?** Softcore sets raid lengths before BPS 2.1.0 builds its spawn schedules, so its Scav respawn window follows the longer raid from the first run. In BPS's settings, consider scaling `scavConfig.waves.nonWaveSpawnBotsLimitPerPlayer` by your raid multiplier: if you started at **20**, try **40** for **2×** raids. This raises the per-raid respawn budget, not the number of Scavs allowed alive at once. Leave `stopSpawns` alone to keep the same quiet period before raid end. If you want fresh PMCs later in the raid, optionally enable `pmcConfig.waves.enable` and increase `secondsBetweenWaves` if the waves feel too frequent. Save and restart the server and game. Softcore does not change BPS's settings for you.
 
-## The little stuff
+### The little stuff
 
 - Bigger medicine, food, magazine, item and weapon cases. The key tool gets **5×5**. SICC takes what the Docs case takes, plus its usual extras and the key tool.
 - Dogtag and injector cases, key tools, keycard holders and wallets fit in special slots. Backpacks that used to refuse cases can carry them. Remember that medicine case in 314 you couldn't pick up?
