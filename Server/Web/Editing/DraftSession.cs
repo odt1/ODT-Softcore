@@ -200,6 +200,17 @@ public sealed class DraftSession
             "/softcore/recipes",
             state.Recipes
         );
+        Cultist = new DraftFile<CultistData>(
+            "cultist",
+            "Cultist recipes",
+            SoftcoreFiles.CultistFile,
+            "/softcore/cultist",
+            files,
+            state.Cultist,
+            (saved, draft) =>
+                CultistDiff.Changes("Cultist recipes", saved, draft, files.JsonOptions, web),
+            LoadWarnings
+        );
         Prices = Data("prices", "Handbook prices", SoftcoreFiles.PricesFile, null, state.Prices);
         Flea = Data("flea", "Flea lists", SoftcoreFiles.FleaFile, null, state.Flea);
         Traders = Data("traders", "Trader data", SoftcoreFiles.TradersFile, null, state.Traders);
@@ -211,7 +222,7 @@ public sealed class DraftSession
             state.ScavCase
         );
         Items = Data("items", "Item data", SoftcoreFiles.ItemsFile, null, state.Items);
-        Files = [Config, Crafts, Recipes, Prices, Flea, Traders, ScavCase, Items];
+        Files = [Config, Crafts, Recipes, Cultist, Prices, Flea, Traders, ScavCase, Items];
 
         DraftFile<T> Data<T>(string key, string title, string path, string? page, T running)
             where T : class, new() =>
@@ -230,6 +241,7 @@ public sealed class DraftSession
     public DraftFile<SoftcoreConfig> Config { get; }
     public DraftFile<CraftData> Crafts { get; }
     public DraftFile<RecipeData> Recipes { get; }
+    public DraftFile<CultistData> Cultist { get; }
     public DraftFile<PriceData> Prices { get; }
     public DraftFile<FleaData> Flea { get; }
     public DraftFile<TraderData> Traders { get; }

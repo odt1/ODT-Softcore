@@ -75,7 +75,7 @@
 
 <MudAlert Severity="Severity.Info" Variant="Variant.Outlined" Dense="true">
     Softcore changes the game database once, when the server starts. Saved changes apply after a server restart, and the game reads its data at launch, so restart it too.
-    Files: @Web.Files.Root@(Web.Files.IsDevLink ? " (dev link to the project folder)" : "").
+    Files: @Web.Files.Root.
 </MudAlert>
 
 @code {
@@ -88,6 +88,7 @@
         {
             "crafts" => $"{Session.Crafts.Value.Crafts.Count} vanilla recipes changed",
             "recipes" => $"{Session.Recipes.Value.Recipes.Count(recipe => !recipe.Disabled)} recipes added ({Session.Recipes.Value.Recipes.Count(recipe => recipe.Group == "containers")} secure containers)",
+            "cultist" => CultistSummary(),
             "prices" => $"{Session.Prices.Value.HandbookPrices.Count} handbook prices",
             "flea" => $"{Session.Flea.Value.ListingCategories.Count} categories, {Session.Flea.Value.AllowListed.Count} allow-listed items, {Session.Flea.Value.BarterRequestClasses.Count} barter classes",
             "traders" => $"{Session.Traders.Value.SellPrices.TraderBonus.Count} sell price bonuses, {Session.Traders.Value.Barters.Count} barter edits",
@@ -95,4 +96,12 @@
             "items" => $"{Session.Items.Value.Grids.SecureContainers.Count + Session.Items.Value.Grids.HideoutContainers.Count + Session.Items.Value.Grids.Stashes.Count} grid sizes, {Session.Items.Value.StackSizes.Count} stack sizes",
             _ => "",
         };
+
+    private string CultistSummary()
+    {
+        var recipes = Session.Cultist.Value.Recipes;
+        var added = recipes.Count(recipe => recipe.Original is null);
+        var removed = recipes.Count(recipe => recipe.Original is not null && recipe.Remove is true);
+        return $"{recipes.Count - added - removed} direct rewards changed, {removed} removed, {added} added";
+    }
 }

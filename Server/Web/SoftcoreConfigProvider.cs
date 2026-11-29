@@ -39,6 +39,12 @@ public sealed class SoftcoreConfigProvider(
             state.Recipes,
             SoftcoreFiles.RecipesFile
         );
+        yield return Register(
+            "cultist",
+            "Softcore: cultist recipes",
+            state.Cultist,
+            SoftcoreFiles.CultistFile
+        );
         yield return Register("flea", "Softcore: flea lists", state.Flea, SoftcoreFiles.FleaFile);
         yield return Register(
             "traders",

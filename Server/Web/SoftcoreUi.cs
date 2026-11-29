@@ -61,6 +61,7 @@ public static class SoftcoreUi
         {
             "crafts" => Icons.Material.Filled.Build,
             "recipes" => Icons.Material.Filled.PlaylistAdd,
+            "cultist" => Icons.Material.Filled.LocalFireDepartment,
             "prices" => Icons.Material.Filled.PriceChange,
             "flea" => Icons.Material.Filled.Storefront,
             "traders" => Icons.Material.Filled.Handshake,

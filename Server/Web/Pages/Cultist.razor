@@ -1,0 +1,608 @@
+@page "/softcore/cultist"
+@inherits SessionPage
+@using Softcore.Modules
+@using SPTarkov.Server.Core.Models.Spt.Config
+
+<PageTitle>Softcore: cultist recipes</PageTitle>
+
+<MudStack Spacing="3">
+    <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween">
+        <MudStack Spacing="0">
+            <MudText Typo="Typo.h4">Cultist recipes</MudText>
+            <MudText Typo="Typo.body2" Style="color:var(--mud-palette-text-secondary)">
+                @SoftcoreFiles.CultistFile, used by Hideout → Cultist recipes. A direct reward is the fixed reward for sacrificing exactly the listed items: everything in the circle counts, including what's in or on a sacrificed item, and a stack counts as one item. Any other sacrifice is a normal ritual with random rewards. Times here are before Hideout → Cultist circle speed.
+            </MudText>
+        </MudStack>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" OnClick="AddRecipe" Style="white-space:nowrap; flex-shrink:0">New recipe</MudButton>
+    </MudStack>
+
+    @if (Inactive is { } inactive)
+    {
+        <MudAlert Severity="Severity.Warning" Dense="true">@inactive</MudAlert>
+    }
+    @if (AllRepeatable)
+    {
+        <MudAlert Severity="Severity.Info" Dense="true">Hideout → All cultist recipes repeatable is on: in game every recipe is repeatable, whatever its own setting here.</MudAlert>
+    }
+
+    <MudGrid Spacing="3">
+        <MudItem xs="12" lg="6">
+            <MudPaper Class="pa-3" Outlined="true">
+                <MudStack Row="true" Spacing="2" AlignItems="AlignItems.Center">
+                    <MudTextField T="string" @bind-Value="_filter" Immediate="true" Label="Search sacrifice or reward" Variant="Variant.Outlined" Margin="Margin.Dense" />
+                    <MudSwitch T="bool" @bind-Value="_changedOnly" Label="Changed only" Color="Color.Primary" />
+                    <MudSwitch T="bool" @bind-Value="_oneTimeOnly" Label="One-time only" Color="Color.Primary" />
+                </MudStack>
+                <MudTable T="CultistRow" Items="@Visible" Dense="true" Hover="true" FixedHeader="true" Height="70vh" RowsPerPage="500"
+                          OnRowClick="@(args => Select(args.Item))" RowClassFunc="@((row, _) => row == Selected ? "mud-selected-item" : "")" Style="cursor:pointer">
+                    <HeaderContent>
+                        <MudTh>Sacrifice</MudTh>
+                        <MudTh>Reward</MudTh>
+                        <MudTh>Time</MudTh>
+                        <MudTh></MudTh>
+                    </HeaderContent>
+                    <RowTemplate>
+                        <MudTd Style="@(context.Result is null ? "text-decoration:line-through; opacity:.6" : null)">@CultistDiff.Items(SacrificeOf(context), Web)</MudTd>
+                        <MudTd Style="@(context.Result is null ? "text-decoration:line-through; opacity:.6" : null)">@CultistDiff.Items(RewardOf(context), Web)</MudTd>
+                        <MudTd Style="white-space:nowrap">@SoftcoreWeb.FormatTime(TimeOf(context))</MudTd>
+                        <MudTd Style="white-space:nowrap">
+                            @if (!RepeatableOf(context))
+                            {
+                                <MudChip T="string" Size="Size.Small" Variant="Variant.Text" title="Given once per profile and sacrifice">one-time</MudChip>
+                            }
+                            @if (Alternatives(context) > 1)
+                            {
+                                <MudChip T="string" Size="Size.Small" Variant="Variant.Text" title="Direct rewards with the same sacrifice; the circle picks one">1 of @Alternatives(context)</MudChip>
+                            }
+                            @if (ClaimedBy(context) is { Count: > 0 } names)
+                            {
+                                <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" Color="Color.Info" title="@($"One-time reward of this sacrifice received by {string.Join(", ", names)}")">received</MudChip>
+                            }
+                            @if (Status(context) is { } status)
+                            {
+                                <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" Color="@status.Color">@status.Text</MudChip>
+                            }
+                        </MudTd>
+                    </RowTemplate>
+                </MudTable>
+            </MudPaper>
+        </MudItem>
+
+        <MudItem xs="12" lg="6">
+            @if (Selected is not { } row)
+            {
+                <MudPaper Class="pa-5" Outlined="true"><MudText>Pick a recipe on the left, or add a new one.</MudText></MudPaper>
+            }
+            else
+            {
+                <MudStack Spacing="3">
+                    <MudPaper Class="pa-4" Outlined="true">
+                        <MudText Typo="Typo.h6">@CultistDiff.Items(SacrificeOf(row), Web) → @CultistDiff.Items(RewardOf(row), Web)</MudText>
+                        <MudText Typo="Typo.caption" Style="color:var(--mud-palette-text-secondary)">
+                            @(row.FoundIndex is { } index ? $"direct reward {index + 1} of {Circle.Found.Count} when Softcore started" : row.IsAdded ? "added by Softcore" : "an entry that matches nothing")
+                        </MudText>
+                        @if (Alternatives(row) > 1)
+                        {
+                            <MudAlert Severity="Severity.Info" Dense="true" Class="mt-2">
+                                @Alternatives(row) direct rewards share this sacrifice. @(AllRepeatable
+                                    ? "The circle picks one of them at random every time."
+                                    : "The circle picks one at random: from the one-time ones until the profile has received one of them, then from the repeatable ones. With none left, the sacrifice is a normal ritual.")
+                            </MudAlert>
+                        }
+                        @if (ClaimedBy(row) is { Count: > 0 } claimed)
+                        {
+                            <MudAlert Severity="Severity.Info" Dense="true" Class="mt-2">
+                                Already received by @string.Join(", ", claimed). @(AllRepeatable
+                                    ? "With every recipe repeatable, that no longer stops them from getting it again."
+                                    : "SPT records one-time rewards per sacrifice, so these profiles won't get a one-time reward for these items again, even with a different reward. A different sacrifice counts as new.")
+                            </MudAlert>
+                        }
+                        @if (row.Result is { } result)
+                        {
+                            @foreach (var note in Circle.Notes(result))
+                            {
+                                <MudAlert Severity="@(note.Warning ? Severity.Warning : Severity.Normal)" Dense="true" Class="mt-2">@note.Text</MudAlert>
+                            }
+                        }
+                        <MudGrid Spacing="2" Class="mt-2">
+                            <MudItem xs="12" md="4">@RecipeCard("As found", row.Found, [], false, "not in the list (Softcore adds it)")</MudItem>
+                            <MudItem xs="12" md="4">@RecipeCard("With your edits", row.Result, row.Warnings, true, row.IsRemoved ? "removed" : "not added")</MudItem>
+                            <MudItem xs="12" md="4">@RecipeCard("Running server", RunningOf(row), [], false, "not in the running server")</MudItem>
+                        </MudGrid>
+                        <MudText Typo="Typo.caption" Style="color:var(--mud-palette-text-secondary)">
+                            "As found" is the list when Softcore started, including other mods' changes. "With your edits" gives base times and what Cultist circle speed makes of them; "Running server" is what sacrifices get now.
+                        </MudText>
+                    </MudPaper>
+
+                    <MudPaper Class="pa-4" Outlined="true">
+                        <MudStack Spacing="2">
+                            @if (row.IsOrphan)
+                            {
+                                <MudAlert Severity="Severity.Error">
+                                    This entry changes the direct reward @CultistDiff.Items(row.Entry!.Original!.Sacrifice, Web) → @CultistDiff.Items(row.Entry.Original.Reward, Web), which isn't in the list. SPT or another mod may have changed it. Delete the entry, or fix its Original in @SoftcoreFiles.CultistFile.
+                                </MudAlert>
+                            }
+                            else if (row.Entry?.Remove is true)
+                            {
+                                <MudAlert Severity="Severity.Info" Dense="true">Removed: sacrificing these items is a normal ritual again, unless another direct reward has the same sacrifice.</MudAlert>
+                                <MudButton Variant="Variant.Outlined" OnClick="@(() => EditEntry((_, entry) => entry.Remove = null))" Style="align-self:flex-start">Restore</MudButton>
+                            }
+                            else
+                            {
+                                <MudText Typo="Typo.subtitle2">Sacrifice</MudText>
+                                @ItemRows(row, false)
+                                <MudText Typo="Typo.subtitle2">Reward</MudText>
+                                @ItemRows(row, true)
+                                <MudText Typo="Typo.caption" Style="color:var(--mud-palette-text-secondary)">Rewards are found in raid. Weapons and armor come as their default preset, ammo boxes full; other rewards are a single item.</MudText>
+                                <MudStack Row="true" Spacing="2" Wrap="Wrap.Wrap" AlignItems="AlignItems.Center">
+                                    <MudNumericField T="int?" Label="Time (s)" Value="@TimeOf(row)" ValueChanged="@(value => EditEntry((_, entry) => entry.Time = value))" Min="0" Variant="Variant.Outlined" Margin="Margin.Dense" Style="max-width:150px" />
+                                    <MudText Typo="Typo.body2">@SoftcoreWeb.FormatTime(TimeOf(row))@InGame(TimeOf(row))</MudText>
+                                    <MudSwitch T="bool" Label="Repeatable" Value="@RepeatableOf(row)" ValueChanged="@(value => EditEntry((_, entry) => entry.Repeatable = value))" Color="Color.Primary" />
+                                </MudStack>
+                                <MudText Typo="Typo.caption" Style="color:var(--mud-palette-text-secondary)">A one-time reward is given once per profile; after that, these items give the sacrifice's repeatable rewards, or a normal ritual if it has none.</MudText>
+                                <MudTextField T="string" Label="Note" Value="@row.Entry?.Note" ValueChanged="@(value => EditEntry((_, entry) => entry.Note = string.IsNullOrWhiteSpace(value) ? null : value))" Lines="2" Variant="Variant.Outlined" Margin="Margin.Dense" />
+                            }
+
+                            <MudStack Row="true" Spacing="2" Wrap="Wrap.Wrap">
+                                @if (row.Found is not null)
+                                {
+                                    <MudButton Variant="Variant.Outlined" Color="Color.Error" OnClick="@(() => EditEntry((_, entry) => entry.Remove = true))" Disabled="@(row.Entry?.Remove is true)">Remove recipe</MudButton>
+                                    <MudButton Variant="Variant.Outlined" OnClick="BackToFound" Disabled="@(row.Entry is null)">Back to as found</MudButton>
+                                    <MudButton Variant="Variant.Outlined" OnClick="Undo" Disabled="@(!IsEdited(row))">Undo edits to this recipe</MudButton>
+                                }
+                                else
+                                {
+                                    <MudButton Variant="Variant.Outlined" Color="Color.Error" OnClick="DeleteEntry">Delete</MudButton>
+                                }
+                                @if (!row.IsOrphan)
+                                {
+                                    <MudButton Variant="Variant.Outlined" OnClick="Duplicate">Duplicate as new recipe</MudButton>
+                                }
+                            </MudStack>
+                        </MudStack>
+                    </MudPaper>
+                </MudStack>
+            }
+        </MudItem>
+    </MudGrid>
+</MudStack>
+
+@code {
+    /// <summary>Time of a new recipe: what 37 of SPT 4.1.6's 43 direct rewards take.</summary>
+    private const int DefaultTime = 3960;
+
+    [Inject] private CultistWeb Circle { get; set; } = default!;
+
+    private string? _filter;
+    private bool _changedOnly;
+    private bool _oneTimeOnly;
+
+    /// <summary>The selection: a direct reward as found (by position), or an added entry (by reference).</summary>
+    private int? _selectedIndex;
+    private CultistEntry? _selectedEntry;
+
+    private List<CultistRow> _rows = [];
+    private List<CultistRow> _savedRows = [];
+    private Dictionary<string, int> _alternatives = [];
+    private Dictionary<string, List<string>> _claimed = [];
+
+    /// <summary>The draft entries; edits change them in place.</summary>
+    private List<CultistEntry> Entries => Session.Cultist.Value.Recipes;
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        _claimed = Circle.Claimed();
+        Rebuild();
+    }
+
+    protected override void OnSessionChanged()
+    {
+        Rebuild();
+        // A discard or reload replaces the draft, so an added entry may belong to the old one.
+        if (_selectedEntry is not null && Selected is null)
+        {
+            _selectedEntry = null;
+        }
+    }
+
+    private void Rebuild()
+    {
+        lock (DraftSession.SyncRoot)
+        {
+            _rows = Circle.Plan(Session.Cultist.Value);
+            _savedRows = Circle.Plan(Session.Cultist.Saved);
+        }
+
+        _alternatives = _rows
+            .Where(row => row.Result is not null)
+            .GroupBy(row => Key(row.Result!.RequiredItems))
+            .ToDictionary(group => group.Key, group => group.Count());
+    }
+
+    private static string Key(IEnumerable<MongoId> items) => string.Join(",", items.Select(item => item.ToString()).Order(StringComparer.Ordinal));
+
+    private CultistRow? Selected => Find(_rows);
+
+    private CultistRow? Find(IEnumerable<CultistRow> rows) =>
+        _selectedIndex is { } index
+            ? rows.FirstOrDefault(row => row.FoundIndex == index)
+            : _selectedEntry is { } entry ? rows.FirstOrDefault(row => row.FoundIndex is null && ReferenceEquals(row.Entry, entry)) : null;
+
+    private void Select(CultistRow? row)
+    {
+        _selectedIndex = row?.FoundIndex;
+        _selectedEntry = row?.FoundIndex is null ? row?.Entry : null;
+    }
+
+    private IEnumerable<CultistRow> Visible =>
+        _rows.Where(row =>
+            (!_changedOnly || row.Entry is not null || IsEdited(row))
+            && (!_oneTimeOnly || !RepeatableOf(row))
+            && (string.IsNullOrWhiteSpace(_filter) || SacrificeOf(row).Concat(RewardOf(row)).Any(reference => Matches(reference, _filter.Trim())))
+        );
+
+    private bool Matches(string reference, string text) =>
+        reference.Contains(text, StringComparison.OrdinalIgnoreCase)
+        || Web.Find(RefKind.Item, reference) is { } option
+            && (option.Name.Contains(text, StringComparison.OrdinalIgnoreCase) || option.ShortName.Contains(text, StringComparison.OrdinalIgnoreCase));
+
+    private string? Inactive
+    {
+        get
+        {
+            var config = Session.Config.Value;
+            return !config.General.Enabled ? "Softcore is off, so none of these edits apply."
+                : !config.Hideout.Enabled ? "The Hideout section is off, so these edits don't apply."
+                : !config.Hideout.CultistRecipes ? "Hideout → Cultist recipes is off, so these edits don't apply."
+                : null;
+        }
+    }
+
+    // What the entry says, falling back to the record as found: the form shows an invalid entry as written, while its
+    // Result (and so the server) keeps the record as found.
+    private static List<string> SacrificeOf(CultistRow row) =>
+        row.Entry?.Sacrifice ?? row.Found?.RequiredItems.Select(item => Refs.ItemName(item)).ToList() ?? row.Entry?.Original?.Sacrifice ?? [];
+
+    private static List<string> RewardOf(CultistRow row) =>
+        row.Entry?.Reward ?? row.Found?.Reward.Select(item => Refs.ItemName(item)).ToList() ?? row.Entry?.Original?.Reward ?? [];
+
+    private static int? TimeOf(CultistRow row) => row.Entry?.Time ?? row.Found?.CraftTimeSeconds;
+
+    private static bool RepeatableOf(CultistRow row) => row.Entry?.Repeatable ?? row.Found?.Repeatable ?? false;
+
+    private int Alternatives(CultistRow row) =>
+        row.Result is { } result ? _alternatives.GetValueOrDefault(Key(result.RequiredItems)) : 0;
+
+    private List<string>? ClaimedBy(CultistRow row) =>
+        (row.Result ?? row.Found) is { } recipe ? _claimed.GetValueOrDefault(Circle.SacrificeKey(recipe.RequiredItems)) : null;
+
+    /// <summary>Hideout → All cultist recipes repeatable will apply at the next start (draft settings).</summary>
+    private bool AllRepeatable
+    {
+        get
+        {
+            var config = Session.Config.Value;
+            return config.General.Enabled && config.Hideout.Enabled && config.Hideout.CultistAllRepeatable;
+        }
+    }
+
+    private string InGame(int? seconds)
+    {
+        var config = Session.Config.Value;
+        var speed = config.Hideout.CultistCircleSpeed;
+        return seconds is { } time && config.General.Enabled && config.Hideout.Enabled && speed != 1
+            ? $" → {SoftcoreWeb.FormatTime(CultistWeb.WithSpeed(time, speed))} with Cultist circle speed {speed.ToString(CultureInfo.InvariantCulture)}"
+            : "";
+    }
+
+    private CultistRow? SavedRowOf(CultistRow row) =>
+        row.FoundIndex is { } index ? _savedRows.FirstOrDefault(saved => saved.FoundIndex == index) : null;
+
+    private DirectRewardSettings? RunningOf(CultistRow row) =>
+        Circle.Running(row.Result) ?? Circle.Running(SavedRowOf(row)?.Result) ?? Circle.Running(row.Found);
+
+    private string Json(CultistEntry? entry) => System.Text.Json.JsonSerializer.Serialize(entry, Web.Files.JsonOptions);
+
+    /// <summary>The draft entry of the recipe differs from the saved one.</summary>
+    private bool IsEdited(CultistRow row) =>
+        row.FoundIndex is not null
+            ? Json(row.Entry) != Json(SavedRowOf(row)?.Entry)
+            : !Session.Cultist.Saved.Recipes.Any(saved => Json(saved) == Json(row.Entry));
+
+    private (string Text, Color Color)? Status(CultistRow row)
+    {
+        if (row.IsOrphan)
+        {
+            return ("no match", Color.Error);
+        }
+
+        if (row.Warnings.Count > 0)
+        {
+            return ("skipped", Color.Error);
+        }
+
+        if (IsEdited(row))
+        {
+            return ("edited", Color.Warning);
+        }
+
+        return row.IsAdded ? ("added", Color.Secondary)
+            : row.IsRemoved ? ("removed", Color.Secondary)
+            : row.Entry is not null ? ("changed", Color.Secondary)
+            : null;
+    }
+
+    /// <summary>
+    /// Edits the selected recipe's entry under the session lock, creating it for a recipe as found that had none, and
+    /// drops what equals the record as found so the file keeps only real changes.
+    /// </summary>
+    private void EditEntry(Action<CultistRow, CultistEntry> edit)
+    {
+        lock (DraftSession.SyncRoot)
+        {
+            if (Find(Circle.Plan(Session.Cultist.Value)) is not { IsOrphan: false } row)
+            {
+                return;
+            }
+
+            var entry = row.Entry;
+            if (entry is null)
+            {
+                entry = new CultistEntry
+                {
+                    Original = new CultistMatch
+                    {
+                        Sacrifice = row.Found!.RequiredItems.Select(item => Refs.ItemName(item)).ToList(),
+                        Reward = row.Found.Reward.Select(item => Refs.ItemName(item)).ToList(),
+                    },
+                };
+                Entries.Add(entry);
+            }
+
+            edit(row, entry);
+            if (row.Found is { } found)
+            {
+                Tidy(entry, found);
+            }
+        }
+
+        Edited();
+    }
+
+    private void Tidy(CultistEntry entry, DirectRewardSettings found)
+    {
+        if (entry.Sacrifice is { } sacrifice && SameAs(sacrifice, found.RequiredItems))
+        {
+            entry.Sacrifice = null;
+        }
+
+        if (entry.Reward is { } reward && SameAs(reward, found.Reward))
+        {
+            entry.Reward = null;
+        }
+
+        if (entry.Time == found.CraftTimeSeconds)
+        {
+            entry.Time = null;
+        }
+
+        if (entry.Repeatable == found.Repeatable)
+        {
+            entry.Repeatable = null;
+        }
+
+        if (entry.Remove is false)
+        {
+            entry.Remove = null;
+        }
+
+        if (entry is { Remove: null, Sacrifice: null, Reward: null, Time: null, Repeatable: null, Note: null })
+        {
+            Entries.Remove(entry);
+        }
+    }
+
+    private static bool SameAs(List<string> references, IEnumerable<MongoId> items)
+    {
+        var ids = new List<MongoId>();
+        foreach (var reference in references)
+        {
+            if (!Refs.TryItem(reference, out var id))
+            {
+                return false;
+            }
+
+            ids.Add(id);
+        }
+
+        return CultistRecipes.Same(ids, items);
+    }
+
+    private void Edited()
+    {
+        Rebuild();
+        Changed();
+    }
+
+    /// <summary>Item rows of one side: a reference and how many of it, in order of first appearance.</summary>
+    private static List<(string Ref, int Count)> Rows(List<string> references) =>
+        references
+            .GroupBy(reference => reference, StringComparer.OrdinalIgnoreCase)
+            .Select(group => (group.Key, group.Count()))
+            .ToList();
+
+    private void EditRows(bool reward, Func<List<(string Ref, int Count)>, bool> edit) =>
+        EditEntry((row, entry) =>
+        {
+            var rows = Rows(reward ? RewardOf(row) : SacrificeOf(row));
+            if (!edit(rows))
+            {
+                return;
+            }
+
+            var flat = rows.SelectMany(item => Enumerable.Repeat(item.Ref, item.Count)).ToList();
+            if (reward)
+            {
+                entry.Reward = flat;
+            }
+            else
+            {
+                entry.Sacrifice = flat;
+            }
+        });
+
+    private RenderFragment ItemRows(CultistRow row, bool reward) =>
+        @<MudStack Spacing="1">
+            @{
+                var rows = Rows(reward ? RewardOf(row) : SacrificeOf(row));
+            }
+            @for (var index = 0; index < rows.Count; index++)
+            {
+                var at = index;
+                var item = rows[index];
+                <MudStack Row="true" Spacing="2" AlignItems="AlignItems.Center">
+                    <ItemPicker Label="@(reward ? "Reward" : "Sacrificed item")" Value="@item.Ref"
+                                ValueChanged="@(value => EditRows(reward, list => at < list.Count && Set(list, at, (value ?? "", list[at].Count))))" Style="min-width:320px" />
+                    <MudNumericField T="int" Label="Count" Value="@item.Count"
+                                     ValueChanged="@(value => EditRows(reward, list => at < list.Count && Set(list, at, (list[at].Ref, Math.Max(1, value)))))"
+                                     Min="1" Variant="Variant.Outlined" Margin="Margin.Dense" Style="max-width:110px" />
+                    <MudIconButton Icon="@Icons.Material.Filled.Delete" Size="Size.Small" OnClick="@(() => EditRows(reward, list => at < list.Count && Remove(list, at)))" />
+                </MudStack>
+            }
+            <MudButton Size="Size.Small" StartIcon="@Icons.Material.Filled.Add" OnClick="@(() => EditRows(reward, list => { list.Add(("", 1)); return true; }))" Style="align-self:flex-start">Item</MudButton>
+        </MudStack>;
+
+    private static bool Set(List<(string Ref, int Count)> list, int index, (string Ref, int Count) value)
+    {
+        list[index] = value;
+        return true;
+    }
+
+    private static bool Remove(List<(string Ref, int Count)> list, int index)
+    {
+        list.RemoveAt(index);
+        return true;
+    }
+
+    private void AddRecipe()
+    {
+        var entry = new CultistEntry
+        {
+            Sacrifice = [""],
+            Reward = [""],
+            Time = DefaultTime,
+            Repeatable = false,
+        };
+        lock (DraftSession.SyncRoot) { Entries.Add(entry); }
+        _selectedIndex = null;
+        _selectedEntry = entry;
+        Edited();
+    }
+
+    private void Duplicate()
+    {
+        if (Selected is not { IsOrphan: false } row)
+        {
+            return;
+        }
+
+        var copy = new CultistEntry
+        {
+            Sacrifice = [.. SacrificeOf(row)],
+            Reward = [.. RewardOf(row)],
+            Time = TimeOf(row) ?? DefaultTime,
+            Repeatable = RepeatableOf(row),
+            Note = row.Entry?.Note,
+        };
+        lock (DraftSession.SyncRoot) { Entries.Add(copy); }
+        _selectedIndex = null;
+        _selectedEntry = copy;
+        Edited();
+    }
+
+    private void DeleteEntry()
+    {
+        lock (DraftSession.SyncRoot)
+        {
+            if (Selected?.Entry is { } entry)
+            {
+                Entries.Remove(entry);
+            }
+        }
+
+        Select(null);
+        Edited();
+    }
+
+    private void BackToFound()
+    {
+        lock (DraftSession.SyncRoot)
+        {
+            if (Find(Circle.Plan(Session.Cultist.Value))?.Entry is { } entry)
+            {
+                Entries.Remove(entry);
+            }
+        }
+
+        Edited();
+    }
+
+    /// <summary>Puts back the saved entry of the selected recipe as found (or none, if it had none).</summary>
+    private void Undo()
+    {
+        lock (DraftSession.SyncRoot)
+        {
+            var current = Find(Circle.Plan(Session.Cultist.Value));
+            var saved = current?.FoundIndex is { } index
+                ? Circle.Plan(Session.Cultist.Saved).FirstOrDefault(row => row.FoundIndex == index)?.Entry
+                : null;
+            var copy = saved is null ? null : Web.Files.Clone(saved);
+            var position = current?.Entry is { } entry ? Entries.IndexOf(entry) : -1;
+            if (position >= 0 && copy is not null)
+            {
+                Entries[position] = copy;
+            }
+            else if (position >= 0)
+            {
+                Entries.RemoveAt(position);
+            }
+            else if (copy is not null)
+            {
+                Entries.Add(copy);
+            }
+        }
+
+        Edited();
+    }
+
+    private static List<(MongoId Item, int Count)> Counted(IEnumerable<MongoId> items) =>
+        items.GroupBy(item => item).Select(group => (group.Key, group.Count())).ToList();
+
+    private RenderFragment RecipeCard(string title, DirectRewardSettings? recipe, IReadOnlyList<string> warnings, bool speed, string missing) =>
+        @<MudPaper Class="pa-3" Elevation="0" Outlined="true" Style="height:100%; overflow-wrap:anywhere">
+            <MudText Typo="Typo.subtitle1">@title</MudText>
+            @if (recipe is null)
+            {
+                <MudText Typo="Typo.body2" Style="color:var(--mud-palette-text-secondary)">@missing</MudText>
+            }
+            else
+            {
+                <MudText Typo="Typo.body2">@SoftcoreWeb.FormatTime(recipe.CraftTimeSeconds)@(speed ? InGame(recipe.CraftTimeSeconds) : ""), @(recipe.Repeatable ? "repeatable" : speed && AllRepeatable ? "repeatable (Hideout setting)" : "one-time")</MudText>
+                <MudText Typo="Typo.caption" Style="color:var(--mud-palette-text-secondary)">Sacrifice</MudText>
+                @foreach (var (item, count) in Counted(recipe.RequiredItems))
+                {
+                    <MudText Typo="Typo.body2" title="@Refs.ItemName(item)">• @Web.ItemNameOf(item)@(count > 1 ? $" x{count}" : "")</MudText>
+                }
+                <MudText Typo="Typo.caption" Style="color:var(--mud-palette-text-secondary)">Reward</MudText>
+                @foreach (var (item, count) in Counted(recipe.Reward))
+                {
+                    <MudText Typo="Typo.body2" title="@Refs.ItemName(item)">• @Web.ItemNameOf(item)@(count > 1 ? $" x{count}" : "")</MudText>
+                }
+            }
+            @foreach (var warning in warnings)
+            {
+                <MudText Typo="Typo.caption" Color="Color.Warning">@warning</MudText>
+            }
+        </MudPaper>;
+}

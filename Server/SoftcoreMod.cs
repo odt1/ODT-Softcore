@@ -5,6 +5,7 @@ using SPTarkov.DI.Annotations;
 using SPTarkov.Server.Core.DI;
 using SPTarkov.Server.Core.Models.Spt.Config;
 using SPTarkov.Server.Core.Models.Spt.Tables;
+using SPTarkov.Server.Core.Servers;
 using SPTarkov.Server.Core.Utils.Cloners;
 
 namespace Softcore;
@@ -35,6 +36,8 @@ public sealed class SoftcoreMod(
     HideoutTable hideout,
     RagfairConfig ragfairConfig,
     ICloner cloner,
+    SaveServer saves,
+    SkierProfileCurrency skierProfiles,
     EconomyModule economy,
     FleaModule flea,
     TraderModule traders,
@@ -52,15 +55,17 @@ public sealed class SoftcoreMod(
         // Browsing/editing vanilla recipes remains available when the overhaul is disabled. This is the recipe list as
         // Softcore finds it, so it includes SPT's hideoutCraftsToAdd copies and recipes of mods that loaded earlier.
         state.VanillaRecipes = cloner.Clone(hideout.Production.Recipes) ?? [];
+        // Likewise for the cultist editor: the direct rewards as Softcore finds them, other mods' edits included.
+        state.VanillaCultistRewards = cloner.Clone(hideoutModule.CultistRewards) ?? [];
+        var run = new FeatureRunner(logger, state.Config.General.Debug);
         if (!state.Config.General.Enabled)
         {
+            ReconcileSkierProfiles(false, run);
             logger.Info(
                 $"[Softcore] {ModInfo.Version} disabled in {files.PathOf(SoftcoreFiles.ConfigFile)}"
             );
             return Task.CompletedTask;
         }
-
-        var run = new FeatureRunner(logger, state.Config.General.Debug);
 
         // Flea (barter requests) and Traders (Fence) rely on it.
         run.Module = "General";
@@ -102,23 +107,39 @@ public sealed class SoftcoreMod(
             }
         }
 
+        ReconcileSkierProfiles(
+            state.Config.Traders.Enabled && state.Config.Traders.SkierUsesEuros,
+            run
+        );
         state.Results = run.Results;
         // The late item pass appends its results and writes the single final summary.
         return Task.CompletedTask;
     }
 
+    private void ReconcileSkierProfiles(bool useEuros, FeatureRunner run)
+    {
+        run.Module = traders.Name;
+        run.Feature(
+            "Skier profile sales currency",
+            true,
+            () => skierProfiles.Initialize(useEuros, saves.GetProfiles().Values, run)
+        );
+    }
+
     private string LoadFleaBlacklist(FeatureRunner run)
     {
+        state.BsgFleaBannedItems = [];
         if (BsgFleaBlacklist.Load(templates.Items) is not { } blacklist)
         {
             state.FleaBannedItems = BsgFleaBlacklist.FromDatabase(templates.Items);
             run.Warn(
-                $"{Path.GetFullPath(BsgFleaBlacklist.VanillaItemsPath)} not found; using the loaded database instead, where mods that unlocked the flea before Softcore can't be told apart"
+                $"{Path.GetFullPath(BsgFleaBlacklist.VanillaItemsPath)} not found; using loaded item flags for barter and Fence filters only. BSG blacklist hardening needs the vanilla list and is skipped."
             );
             return $"{state.FleaBannedItems.Count} items (loaded database)";
         }
 
         state.FleaBannedItems = blacklist.Items;
+        state.BsgFleaBannedItems = blacklist.VanillaBanned;
         var flea = state.Config.Flea;
         var keptOutOf =
             flea.Enabled && !flea.Disabled && flea.BsgBlacklistHardening
@@ -142,7 +163,7 @@ public sealed class SoftcoreMod(
             );
         }
 
-        var fromMods = blacklist.Items.Count - blacklist.Vanilla;
-        return $"{blacklist.Vanilla} items from SPT's items.json, {fromMods} added by mods";
+        var fromMods = blacklist.Items.Count - blacklist.VanillaBanned.Count;
+        return $"{blacklist.VanillaBanned.Count} items from SPT's items.json, {fromMods} added by mods (barter and Fence filters only)";
     }
 }

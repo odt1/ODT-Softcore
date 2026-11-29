@@ -215,6 +215,37 @@ public sealed class NewRecipe
     public List<RequirementData> Requirements { get; set; } = [];
 }
 
+/// <summary>data/cultist.jsonc</summary>
+public sealed class CultistData
+{
+    public List<CultistEntry> Recipes { get; set; } = [];
+}
+
+/// <summary>
+/// One cultist circle direct reward (SPT's hideout.json → cultistCircle.directRewards): sacrificing exactly these
+/// items gives exactly these rewards. With Original, the entry changes the direct reward that has that sacrifice and
+/// reward when Softcore runs (Remove: true takes it out); null fields keep its values. Without Original, the entry
+/// adds a recipe and needs Sacrifice and Reward. Item lists are multisets: order doesn't matter, repeats count.
+/// Time is in seconds, before Hideout.CultistCircleSpeed.
+/// </summary>
+public sealed class CultistEntry
+{
+    public CultistMatch? Original { get; set; }
+    public bool? Remove { get; set; }
+    public List<string>? Sacrifice { get; set; }
+    public List<string>? Reward { get; set; }
+    public int? Time { get; set; }
+    public bool? Repeatable { get; set; }
+    public string? Note { get; set; }
+}
+
+/// <summary>Finds an existing direct reward by its sacrifice and reward.</summary>
+public sealed class CultistMatch
+{
+    public List<string> Sacrifice { get; set; } = [];
+    public List<string> Reward { get; set; } = [];
+}
+
 /// <summary>data/scavcase.jsonc</summary>
 public sealed class ScavCaseData
 {

@@ -6,14 +6,18 @@ using Softcore.Modules;
 using Softcore.Web;
 using Softcore.Web.Editing;
 using SPTarkov.Common.Models.Logging;
+using SPTarkov.Server.Core.Helpers.Items;
 using SPTarkov.Server.Core.Helpers.Profile;
 using SPTarkov.Server.Core.Helpers.Server;
 using SPTarkov.Server.Core.Models.Common;
+using SPTarkov.Server.Core.Models.Eft.Common;
 using SPTarkov.Server.Core.Models.Eft.Common.Tables;
 using SPTarkov.Server.Core.Models.Eft.Hideout;
+using SPTarkov.Server.Core.Models.Eft.Profile;
 using SPTarkov.Server.Core.Models.Enums;
 using SPTarkov.Server.Core.Models.Spt.Config;
 using SPTarkov.Server.Core.Models.Spt.Tables;
+using SPTarkov.Server.Core.Servers;
 using SPTarkov.Server.Core.Services.Items;
 using SPTarkov.Server.Core.Services.Server;
 using SPTarkov.Server.Core.Utils;
@@ -428,6 +432,130 @@ Check(offer.Upd.BuyRestrictionMax == 3, "5 x 0.5 rounds to 3");
 Invoke(traderModule, "BuyLimits", 0d);
 Check(offer.Upd.BuyRestrictionMax == 0, "Zero multiplier remains supported");
 
+// Skier: simulate fresh server starts and SPT profile saves, without using any player files.
+{
+    const string currencyKey = "odtSoftcoreSkierSalesCurrency";
+    const double euroPrice = 134;
+    static SptProfile Profile(double sales, double standing = 0.8) =>
+        new()
+        {
+            CharacterData = new Characters
+            {
+                PmcData = new PmcData
+                {
+                    Info = new() { Level = 42, Experience = 10_000_000 },
+                    TradersInfo = new()
+                    {
+                        [Traders.SKIER] = new() { SalesSum = sales, Standing = standing, LoyaltyLevel = 4 },
+                        [Traders.PEACEKEEPER] = new() { SalesSum = 700, LoyaltyLevel = 2 },
+                    },
+                },
+                ScavData = new PmcData { TradersInfo = new() { [Traders.SKIER] = new() { SalesSum = 42 } } },
+            },
+        };
+    static TraderInfo Ledger(SptProfile profile) => profile.CharacterData!.PmcData!.TradersInfo![Traders.SKIER];
+    var skierDirectory = System.IO.Path.Combine(data, $"database/traders/{Traders.SKIER}");
+    var skierGlobals = Read<GlobalTable>(System.IO.Path.Combine(data, "database/globals.json"));
+    var skierTemplates = templates with { Quests = Clone(templates.Quests) };
+    var unmarked = Profile(1_072_000);
+    var legacyEuro = Profile(3500);
+    (legacyEuro.ExtensionData ??= [])[currencyKey] = "EUR";
+    legacyEuro = Clone(legacyEuro);
+    var empty = new SptProfile();
+    var unknown = Profile(42);
+    (unknown.ExtensionData ??= [])[currencyKey] = "unknown";
+    var vanilla = Profile(73_000);
+    var invalid = Profile(50_000);
+    invalid.ProfileInfo = new();
+    invalid.ProfileInfo.GetType().GetProperty("InvalidOrUnloadableProfile")!.SetValue(invalid.ProfileInfo, true);
+    var originalQuests = Snapshot(skierTemplates.Quests);
+    var originalPmcLevel = unmarked.CharacterData!.PmcData!.Info!.Level;
+    var peacekeeper = Snapshot(unmarked.CharacterData.PmcData.TradersInfo![Traders.PEACEKEEPER]);
+    var scav = Snapshot(unmarked.CharacterData.ScavData);
+
+    (SkierProfileCurrency Router, Trader Trader) Start(bool enabled, params SptProfile[] profiles)
+    {
+        var trader = new Trader
+        {
+            Base = Read<TraderBase>(System.IO.Path.Combine(skierDirectory, "base.json")),
+            Assort = Read<TraderAssort>(System.IO.Path.Combine(skierDirectory, "assort.json")),
+            Dialogue = [],
+            QuestAssort = [],
+        };
+        var db = new TradersTable { [Traders.SKIER] = trader };
+        var settings = new SoftcoreState
+        {
+            Config = new SoftcoreConfig
+            {
+                Traders = new TradersOptions
+                {
+                    SkierUsesEuros = enabled,
+                    BetterSellPrices = false,
+                    AlternativeBuyCategories = false,
+                    FairCaseBarters = false,
+                    PacifistFence = false,
+                    BuyLimitMultiplier = 1,
+                },
+            },
+        };
+        var startupTemplates = skierTemplates with { Quests = Clone(skierTemplates.Quests) };
+        var run = Runner();
+        new TraderModule(settings, startupTemplates, db, null!).Apply(run);
+        var router = new SkierProfileCurrency(startupTemplates, db, skierGlobals);
+        foreach (var profile in profiles)
+        {
+            var before = Snapshot(profile);
+            router.HandleLoad(profile);
+            Check(Snapshot(profile) == before, "The SPT startup load precedes currency reconciliation");
+        }
+        Invoke(router, "Initialize", enabled, profiles, run);
+        Check(trader.Base.Currency == (enabled ? CurrencyType.EUR : CurrencyType.RUB), "Skier currency matches the flag");
+        var euroOffer = trader.Assort.Items.First(item => item.Template == ItemTpl.MONEY_EUROS);
+        Check(trader.Assort.BarterScheme[euroOffer.Id][0][0].Template == ItemTpl.MONEY_ROUBLES,
+            "Skier still sells euros for roubles in both modes");
+        Check(enabled != (Snapshot(startupTemplates.Quests) == originalQuests), "Only euro mode changes quest payouts");
+        return (router, trader);
+    }
+
+    var (euroRouter, euroTrader) = Start(true, unmarked, legacyEuro, empty, invalid, unknown);
+    Check(euroTrader.Base.LoyaltyLevels![1].MinSalesSum == 5970, "Skier has euro thresholds in euro mode");
+    Check(Ledger(unmarked).SalesSum == 8000 && Ledger(unmarked).LoyaltyLevel == 2,
+        "Enabling euro mode converts existing RUB once and corrects cached loyalty");
+    Check(Ledger(legacyEuro).SalesSum == 3500 && Ledger(invalid).SalesSum == 50_000 && Ledger(unknown).SalesSum == 42,
+        "Already-euro, invalid and unknown-currency saves are not changed");
+    Check(empty.ExtensionData is null or { Count: 0 }, "Profiles without Skier data are left unmarked");
+    Check(Ledger(unmarked).Standing == 0.8 && unmarked.CharacterData.PmcData!.Info!.Level == originalPmcLevel
+        && Snapshot(unmarked.CharacterData.PmcData.TradersInfo![Traders.PEACEKEEPER]) == peacekeeper
+        && Snapshot(unmarked.CharacterData.ScavData) == scav,
+        "Skier reconciliation leaves the PMC level, standing, other traders and Scav untouched");
+    var created = Profile(2_600_020);
+    euroRouter.HandleLoad(created);
+    Check(Ledger(created).SalesSum == 2_600_020 / euroPrice && Ledger(created).LoyaltyLevel == 4,
+        "Profiles created or wiped after startup get the same conversion, even with nonzero starter totals");
+    euroRouter.HandleLoad(created);
+    Check(Ledger(created).SalesSum == 2_600_020 / euroPrice, "Re-loading a marked profile is idempotent");
+
+    Ledger(unmarked).SalesSum += 321;
+    unmarked = Clone(unmarked);
+    Start(true, unmarked);
+    Check(Ledger(unmarked).SalesSum == 8321, "A serialized EUR marker survives a restart");
+    var (_, rubTrader) = Start(false, unmarked, vanilla, legacyEuro);
+    Check(rubTrader.Base.LoyaltyLevels![1].MinSalesSum == 800_000, "Turning euro mode off leaves vanilla thresholds");
+    Check(Ledger(unmarked).SalesSum == 8321 * euroPrice && Ledger(unmarked).LoyaltyLevel == 2,
+        "Turning euro mode off converts back to RUB, including new euro trade volume");
+    Check(Ledger(legacyEuro).SalesSum == 3500 * euroPrice && Ledger(legacyEuro).LoyaltyLevel == 1,
+        "An older save explicitly marked EUR can switch directly to RUB");
+    Check(Ledger(vanilla).SalesSum == 73_000 && vanilla.ExtensionData?.ContainsKey(currencyKey) != true,
+        "Vanilla unmarked saves are untouched when euro mode is off");
+    Ledger(unmarked).SalesSum += 654;
+    unmarked = Clone(unmarked);
+    Start(false, unmarked);
+    Check(Ledger(unmarked).SalesSum == 8321 * euroPrice + 654, "A serialized RUB marker survives a restart");
+    Start(true, unmarked);
+    Check(Ledger(unmarked).SalesSum == (8321 * euroPrice + 654) / euroPrice,
+        "Turning back on preserves RUB trade volume and doesn't round away part of the total");
+}
+
 // 5: native crafting-XP interval is always positive, including extreme valid multipliers.
 foreach (var multiplier in new[] { 100000d, double.MaxValue, 10d, 1d, 0.0000001d })
 {
@@ -435,7 +563,7 @@ foreach (var multiplier in new[] { 100000d, double.MaxValue, 10d, 1d, 0.0000001d
     localState.Config.Hideout.HideoutSkillExpMultiplier = multiplier;
     var hideoutConfig = Read<HideoutConfig>(System.IO.Path.Combine(data, "configs/hideout.json"));
     var globals = Read<GlobalTable>(System.IO.Path.Combine(data, "database/globals.json"));
-    new HideoutModule(localState, Hideout(), globals, hideoutConfig).Apply(Runner());
+    new HideoutModule(localState, Hideout(), globals, hideoutConfig, templates).Apply(Runner());
     Check(
         hideoutConfig.HoursForSkillCrafting >= 1,
         "Positive native XP divisor at multiplier " + multiplier
@@ -480,7 +608,8 @@ foreach (var hideoutEnabled in new[] { true, false })
             localState,
             hideout,
             Read<GlobalTable>(System.IO.Path.Combine(data, "database/globals.json")),
-            Read<HideoutConfig>(System.IO.Path.Combine(data, "configs/hideout.json"))
+            Read<HideoutConfig>(System.IO.Path.Combine(data, "configs/hideout.json")),
+            templates
         ).Apply(Runner());
     }
     crafting.Apply(Runner());
@@ -550,6 +679,8 @@ foreach (var changesEnabled in new[] { true, false })
             ["templates"] = templates,
             ["hideout"] = hideout,
             ["cloner"] = cloner,
+            ["saves"] = Construct<SaveServer>([]),
+            ["skierProfiles"] = new SkierProfileCurrency(templates, new TradersTable(), null!),
             ["ragfairConfig"] = Read<RagfairConfig>(
                 System.IO.Path.Combine(data, "configs/ragfair.json")
             ),
@@ -564,7 +695,8 @@ foreach (var changesEnabled in new[] { true, false })
                 local,
                 hideout,
                 Read<GlobalTable>(System.IO.Path.Combine(data, "database/globals.json")),
-                Read<HideoutConfig>(System.IO.Path.Combine(data, "configs/hideout.json"))
+                Read<HideoutConfig>(System.IO.Path.Combine(data, "configs/hideout.json")),
+                templates
             ),
             ["crafting"] = new CraftingModule(local, hideout, templates),
         }
@@ -587,6 +719,114 @@ foreach (var changesEnabled in new[] { true, false })
         !local.Results.Any(result => result.Status == FeatureStatus.Failed),
         "Startup pipeline has no failed features"
     );
+}
+
+// Recipes added later: the main pass defers changes for recipes it can't find; the late pass (the real
+// SoftcoreLateLoad) applies them and the Hideout speeds to recipes other mods added, only with Crafting.LateRecipes.
+foreach (var lateOn in new[] { true, false })
+foreach (var hideoutOn in new[] { true, false })
+{
+    var local = new SoftcoreState();
+    local.Config.Crafting.LateRecipes = lateOn;
+    local.Config.Hideout.Enabled = hideoutOn;
+    local.Config.Miscellaneous.Enabled = false;
+    var hideout = Hideout();
+    local.VanillaRecipes = Clone(hideout.Production.Recipes!);
+    var basis = hideout.Production.Recipes!.First(recipe =>
+        recipe.EndProduct != ItemTpl.BARTER_PHYSICAL_BITCOIN
+        && recipe.EndProduct != ItemTpl.DRINK_CANISTER_WITH_PURIFIED_WATER
+        && recipe.EndProduct != ItemTpl.DRINK_BOTTLE_OF_FIERCE_HATCHLING_MOONSHINE
+    );
+    var late = Clone(basis);
+    late.Id = new MongoId();
+    late.ProductionTime = 3600;
+    late.Count = 1;
+    var lateMoonshine = Clone(
+        hideout.Production.Recipes!.First(recipe =>
+            recipe.EndProduct == ItemTpl.DRINK_BOTTLE_OF_FIERCE_HATCHLING_MOONSHINE
+        )
+    );
+    lateMoonshine.Id = new MongoId();
+    lateMoonshine.ProductionTime = 3600;
+    var product = Refs.ItemName(late.EndProduct);
+    var missing = new MongoId().ToString();
+    local.Crafts.Crafts =
+    [
+        new CraftChange { Recipe = late.Id.ToString(), Product = product, Count = 7 },
+        new CraftChange { Recipe = missing, Product = product, Count = 2 },
+    ];
+    var own = Clone(validRecipe);
+    own.Id = new MongoId().ToString();
+    local.Recipes.Recipes = [own];
+
+    var hideoutModule = new HideoutModule(
+        local,
+        hideout,
+        Read<GlobalTable>(System.IO.Path.Combine(data, "database/globals.json")),
+        Read<HideoutConfig>(System.IO.Path.Combine(data, "configs/hideout.json")),
+        templates
+    );
+    var crafting = new CraftingModule(local, hideout, templates);
+    var mainRun = Runner();
+    crafting.ApplyChangesBeforeHideout(mainRun);
+    Check(
+        mainRun.Results.Single().Warnings.Count == (lateOn ? 0 : 2),
+        "Main pass leaves recipes it can't find to the late pass only with LateRecipes"
+    );
+
+    // Softcore's own new recipe and two recipes of a mod that loads after the main pass.
+    var ownBuilt = Db.BuildRecipe(own, templates, Runner());
+    Check(ownBuilt is not null, "Fixture: Softcore's recipe builds");
+    hideout.Production.Recipes!.Add(ownBuilt!);
+    hideout.Production.Recipes!.Add(late);
+    hideout.Production.Recipes!.Add(lateMoonshine);
+    var lateLoad = Construct<SoftcoreLateLoad>(
+        new()
+        {
+            ["logger"] = Silent<SoftcoreMod>.Create(),
+            ["files"] = files,
+            ["state"] = local,
+            ["cloner"] = cloner,
+            ["crafting"] = crafting,
+            ["hideoutModule"] = hideoutModule,
+            ["miscellaneous"] = Construct<MiscellaneousModule>(new() { ["state"] = local }),
+        }
+    );
+    await lateLoad.OnLoadAsync(CancellationToken.None);
+
+    Check(
+        local.LateRecipes.Select(recipe => recipe.Id).ToHashSet().SetEquals([late.Id, lateMoonshine.Id]),
+        "Late recipes are the new ones that are neither vanilla nor Softcore's own"
+    );
+    Check(
+        local.LateRecipes.All(recipe => recipe.ProductionTime == 3600)
+            && local.LateRecipes.Single(recipe => recipe.Id == late.Id).Count == 1,
+        "The editor's copies keep the recipes as their mod added them"
+    );
+    var result = local.Results.Single(result => result.Feature == "Recipes added later");
+    Check(
+        result.Status == (lateOn ? FeatureStatus.Warning : FeatureStatus.Disabled),
+        "Recipes added later runs only when enabled"
+    );
+    Check(late.Count == (lateOn ? 7 : 1), "The late pass applies craft changes to late recipes");
+    var sped = lateOn && hideoutOn;
+    Check(
+        late.ProductionTime == (sped ? Math.Ceiling(3600 / local.Config.Hideout.CraftSpeed) : 3600)
+            && lateMoonshine.ProductionTime
+                == (sped ? Math.Ceiling(3600 / local.Config.Hideout.MoonshineSpeed) : 3600),
+        "Late recipes get the Hideout speed of their product, only with Hideout on"
+    );
+    Check(
+        Snapshot(basis) == Snapshot(local.VanillaRecipes.Single(recipe => recipe.Id == basis.Id)),
+        "The late pass leaves recipes of the main pass alone"
+    );
+    if (lateOn)
+    {
+        Check(
+            result.Warnings.Count == 1 && result.Warnings[0].Contains(missing),
+            "The late pass warns about a recipe that never appeared"
+        );
+    }
 }
 
 // 12: early reward filtering leaves the shared handbook cache untouched for subsequent mod edits.
@@ -634,19 +874,36 @@ Check(
     "Invalid scav launch retains vanilla launches"
 );
 
-// 16: BSG blacklist hardening keeps banned items off the flea whatever their flag; allow-list openings stay.
+// 16: Harden the vanilla bans without permanently banning mod items; exclude WTT dogtags from barters explicitly.
 var fleaData = Read<FleaData>(System.IO.Path.Combine(source, "data/flea.jsonc"));
-var banned = BsgFleaBlacklist.FromDatabase(templates.Items);
+// The flea rules' note marks the dogtags. The Scav Case blacklist holds them too, next to other WTT items.
+var scavBlacklist = Read<ScavCaseData>(System.IO.Path.Combine(source, "data/scavcase.jsonc"))
+    .RewardItemBlacklist.Where(MongoId.IsValidMongoId)
+    .Select(id => new MongoId(id))
+    .ToHashSet();
+var dogtagRules = fleaData.BarterRequestPrices
+    .Where(rule => rule.Price == 0 && rule.Note == "WTT-ContentBackport Dogtags")
+    .Select(rule => new MongoId(rule.Item))
+    .ToArray();
+var wttDogtags = dogtagRules.ToHashSet();
+Check(dogtagRules.Length == 43 && wttDogtags.Count == 43 && wttDogtags.IsSubsetOf(scavBlacklist),
+    "Flea has one explicit barter exclusion for each of the 43 WTT dogtags, all in the Scav Case blacklist");
+var vanillaItemsPath = System.IO.Path.Combine(data, "database/templates/items.json");
 var bitcoin = ItemTpl.BARTER_PHYSICAL_BITCOIN;
 var knossos = ItemTpl.KEY_KNOSSOS_LLC_FACILITY;
-Check(banned.Contains(bitcoin) && banned.Contains(knossos), "Bitcoin and Knossos key are BSG-banned in vanilla");
-foreach (var hardening in new[] { true, false })
+var lateUnlock = new MongoId();
+var ordinaryBarter = new MongoId();
+foreach (var (hardening, enableBsgList, hasVanillaData) in new[]
+{
+    (true, true, true),
+    (false, true, true),
+    (true, false, true),
+    (true, true, false),
+})
 {
     var fleaTemplates = new TemplateTable
     {
-        Items = Read<Dictionary<MongoId, TemplateItem>>(
-            System.IO.Path.Combine(data, "database/templates/items.json")
-        ),
+        Items = Read<Dictionary<MongoId, TemplateItem>>(vanillaItemsPath),
         Quests = [],
         Handbook = templates.Handbook,
         Character = [],
@@ -662,39 +919,77 @@ foreach (var hardening in new[] { true, false })
         CustomAchievements = [],
         LocationServices = null!,
     };
-    var fleaState = new SoftcoreState { Flea = Clone(fleaData), FleaBannedItems = [.. banned] };
-    fleaState.Config.Flea.BarterOnly = false;
+    foreach (var id in wttDogtags.Append(lateUnlock).Append(ordinaryBarter))
+    {
+        fleaTemplates.Items.Add(id, new TemplateItem
+        {
+            Id = id,
+            Type = "Item",
+            Parent = BaseClasses.OTHER,
+            Properties = new() { CanSellOnRagfair = id != lateUnlock && (id == ordinaryBarter || !enableBsgList) },
+        });
+    }
+
+    // Simulate the flags Softcore sees after SPT or an earlier mod unlocks vanilla items.
+    fleaTemplates.Items[bitcoin].Properties!.CanSellOnRagfair = true;
+    var blacklist = BsgFleaBlacklist.Load(fleaTemplates.Items,
+        hasVanillaData ? vanillaItemsPath : System.IO.Path.Combine(scratch, "missing-items.json"));
+    var fleaState = new SoftcoreState
+    {
+        Flea = Clone(fleaData),
+        FleaBannedItems = blacklist?.Items ?? BsgFleaBlacklist.FromDatabase(fleaTemplates.Items),
+        BsgFleaBannedItems = blacklist?.VanillaBanned ?? [],
+    };
+    Check(hasVanillaData == (blacklist is not null), "Only a present vanilla source supplies BSG's bans");
+    Check(fleaState.FleaBannedItems.Contains(lateUnlock) && !fleaState.BsgFleaBannedItems.Contains(lateUnlock),
+        "An unsellable mod item is in the barter/Fence snapshot, but not BSG's list");
+    if (hasVanillaData)
+    {
+        Check(fleaState.BsgFleaBannedItems.Contains(bitcoin) && fleaState.BsgFleaBannedItems.Contains(knossos),
+            "The vanilla list preserves BSG bans even when live flags are unlocked");
+        Check(wttDogtags.All(id => fleaState.FleaBannedItems.Contains(id) == enableBsgList),
+            "The mod item snapshot cannot recover a flag already unlocked by SPT");
+    }
+
+    fleaState.Config.Flea.PacifistListings = false;
     fleaState.Config.Flea.BsgBlacklistHardening = hardening;
     var fleaRagfair = Read<RagfairConfig>(System.IO.Path.Combine(data, "configs/ragfair.json"));
-    // No ItemHelper offline: class multipliers are the only part of the price code that needs it.
-    fleaRagfair.Dynamic.GenerateBaseFleaPrices.ItemTypeMultiplierOverride.Clear();
+    fleaRagfair.Dynamic.Blacklist.EnableBsgList = enableBsgList;
+    var baseClasses = new ItemBaseClassService(Silent<ItemBaseClassService>.Create(), fleaTemplates, null!);
+    baseClasses.HydrateItemBaseClassCache();
+    var itemHelper = new ItemHelper(Silent<ItemHelper>.Create(), fleaTemplates, null!, null!, baseClasses, null!, null!, null!, cloner);
     var fleaRun = Runner();
     new FleaModule(
         fleaState,
         fleaTemplates,
         Read<GlobalTable>(System.IO.Path.Combine(data, "database/globals.json")),
         fleaRagfair,
-        null!
+        itemHelper
     ).Apply(fleaRun);
     var custom = fleaRagfair.Dynamic.Blacklist.Custom;
     var opened = fleaRun
         .Items(fleaData.AllowListed.Concat(fleaData.QuestKeys).Concat(fleaData.MarkedKeys), "test")
         .ToHashSet();
     var result = fleaRun.Results.Single(r => r.Feature == "BSG blacklist hardening");
-    Check(
-        result.Status == (hardening ? FeatureStatus.Applied : FeatureStatus.Disabled),
-        "Hardening runs only when enabled"
-    );
-    Check(!custom.Contains(knossos), "Allow-listed BSG-banned key stays on the flea");
-    Check(custom.Contains(bitcoin) == hardening, "Banned item inside the pacifist categories is blacklisted only with hardening");
-    Check(
-        !hardening || banned.Where(id => !opened.Contains(id)).All(custom.Contains),
-        "Hardening blacklists every banned item the allow-lists don't open"
-    );
-    Check(opened.Where(banned.Contains).All(id => !custom.Contains(id)), "No allow-list opening is blacklisted");
-    // A mod unlocking the item after Softcore doesn't get it offered.
-    fleaTemplates.Items[bitcoin].Properties!.CanSellOnRagfair = true;
-    Check(custom.Contains(bitcoin) == hardening, "Later unlock leaves the hardened blacklist intact");
+    var hardens = hardening && hasVanillaData;
+    Check(result.Status == (hardens ? FeatureStatus.Applied : FeatureStatus.Disabled),
+        "Hardening runs only with the option and a known vanilla list");
+    Check(!custom.Contains(knossos), "Allow-listed BSG-banned key stays off the custom blacklist");
+    Check(custom.Contains(bitcoin) == hardens, "Bitcoin is custom-blacklisted only with hardening");
+    Check(!hardens || fleaState.BsgFleaBannedItems.Where(id => !opened.Contains(id)).All(custom.Contains),
+        "Hardening blacklists every BSG-banned item the allow-lists don't open");
+    Check(opened.All(id => !custom.Contains(id)), "No allow-list opening is blacklisted");
+
+    fleaTemplates.Items[lateUnlock].Properties!.CanSellOnRagfair = true;
+    Check(!custom.Contains(lateUnlock), "A late-unlocking mod item does not inherit a permanent listing ban");
+    Check(!wttDogtags.Any(custom.Contains), "WTT dogtag exclusions don't add custom listing bans");
+    Check(fleaRun.Results.Single(r => r.Feature == "Barter-only economy").Status == FeatureStatus.Applied,
+        "Barter rules were applied");
+    var fleaBarter = fleaRagfair.Dynamic.Barter;
+    Check(!itemHelper.IsOfBaseclasses(ordinaryBarter, fleaBarter.ItemTypeBlacklist)
+        && !fleaBarter.ItemTplBlacklist.Contains(ordinaryBarter), "Sellable items of the dogtags' class can be requested");
+    Check(wttDogtags.All(fleaBarter.ItemTplBlacklist.Contains),
+        "Every WTT dogtag stays excluded from barter requests even when SPT unlocks its flag");
 }
 
 // 14: actual disabled startup still exposes an unchanged vanilla recipe snapshot.
@@ -703,6 +998,28 @@ disabled.General.Enabled = false;
 files.Save(SoftcoreFiles.ConfigFile, disabled);
 var disabledState = new SoftcoreState();
 var disabledHideout = Hideout();
+var disabledHideoutConfig = Read<HideoutConfig>(System.IO.Path.Combine(data, "configs/hideout.json"));
+var disabledSaves = Construct<SaveServer>([]);
+var previouslyEuro = new SptProfile
+{
+    ProfileInfo = new() { ProfileId = new MongoId() },
+    CharacterData = new Characters
+    {
+        PmcData = new PmcData { TradersInfo = new() { [Traders.SKIER] = new() { SalesSum = 123 } } },
+    },
+};
+(previouslyEuro.ExtensionData ??= [])["odtSoftcoreSkierSalesCurrency"] = "EUR";
+disabledSaves.AddProfile(previouslyEuro);
+var disabledTraders = new TradersTable
+{
+    [Traders.SKIER] = new Trader
+    {
+        Base = new TraderBase { Currency = CurrencyType.RUB },
+        Assort = null!,
+        Dialogue = [],
+        QuestAssort = [],
+    },
+};
 var disabledMod = Construct<SoftcoreMod>(
     new()
     {
@@ -712,9 +1029,29 @@ var disabledMod = Construct<SoftcoreMod>(
         ["templates"] = templates,
         ["hideout"] = disabledHideout,
         ["cloner"] = cloner,
+        ["traders"] = new TraderModule(disabledState, templates, disabledTraders, null!),
+        ["saves"] = disabledSaves,
+        ["skierProfiles"] = new SkierProfileCurrency(templates, disabledTraders, null!),
+        ["hideoutModule"] = new HideoutModule(
+            disabledState,
+            disabledHideout,
+            null!,
+            disabledHideoutConfig,
+            templates
+        ),
     }
 );
 await disabledMod.OnLoadAsync(CancellationToken.None);
+Check(
+    disabledState.VanillaCultistRewards.Count == 43
+        && Snapshot(disabledState.VanillaCultistRewards)
+            == Snapshot(disabledHideoutConfig.CultistCircle.DirectRewards)
+        && !ReferenceEquals(
+            disabledState.VanillaCultistRewards[0],
+            disabledHideoutConfig.CultistCircle.DirectRewards[0]
+        ),
+    "Disabled startup snapshots a copy of the cultist direct rewards for the editor"
+);
 Check(
     disabledState.VanillaRecipes.Count == originalHideout.Production.Recipes.Count
         && disabledState.Results.Count == 0,
@@ -723,6 +1060,10 @@ Check(
 Check(
     Snapshot(disabledState.VanillaRecipes) == Snapshot(disabledHideout.Production.Recipes),
     "Disabled snapshot is unchanged"
+);
+Check(
+    previouslyEuro.CharacterData.PmcData!.TradersInfo![Traders.SKIER].SalesSum == 123 * 134,
+    "Disabling Softcore restores RUB totals for EUR-marked profiles"
 );
 
 // 8/10: use real shared files and real craft page handlers without starting a web host.
@@ -881,8 +1222,433 @@ Check(
     "Saved baseline matches the exact persisted snapshot"
 );
 
+// Recipes added later are listed, marked and editable in the craft editor.
+files.Save(SoftcoreFiles.CraftsFile, new CraftData());
+var lateRecipe = Clone(akm);
+lateRecipe.Id = new MongoId();
+var lateWebState = new SoftcoreState
+{
+    VanillaRecipes = originalHideout.Production.Recipes,
+    LateRecipes = [lateRecipe],
+};
+var lateWeb = new SoftcoreWeb(lateWebState, files, templates, originalHideout, null!, cloner);
+var lateSession = new DraftSession(lateWebState, files, lateWeb);
+var latePage = Activator.CreateInstance(pageType)!;
+typeof(SessionPage)
+    .GetProperty("Session", BindingFlags.Instance | BindingFlags.NonPublic)!
+    .SetValue(latePage, lateSession);
+typeof(SessionPage)
+    .GetProperty("Web", BindingFlags.Instance | BindingFlags.NonPublic)!
+    .SetValue(latePage, lateWeb);
+pageType
+    .GetField("_data", BindingFlags.Instance | BindingFlags.NonPublic)!
+    .SetValue(latePage, lateSession.Crafts.Value);
+var lateRows = (
+    (IEnumerable<HideoutProduction>)
+        pageType
+            .GetProperty("Rows", BindingFlags.Instance | BindingFlags.NonPublic)!
+            .GetValue(latePage)!
+).ToList();
+Check(
+    lateRows.Count == originalHideout.Production.Recipes!.Count + 1 && lateRows.Contains(lateRecipe),
+    "The craft editor lists recipes added later after the main pass's"
+);
+Check(
+    (bool)Invoke(latePage, "IsLate", lateRecipe)! && !(bool)Invoke(latePage, "IsLate", akm)!,
+    "Only recipes added later are marked"
+);
+Invoke(latePage, "Select", lateRecipe);
+Invoke(latePage, "Edit", (Action)(() => Form(latePage).Count = 9));
+Check(
+    lateSession.Crafts.Value.Crafts.Single() is { Count: 9 } lateChange
+        && lateChange.Recipe == lateRecipe.Id.ToString(),
+    "Editing a recipe added later writes a change for its id"
+);
+Check(lateRecipe.Count == akm.Count, "Editing leaves the editor's copy of the recipe alone");
+
+// 17: cultist circle direct rewards (Hideout → Cultist recipes): matching, edits, removal, additions, bad entries,
+// the speed-up on top, the data file, the review lines and the editor page's handlers.
+var vanillaCircle = Read<HideoutConfig>(System.IO.Path.Combine(data, "configs/hideout.json"))
+    .CultistCircle.DirectRewards;
+List<string> CircleNames(IEnumerable<MongoId> ids) => ids.Select(id => Refs.ItemName(id)).ToList();
+CultistMatch MatchOf(DirectRewardSettings record) =>
+    new()
+    {
+        // Reversed: SPT sorts the sacrifice, so the order written must not matter.
+        Sacrifice = Enumerable.Reverse(CircleNames(record.RequiredItems)).ToList(),
+        Reward = CircleNames(record.Reward),
+    };
+(List<DirectRewardSettings> Table, IReadOnlyList<string> Warnings, string Detail) ApplyCultist(
+    CultistData cultist,
+    List<DirectRewardSettings>? table = null
+)
+{
+    table ??= Clone(vanillaCircle);
+    var run = Runner();
+    var detail = CultistRecipes.Apply(table, cultist, templates.Items, run);
+    return (table, run.CurrentWarnings, detail);
+}
+bool SameRecord(DirectRewardSettings left, DirectRewardSettings right) =>
+    CultistRecipes.Same(left.RequiredItems, right.RequiredItems)
+    && CultistRecipes.Same(left.Reward, right.Reward);
+
+var circleUnchanged = ApplyCultist(new CultistData());
+Check(
+    Snapshot(circleUnchanged.Table) == Snapshot(vanillaCircle)
+        && circleUnchanged.Warnings.Count == 0
+        && circleUnchanged.Detail == "0 changed, 0 removed, 0 added; 43 direct rewards",
+    "Without entries the direct rewards stay as they are"
+);
+
+var circleFirst = vanillaCircle[0];
+var circleGroup = vanillaCircle
+    .Where(record =>
+        record.RequiredItems.Count == 1
+        && record.RequiredItems[0] == new MongoId("66572b8d80b1cd4b6a67847f")
+    )
+    .ToList();
+Check(circleGroup.Count == 3, "Fixture: SPT 4.1.6 has three direct rewards for this single sacrifice");
+var circleDoubled = circleGroup.First(record => record.Reward.Distinct().Count() == 1);
+var cultistEdits = new CultistData
+{
+    Recipes =
+    [
+        new CultistEntry
+        {
+            Original = MatchOf(circleFirst),
+            Time = 120,
+            Repeatable = false,
+            Note = "kept",
+        },
+        new CultistEntry { Original = MatchOf(circleDoubled), Remove = true },
+        new CultistEntry
+        {
+            Sacrifice = ["BARTER_BOLTS", "BARTER_BOLTS"],
+            Reward = ["DRINK_BOTTLE_OF_FIERCE_HATCHLING_MOONSHINE"],
+            Time = 600,
+        },
+    ],
+};
+var circleEdited = ApplyCultist(cultistEdits);
+var circleExpected = Clone(vanillaCircle);
+circleExpected[0] = circleExpected[0] with { CraftTimeSeconds = 120, Repeatable = false };
+circleExpected.RemoveAt(vanillaCircle.IndexOf(circleDoubled));
+circleExpected.Add(
+    new DirectRewardSettings
+    {
+        RequiredItems = [ItemTpl.BARTER_BOLTS, ItemTpl.BARTER_BOLTS],
+        Reward = [ItemTpl.DRINK_BOTTLE_OF_FIERCE_HATCHLING_MOONSHINE],
+        CraftTimeSeconds = 600,
+        Repeatable = false,
+    }
+);
+Check(
+    circleEdited.Warnings.Count == 0
+        && circleEdited.Detail == "1 changed, 1 removed, 1 added; 43 direct rewards",
+    "Change, removal and addition are counted: " + circleEdited.Detail
+);
+Check(
+    Snapshot(circleEdited.Table) == Snapshot(circleExpected),
+    "A change matches its Original in any order and keeps what it doesn't set; Remove takes out only that alternative; an added recipe is appended, keeps repeated items and is one-time by default; everything else stays in order"
+);
+
+var circleBad = ApplyCultist(
+    new CultistData
+    {
+        Recipes =
+        [
+            new CultistEntry { Original = MatchOf(circleFirst), Reward = ["NOT_AN_ITEM"] },
+            new CultistEntry
+            {
+                Original = new CultistMatch { Sacrifice = ["BARTER_BOLTS"], Reward = ["BARTER_BOLTS"] },
+                Time = 1,
+            },
+            new CultistEntry { Original = MatchOf(circleGroup[0]), Time = 1 },
+            new CultistEntry { Original = MatchOf(circleGroup[0]), Time = 2 },
+            new CultistEntry { Sacrifice = [""], Reward = ["BARTER_BOLTS"], Time = 5 },
+            new CultistEntry { Sacrifice = ["BARTER_BOLTS"], Reward = ["BARTER_BOLTS"] },
+            new CultistEntry { Sacrifice = [], Reward = ["BARTER_BOLTS"], Time = 5 },
+            new CultistEntry { Original = MatchOf(vanillaCircle[1]), Time = -1 },
+        ],
+    }
+);
+string[] circleProblems =
+[
+    "unknown item 'NOT_AN_ITEM'; left unchanged",
+    "no direct reward with this sacrifice and reward",
+    "an earlier entry already changes the only matching direct reward",
+    "an item left empty; not added",
+    "no Time; not added",
+    "no sacrifice; not added",
+    "a negative Time (-1); left unchanged",
+];
+Check(
+    circleBad.Warnings.Count == circleProblems.Length
+        && circleProblems.All(problem => circleBad.Warnings.Any(warning => warning.Contains(problem))),
+    "Every bad entry is reported: " + string.Join(" | ", circleBad.Warnings)
+);
+Check(
+    circleBad.Detail == "1 changed, 0 removed, 0 added; 43 direct rewards"
+        && SameRecord(circleBad.Table[0], circleFirst)
+        && circleBad.Table[0].CraftTimeSeconds == circleFirst.CraftTimeSeconds
+        && circleBad.Table[1].CraftTimeSeconds == vanillaCircle[1].CraftTimeSeconds
+        && circleBad.Table.Single(record => SameRecord(record, circleGroup[0])).CraftTimeSeconds == 1,
+    "A bad entry is skipped as a whole and leaves its record as found; the first claim of a record wins"
+);
+
+var circleTwins = new List<DirectRewardSettings> { Clone(circleFirst), Clone(circleFirst) };
+var twinResult = ApplyCultist(
+    new CultistData
+    {
+        Recipes =
+        [
+            new CultistEntry { Original = MatchOf(circleFirst), Time = 7 },
+            new CultistEntry { Original = MatchOf(circleFirst), Time = 8 },
+        ],
+    },
+    circleTwins
+);
+Check(
+    circleTwins.Select(record => record.CraftTimeSeconds).SequenceEqual([7, 8])
+        && twinResult.Warnings.Count == 0,
+    "Each entry takes its own copy of identical direct rewards"
+);
+
+foreach (var (cultistOn, circleSpeed) in new[] { (true, 10d), (false, 10d), (true, 1d) })
+{
+    var localState = new SoftcoreState();
+    localState.Config.Hideout.CultistRecipes = cultistOn;
+    localState.Config.Hideout.CultistCircleSpeed = circleSpeed;
+    localState.Cultist = Clone(cultistEdits);
+    var hideoutConfig = Read<HideoutConfig>(System.IO.Path.Combine(data, "configs/hideout.json"));
+    var run = new FeatureRunner(null, false);
+    new HideoutModule(
+        localState,
+        Hideout(),
+        Read<GlobalTable>(System.IO.Path.Combine(data, "database/globals.json")),
+        hideoutConfig,
+        templates
+    ).Apply(run);
+    var circle = hideoutConfig.CultistCircle.DirectRewards;
+    var features = run.Results.Select(result => result.Feature).ToList();
+    Check(
+        features.IndexOf("Cultist recipes") >= 0
+            && features.IndexOf("Cultist recipes") < features.IndexOf("Cultist circle speed")
+            && run.Results.Single(result => result.Feature == "Cultist recipes").Status
+                == (cultistOn ? FeatureStatus.Applied : FeatureStatus.Disabled),
+        "Cultist recipes runs before the circle speed-up, only when switched on"
+    );
+    Check(
+        circle[0].CraftTimeSeconds
+                == (int)Math.Ceiling((cultistOn ? 120 : circleFirst.CraftTimeSeconds) / circleSpeed)
+            && circle.Any(record => record.RequiredItems.All(id => id == ItemTpl.BARTER_BOLTS))
+                == cultistOn
+            && circle.Count == 43,
+        "Edited and added cultist times get Cultist circle speed like the vanilla ones"
+    );
+}
+
+foreach (var allRepeatable in new[] { true, false })
+{
+    var localState = new SoftcoreState();
+    localState.Config.Hideout.CultistAllRepeatable = allRepeatable;
+    localState.Cultist = Clone(cultistEdits);
+    var hideoutConfig = Read<HideoutConfig>(System.IO.Path.Combine(data, "configs/hideout.json"));
+    var run = new FeatureRunner(null, false);
+    new HideoutModule(
+        localState,
+        Hideout(),
+        Read<GlobalTable>(System.IO.Path.Combine(data, "database/globals.json")),
+        hideoutConfig,
+        templates
+    ).Apply(run);
+    var circle = hideoutConfig.CultistCircle.DirectRewards;
+    var features = run.Results.Select(result => result.Feature).ToList();
+    var repeatableStep = run.Results.Single(result => result.Feature == "All cultist recipes repeatable");
+    Check(
+        features.IndexOf("Cultist recipes") < features.IndexOf("All cultist recipes repeatable")
+            && features.IndexOf("All cultist recipes repeatable") < features.IndexOf("Cultist circle speed")
+            && repeatableStep.Status == (allRepeatable ? FeatureStatus.Applied : FeatureStatus.Disabled),
+        "All cultist recipes repeatable runs after the cultist edits, only when switched on"
+    );
+    // The edits make the first record one-time explicitly and add a one-time recipe; one vanilla record is removed.
+    var oneTimeAfterEdits = vanillaCircle.Count(record => !record.Repeatable && !ReferenceEquals(record, circleDoubled))
+        + (circleFirst.Repeatable ? 1 : 0)
+        + 1;
+    Check(
+        allRepeatable
+            ? circle.All(record => record.Repeatable)
+                && repeatableStep.Detail == $"{oneTimeAfterEdits} of {circle.Count} direct rewards were one-time"
+            : circle.Count(record => !record.Repeatable) == oneTimeAfterEdits,
+        allRepeatable
+            ? "Every direct reward ends up repeatable, edited and added ones included: " + repeatableStep.Detail
+            : "Off leaves the one-time flags alone"
+    );
+}
+Check(!new SoftcoreConfig().Hideout.CultistAllRepeatable, "All cultist recipes repeatable is off by default");
+
+Check(
+    Read<CultistData>(System.IO.Path.Combine(source, "data/cultist.jsonc")).Recipes.Count == 0
+        && new SoftcoreConfig().Hideout.CultistRecipes,
+    "The shipped cultist data changes nothing and the switch defaults to on"
+);
+files.Save(SoftcoreFiles.CultistFile, cultistEdits);
+var cultistText = File.ReadAllText(files.PathOf(SoftcoreFiles.CultistFile));
+Check(
+    Snapshot(files.Load<CultistData>(SoftcoreFiles.CultistFile, [])) == Snapshot(cultistEdits)
+        && cultistText.StartsWith("// Cultist circle direct rewards")
+        && !cultistText.Contains("null"),
+    "Cultist data round-trips through its file, header first, unset fields left out"
+);
+
+// Review lines and the page's handlers, with real English names and no web host.
+var englishLocales = new SPTarkov.Server.Core.Services.Locales.LocaleService(
+    Silent<SPTarkov.Server.Core.Services.Locales.LocaleService>.Create(),
+    new LocaleTable
+    {
+        Global = new()
+        {
+            ["en"] = new LazyLoad<GlobalLocaleDictionary>(
+                () =>
+                    Read<GlobalLocaleDictionary>(
+                        System.IO.Path.Combine(data, "database/locales/global/en.json")
+                    ),
+                cacheValue: true
+            ),
+        },
+        Menu = [],
+        Languages = [],
+    },
+    null!
+);
+files.Save(SoftcoreFiles.CultistFile, new CultistData());
+var cultistState = new SoftcoreState
+{
+    VanillaCultistRewards = vanillaCircle,
+    Cultist = new CultistData(),
+};
+var cultistWeb = new SoftcoreWeb(
+    cultistState,
+    files,
+    templates,
+    originalHideout,
+    englishLocales,
+    cloner
+);
+var cultistSession = new DraftSession(cultistState, files, cultistWeb);
+Check(
+    cultistSession.File("cultist") is { Page: "/softcore/cultist", Title: "Cultist recipes" }
+        && cultistSession.Files.ToList().IndexOf(cultistSession.Cultist)
+            == cultistSession.Files.ToList().IndexOf(cultistSession.Recipes) + 1,
+    "The cultist file is in the editor session, after the new recipes"
+);
+var circleHelper = new CultistWeb(
+    cultistState,
+    cultistWeb,
+    Read<HideoutConfig>(System.IO.Path.Combine(data, "configs/hideout.json")),
+    templates,
+    null!,
+    null!,
+    Construct<SaveServer>([]),
+    new HashUtil(null!)
+);
+var cultistPageType = typeof(Softcore.Web.Pages.Cultist);
+var cultistPage = Activator.CreateInstance(cultistPageType)!;
+typeof(SessionPage)
+    .GetProperty("Session", BindingFlags.Instance | BindingFlags.NonPublic)!
+    .SetValue(cultistPage, cultistSession);
+typeof(SessionPage)
+    .GetProperty("Web", BindingFlags.Instance | BindingFlags.NonPublic)!
+    .SetValue(cultistPage, cultistWeb);
+cultistPageType
+    .GetProperty("Circle", BindingFlags.Instance | BindingFlags.NonPublic)!
+    .SetValue(cultistPage, circleHelper);
+List<CultistRow> PageRows() =>
+    (List<CultistRow>)
+        cultistPageType
+            .GetField("_rows", BindingFlags.Instance | BindingFlags.NonPublic)!
+            .GetValue(cultistPage)!;
+void PageEdit(Action<CultistRow, CultistEntry> edit) => Invoke(cultistPage, "EditEntry", edit);
+var draftCultist = cultistSession.Cultist.Value.Recipes;
+Invoke(cultistPage, "Rebuild");
+Check(PageRows().Count == 43, "The page lists every direct reward as found");
+Invoke(cultistPage, "Select", PageRows()[0]);
+PageEdit((_, entry) => entry.Time = 300);
+Check(
+    draftCultist.Single() is { Time: 300, Sacrifice: null, Reward: null, Repeatable: null } timeEntry
+        && CultistRecipes.Same(
+            timeEntry.Original!.Sacrifice.Select(reference =>
+                Refs.TryItem(reference, out var id) ? id : MongoId.Empty()
+            ),
+            circleFirst.RequiredItems
+        ),
+    "Editing a recipe as found writes an entry with its Original and only the changed field"
+);
+var timeChange = cultistSession.Changes().Single();
+Check(
+    timeChange.File == "Cultist recipes"
+        && timeChange.Before is null
+        && timeChange.After == "5m 00s"
+        && timeChange.What.Contains(" → ")
+        && timeChange.What.Contains(cultistWeb.Find(RefKind.Item, Refs.ItemName(circleFirst.Reward[0]))!.Name)
+        && !timeChange.What.Contains(circleFirst.Reward[0].ToString()),
+    "The review line names the recipe in English and says what changes: "
+        + timeChange.What
+        + ": "
+        + timeChange.After
+);
+PageEdit((_, entry) => entry.Time = circleFirst.CraftTimeSeconds);
+Check(
+    draftCultist.Count == 0 && !cultistSession.IsDirty,
+    "Setting a value back to the found one drops the empty entry"
+);
+Invoke(
+    cultistPage,
+    "EditRows",
+    true,
+    (Func<List<(string Ref, int Count)>, bool>)(
+        rows =>
+        {
+            rows.Add(("BARTER_BOLTS", 2));
+            return true;
+        }
+    )
+);
+Check(
+    draftCultist.Single().Reward is { } rewardRefs
+        && rewardRefs.Count == circleFirst.Reward.Count + 2
+        && rewardRefs.Count(reference => reference == "BARTER_BOLTS") == 2,
+    "Item rows with a count write that many references"
+);
+PageEdit((_, entry) => entry.Remove = true);
+Check(
+    PageRows()[0].IsRemoved && cultistSession.Changes().Single().After == "removed",
+    "Remove keeps the entry and takes the recipe out"
+);
+Check(
+    cultistSession.SaveAll().Count == 0 && !cultistSession.IsDirty && cultistSession.NeedsRestart,
+    "Saved cultist edits wait for a restart"
+);
+Invoke(cultistPage, "BackToFound");
+Check(draftCultist.Count == 0 && cultistSession.IsDirty, "Back to as found drops the entry");
+Invoke(cultistPage, "Undo");
+Check(
+    draftCultist.Single().Remove is true && !cultistSession.IsDirty,
+    "Undo puts back the saved entry"
+);
+Invoke(cultistPage, "AddRecipe");
+var addedRow = PageRows().Single(row => row.IsAdded);
+Check(
+    addedRow.Result is null
+        && addedRow.Warnings.Single().Contains("an item left empty")
+        && cultistSession.Changes().Any(change => change.What.StartsWith("new: ")),
+    "A new recipe starts with empty item rows and says so until they're picked"
+);
+Invoke(cultistPage, "DeleteEntry");
+Check(!cultistSession.IsDirty, "Deleting the new recipe leaves only the saved entries");
+
 Console.WriteLine(
-    $"PASS: {checks} assertions covering all 15 reviewed findings; vanilla requirement round-trips, invalid input, atomic write failures, shared saves and stale tabs. No deployment, server or profile access."
+    $"PASS: {checks} assertions covering the 15 reviewed findings, Skier currency toggles, cultist recipes, vanilla requirement round-trips, invalid input, atomic write failures, shared saves and stale tabs. No deployment, server or profile access."
 );
 Directory.Delete(scratch, recursive: true);
 

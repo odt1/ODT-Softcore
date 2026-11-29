@@ -235,14 +235,22 @@ public sealed class TraderModule(
     {
         var skier = traders[Traders.SKIER];
         var euroPrice =
-            templates.Handbook.Items.First(item => item.Id == ItemTpl.MONEY_EUROS).Price
-            ?? throw new InvalidOperationException("Euro has no handbook price");
+            SkierProfileCurrency.EuroPrice(templates)
+            ?? throw new InvalidOperationException("Euro has no valid handbook price");
+        var thresholds = (skier.Base.LoyaltyLevels ?? [])
+            .Select(level =>
+                (
+                    Level: level,
+                    Minimum: checked((long)Math.Round((level.MinSalesSum ?? 0) / euroPrice))
+                )
+            )
+            .ToArray();
 
         skier.Base.Currency = CurrencyType.EUR;
         skier.Base.BalanceEuro = 700000;
-        foreach (var level in skier.Base.LoyaltyLevels ?? [])
+        foreach (var (level, minimum) in thresholds)
         {
-            level.MinSalesSum = (long)Math.Round((level.MinSalesSum ?? 0) / euroPrice);
+            level.MinSalesSum = minimum;
         }
 
         // Skier's euro offer stays priced in roubles, otherwise he would sell euros for euros.

@@ -8,9 +8,7 @@ using SPTarkov.Server.Core.Utils;
 namespace Softcore.Core;
 
 /// <summary>
-/// Finds, reads and writes config.jsonc and data/*.jsonc.
-/// Files live next to the dll, unless a Debug build left softcore.devpath there: then they are read from and
-/// written to the project folder it names, so web edits land in the repository.
+/// Reads and writes config.jsonc and data/*.jsonc in the mod's own folder, next to the dll.
 /// </summary>
 [Injectable(InjectionType.Singleton)]
 public sealed class SoftcoreFiles
@@ -21,10 +19,9 @@ public sealed class SoftcoreFiles
     public const string TradersFile = "data/traders.jsonc";
     public const string CraftsFile = "data/crafts.jsonc";
     public const string RecipesFile = "data/recipes.jsonc";
+    public const string CultistFile = "data/cultist.jsonc";
     public const string ScavCaseFile = "data/scavcase.jsonc";
     public const string ItemsFile = "data/items.jsonc";
-
-    private const string DevPathFile = "softcore.devpath";
 
     /// <summary>First line of each data file; the web editor writes it back on save.</summary>
     private static readonly Dictionary<string, string> Headers = new()
@@ -36,6 +33,8 @@ public sealed class SoftcoreFiles
             "Changes to vanilla recipes (Crafting.CraftChanges). See README for the order operations run in.",
         [RecipesFile] =
             "Recipes Softcore adds (Crafting.NewRecipes; group \"containers\" belongs to Progression.ProgressiveSecureContainers).",
+        [CultistFile] =
+            "Cultist circle direct rewards Softcore changes, removes or adds (Hideout.CultistRecipes). See README.",
         [ScavCaseFile] = "Scav case data (ScavCase section of config.jsonc).",
         [ItemsFile] =
             "Item data (Miscellaneous section, Progression.BiggerStash and Progression.BiggerSecureContainers).",
@@ -57,35 +56,11 @@ public sealed class SoftcoreFiles
             AllowTrailingCommas = true,
         };
 
-        ModFolder = modHelper.GetAbsolutePathToModFolder(Assembly.GetExecutingAssembly());
-        Root = ModFolder;
-
-        var devPathFile = Path.Combine(ModFolder, DevPathFile);
-        if (File.Exists(devPathFile))
-        {
-            var devRoot = File.ReadAllText(devPathFile).Trim();
-            if (Directory.Exists(devRoot))
-            {
-                Root = devRoot;
-                IsDevLink = true;
-            }
-            else
-            {
-                _logger.Warning(
-                    $"[Softcore] {DevPathFile} points to missing folder '{devRoot}', using the mod folder."
-                );
-            }
-        }
+        Root = modHelper.GetAbsolutePathToModFolder(Assembly.GetExecutingAssembly());
     }
 
-    /// <summary>Folder the dll was loaded from.</summary>
-    public string ModFolder { get; }
-
-    /// <summary>Folder config.jsonc and data/ are read from and written to.</summary>
+    /// <summary>The folder the dll was loaded from; config.jsonc and data/ are read from and written to it.</summary>
     public string Root { get; }
-
-    /// <summary>True when Root is the project folder of a Debug build.</summary>
-    public bool IsDevLink { get; }
 
     public string PathOf(string relativePath) => Path.Combine(Root, relativePath);
 
@@ -128,6 +103,7 @@ public sealed class SoftcoreFiles
         state.Traders = Load<TraderData>(TradersFile, state.LoadWarnings);
         state.Crafts = Load<CraftData>(CraftsFile, state.LoadWarnings);
         state.Recipes = Load<RecipeData>(RecipesFile, state.LoadWarnings);
+        state.Cultist = Load<CultistData>(CultistFile, state.LoadWarnings);
         state.ScavCase = Load<ScavCaseData>(ScavCaseFile, state.LoadWarnings);
         state.Items = Load<ItemData>(ItemsFile, state.LoadWarnings);
     }

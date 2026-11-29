@@ -68,7 +68,7 @@
     // Be a man, don't change this: with the price variance, non-FIR barters are close to infinite money.
     "FoundInRaidOnlyBarters": true,
     // Sets the sell chance of your own offers to 0. 3.11 called this "sellingOnFlea" and documented the opposite; see PORTING.md.
-    "DisablePlayerSales": false
+    "DisablePlayerSales": true
   },
 
   // Traders: Better sell prices, different buy categories, a pacifist Fence, fair case barters, Skier in euros.
@@ -83,7 +83,7 @@
     "FenceOfferCount": 30,
     // Fair prices and barters for hideout cases and the LEDX dogtag barter.
     "FairCaseBarters": true,
-    // Skier trades, pays quest rewards and counts loyalty in euros. Existing profiles need their Skier salesSum divided by the euro price (see README).
+    // Skier trades, pays quest rewards and counts loyalty in euros. Changing this setting converts saved Skier sales totals in either direction after a server restart.
     "SkierUsesEuros": true,
     // Multiplies per-restock purchase limits for the nine listed vanilla traders, including Ref. Does not change stock or offers added after Softcore; edition bonuses apply afterward.
     "BuyLimitMultiplier": 2
@@ -123,12 +123,16 @@
     "Enabled": true,
     // Construction times are divided by this.
     "ConstructionSpeed": 100,
-    // Base craft times are divided by this, except bitcoin, moonshine and purified water, which have their own speeds. Secure container recipes get it too. SPT's five-second minimum and native time caps still apply.
+    // Base craft times are divided by this, except bitcoin, moonshine and purified water, which have their own speeds. Secure container recipes get it too, and recipes other mods add later only with Crafting → Recipes added later. SPT's five-second minimum and native time caps still apply.
     "CraftSpeed": 100,
     // Divides moonshine production time only; each bottle still consumes two sugar packs and one purified-water canister.
     "MoonshineSpeed": 10,
     // Divides production time. SPT drains filters by elapsed time, so faster production also uses less filter per canister.
     "PurifiedWaterSpeed": 10,
+    // Applies the cultist recipe edits, which change, remove or add direct rewards: the fixed rewards for sacrificing exactly the listed items. Their times are before Cultist circle speed.
+    "CultistRecipes": true,
+    // Removes the one-time flag from every direct reward, including those from the cultist recipe edits: each can be received again and again. Where several rewards share a sacrifice, the circle picks one of them at random every time instead of handing out the one-time ones first.
+    "CultistAllRepeatable": false,
     // Divides normal, bonus and direct ritual times. SPT's craftTimeOverride takes precedence for normal/bonus rituals, but direct swaps use their own times.
     "CultistCircleSpeed": 10,
     // Crafting time needed per Crafting skill point (vanilla 8 h) is divided by this, to make up for the faster crafts. Hideout Management gets a fixed amount per finished craft and isn't affected. SPT 4.1 stores the result in whole seconds.
@@ -145,16 +149,18 @@
 
   // Crafting: Rebalanced vanilla recipes and nine new ones.
   "Crafting": {
-    "Enabled": false,
+    "Enabled": true,
     // Rebalance of vanilla recipes around component rarity, usefulness, trader prices and plain lore logic.
     "CraftChanges": true,
     // Ophthalmoscope, Obdolbos, CALOK-B, Adrenaline, 3-(b-TG), OLOLO, L1, Trimadol, Meldonin. Secure container recipes belong to Progression.
-    "NewRecipes": true
+    "NewRecipes": true,
+    // Other mods can add recipes after Softcore's main pass, such as HideoutBackport's crafts for items from content backports or CratesInAirdrop's contraband box. On: Softcore's late pass (PostLoad + 100) takes them from the running server, applies their craft changes and divides their times by the Hideout speeds, like every other recipe; the craft editor lists them either way. Off: they keep the values their mods gave them.
+    "LateRecipes": true
   },
 
   // Scav case: Alcohol-only launches with targetable value tiers, and a reward pool without junk.
   "ScavCase": {
-    "Enabled": false,
+    "Enabled": true,
     // Filters cheap or useless items (cheap weapon-specific mods, iron sights, gas blocks, mounts, ...) and boss, quest and broken items out of the reward pool. Safe to use on its own.
     "BetterRewards": true,
     // Alcohol-only launches (Pevko, vodka, whiskey, moonshine, intel) and new reward tiers: common under 20k, rare 20k to 60k, superrare 60k to 1.2M.

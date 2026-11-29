@@ -1,4 +1,4 @@
-// Recipes Softcore adds (Crafting.NewRecipes; group "containers" belongs to Progression.ProgressiveSecureContainers). See README.
+// Recipes Softcore adds (Crafting.NewRecipes; group "containers" belongs to Progression.ProgressiveSecureContainers).
 {
   "Recipes": [
     {
@@ -9,6 +9,10 @@
       "Count": 1,
       "Time": 5600,
       "NeedFuel": true,
+      "Continuous": false,
+      "ProductionLimit": 0,
+      "Locked": false,
+      "Disabled": false,
       "Note": "alpha; time is divided by Hideout.CraftSpeed, as in 3.11",
       "Requirements": [
         {
@@ -41,6 +45,10 @@
       "Count": 1,
       "Time": 10800,
       "NeedFuel": true,
+      "Continuous": false,
+      "ProductionLimit": 0,
+      "Locked": false,
+      "Disabled": false,
       "Note": "beta; time is divided by Hideout.CraftSpeed, as in 3.11",
       "Requirements": [
         {
@@ -73,6 +81,10 @@
       "Count": 1,
       "Time": 35000,
       "NeedFuel": true,
+      "Continuous": false,
+      "ProductionLimit": 0,
+      "Locked": false,
+      "Disabled": false,
       "Note": "epsilon; time is divided by Hideout.CraftSpeed, as in 3.11",
       "Requirements": [
         {
@@ -109,6 +121,10 @@
       "Count": 1,
       "Time": 61200,
       "NeedFuel": true,
+      "Continuous": false,
+      "ProductionLimit": 0,
+      "Locked": false,
+      "Disabled": false,
       "Note": "gamma; time is divided by Hideout.CraftSpeed, as in 3.11",
       "Requirements": [
         {
@@ -149,6 +165,10 @@
       "Count": 1,
       "Time": 105,
       "NeedFuel": false,
+      "Continuous": false,
+      "ProductionLimit": 0,
+      "Locked": false,
+      "Disabled": false,
       "Note": "Ophthalmoscope",
       "Requirements": [
         {
@@ -185,6 +205,10 @@
       "Count": 8,
       "Time": 564,
       "NeedFuel": false,
+      "Continuous": false,
+      "ProductionLimit": 0,
+      "Locked": false,
+      "Disabled": false,
       "Note": "Obdolbos; Did you always want to run your own meth lab in Tarkov? Now you can.",
       "Requirements": [
         {
@@ -232,6 +256,10 @@
       "Count": 2,
       "Time": 48,
       "NeedFuel": false,
+      "Continuous": false,
+      "ProductionLimit": 0,
+      "Locked": false,
+      "Disabled": false,
       "Note": "CALOK",
       "Requirements": [
         {
@@ -256,6 +284,10 @@
       "Count": 1,
       "Time": 23,
       "NeedFuel": false,
+      "Continuous": false,
+      "ProductionLimit": 0,
+      "Locked": false,
+      "Disabled": false,
       "Note": "Adrenaline",
       "Requirements": [
         {
@@ -280,7 +312,11 @@
       "Count": 2,
       "Time": 31,
       "NeedFuel": false,
-      "Note": "ThreebTG",
+      "Continuous": false,
+      "ProductionLimit": 0,
+      "Locked": false,
+      "Disabled": false,
+      "Note": "",
       "Requirements": [
         {
           "Area": "MedStation",
@@ -308,6 +344,10 @@
       "Count": 3,
       "Time": 71,
       "NeedFuel": false,
+      "Continuous": false,
+      "ProductionLimit": 0,
+      "Locked": false,
+      "Disabled": false,
       "Note": "OLOLO",
       "Requirements": [
         {
@@ -354,6 +394,10 @@
       "Count": 1,
       "Time": 71,
       "NeedFuel": false,
+      "Continuous": false,
+      "ProductionLimit": 0,
+      "Locked": false,
+      "Disabled": false,
       "Note": "L1",
       "Requirements": [
         {
@@ -371,35 +415,6 @@
       ]
     },
     {
-      "Id": "63da4dbee8fa73e225000010",
-      "Group": "crafts",
-      "Area": "MedStation",
-      "Product": "STIM_3BTG_STIMULANT_INJECTOR",
-      "Count": 2,
-      "Time": 31,
-      "NeedFuel": false,
-      "Disabled": true,
-      "Note": "P22; defined in 3.11 but never registered (not in additionalCraftingRecipes)",
-      "Requirements": [
-        {
-          "Area": "MedStation",
-          "Level": 3
-        },
-        {
-          "Item": "STIM_ADRENALINE_INJECTOR",
-          "Count": 1
-        },
-        {
-          "Item": "BARTER_BOTTLE_OF_HYDROGEN_PEROXIDE",
-          "Count": 1
-        },
-        {
-          "Item": "FOOD_ALYONKA_CHOCOLATE_BAR",
-          "Count": 1
-        }
-      ]
-    },
-    {
       "Id": "63da4dbee8fa73e225000011",
       "Group": "crafts",
       "Area": "MedStation",
@@ -407,6 +422,10 @@
       "Count": 2,
       "Time": 52,
       "NeedFuel": false,
+      "Continuous": false,
+      "ProductionLimit": 0,
+      "Locked": false,
+      "Disabled": false,
       "Note": "Trimadol",
       "Requirements": [
         {
@@ -431,6 +450,10 @@
       "Count": 2,
       "Time": 39,
       "NeedFuel": false,
+      "Continuous": false,
+      "ProductionLimit": 0,
+      "Locked": false,
+      "Disabled": false,
       "Note": "Meldonin",
       "Requirements": [
         {
@@ -443,93 +466,6 @@
         },
         {
           "Item": "STIM_MULE_STIMULANT_INJECTOR",
-          "Count": 1
-        }
-      ]
-    },
-    {
-      "Id": "63da4dbee8fa73e225000013",
-      "Group": "crafts",
-      "Area": "MedStation",
-      "Product": "STIM_3BTG_STIMULANT_INJECTOR",
-      "Count": 2,
-      "Time": 31,
-      "NeedFuel": false,
-      "Disabled": true,
-      "Note": "PNB; defined in 3.11 but never registered (not in additionalCraftingRecipes)",
-      "Requirements": [
-        {
-          "Area": "MedStation",
-          "Level": 3
-        },
-        {
-          "Item": "STIM_ADRENALINE_INJECTOR",
-          "Count": 1
-        },
-        {
-          "Item": "BARTER_BOTTLE_OF_HYDROGEN_PEROXIDE",
-          "Count": 1
-        },
-        {
-          "Item": "FOOD_ALYONKA_CHOCOLATE_BAR",
-          "Count": 1
-        }
-      ]
-    },
-    {
-      "Id": "63da4dbee8fa73e225000015",
-      "Group": "crafts",
-      "Area": "MedStation",
-      "Product": "STIM_3BTG_STIMULANT_INJECTOR",
-      "Count": 2,
-      "Time": 31,
-      "NeedFuel": false,
-      "Disabled": true,
-      "Note": "SJ9; defined in 3.11 but never registered (not in additionalCraftingRecipes)",
-      "Requirements": [
-        {
-          "Area": "MedStation",
-          "Level": 3
-        },
-        {
-          "Item": "STIM_ADRENALINE_INJECTOR",
-          "Count": 1
-        },
-        {
-          "Item": "BARTER_BOTTLE_OF_HYDROGEN_PEROXIDE",
-          "Count": 1
-        },
-        {
-          "Item": "FOOD_ALYONKA_CHOCOLATE_BAR",
-          "Count": 1
-        }
-      ]
-    },
-    {
-      "Id": "63da4dbee8fa73e225000016",
-      "Group": "crafts",
-      "Area": "MedStation",
-      "Product": "STIM_3BTG_STIMULANT_INJECTOR",
-      "Count": 2,
-      "Time": 31,
-      "NeedFuel": false,
-      "Disabled": true,
-      "Note": "SJ12; defined in 3.11 but never registered (not in additionalCraftingRecipes)",
-      "Requirements": [
-        {
-          "Area": "MedStation",
-          "Level": 3
-        },
-        {
-          "Item": "STIM_ADRENALINE_INJECTOR",
-          "Count": 1
-        },
-        {
-          "Item": "BARTER_BOTTLE_OF_HYDROGEN_PEROXIDE",
-          "Count": 1
-        },
-        {
-          "Item": "FOOD_ALYONKA_CHOCOLATE_BAR",
           "Count": 1
         }
       ]

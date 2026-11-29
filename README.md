@@ -1,96 +1,134 @@
-# Softcore
+# Softcore: Proper Singleplayer Experience for SPT
 
-A "survival RPG" rebalance for Single Player Tarkov, focused on economy and crafting, with a sprinkle of extra features.
+Fun, Fair and Rewarding flea market, economy, crafting, and hideout vital overhaul mod for definitive single-player RPG experience and progression. Variety of SP-focused and anti-MMO quality of life tweaks included. Actually not so softcore at all.
 
-Version 4.0.0 is a from-scratch C# port for SPT 4.1 of the 3.11 TypeScript mod (branches `SPT310` and older). Its balance still comes from 3.11 and has not been played on 4.1 yet: [PORTING.md](PORTING.md) lists what ported cleanly and which decisions are still open. A new profile is highly recommended.
+The mission of this overhaul mod is to make SPT *feel* like a proper single-player survival-RPG game with as little changes as possible, removing MMO annoyances and cheap flea market abuses, while saving overall tone and vibe, offering fun, thought out, fair and balanced progression and economy experience.
 
-## Features
+If you are too used to buying all your loadouts, items and keys on (fake)flea market, while totally ignoring trader and quest progression, abusing (fake)flea sales to generate free millions, and bored to death with cheap availability of items in stock SPT, this mod radically changes that aspect of the game. All items, even the cheapest, are valuable now.
 
-Flea market and economy:
+In a way, it makes the game *easier*. In other ways - **harder**.
 
-- Flea base prices come from the handbook (trader) prices through SPT's own flea price generation, at SPT's level by default (handbook × 1.5, more for craft ingredients and keycards, never below what traders pay); SPT 3.x's "live" price snapshot is gone, and everything else is balanced around this.
-- "Pacifist" flea market and Fence: meds, barter items, food and info items. The flea also has explicit craft/barter, quest-equipment, headset and key exceptions. BSG's flea-banned items stay off it even when another mod unlocks them.
-- Barter-only economy: offers ask for found-in-raid or crafted items of similar value, with a wide random variance, so even an AA battery or a Crickent lighter is worth looting.
-- The flea opens at level 5; offers are pristine; prices sit a bit above value.
+But most important of all, it offers fresh, engaging and fun singleplayer Tushonka experience. Enjoy the Softcore!
 
-Hideout and crafting:
+*New profile highly recommended.*
 
-- 100x faster construction and crafts, 10x faster moonshine, purified water and cultist circle, and a much stronger bitcoin farm. Fuel consumption is 10x to compensate.
-- Progressive stash and secure containers: new profiles start with a level 1 stash and a waist pouch, and work up to Gamma through expensive but fair container crafts. The Collector quest is reworked so it no longer requires every other quest.
-- A rebalance of about 40 vanilla recipes and nine new ones (Ophthalmoscope, CALOK-B, Adrenaline, 3-(b-TG), OLOLO, L1, Trimadol, Meldonin, and Obdolbos for your own underground lab).
-- Scav case: alcohol-only launches with targetable value tiers and a reward pool cleaned of junk.
+## Softcore 4.0.0 · Built for SPT 4.1.6 · Server mod only
 
-Traders, insurance and the rest:
+## Installation
 
-- Traders pay more, with more per loyalty level; Therapist, Ragman and Skier buy different categories; hideout cases cost a fair price; Skier deals in euros.
-- Insurance: Prapor is expensive with an 80% per-item return chance, Therapist is cheap with 60%; both schedule returns immediately, delivered on the next 10-second check. Returned items wait 30 days. Labs and Labyrinth still have no insurance.
-- Bigger secure containers, stash and hideout containers, a SICC case that is a real upgrade over the documents case, and small cases in special slots.
-- Unexamined items are back with a 0.2 s examine time, no backpack restrictions, no discard limit, no raid item limits, 10x ammo stacks, bigger money stacks.
-- Easier Crisis, Drip-Out, Circulate and Colleagues 3. Optional Vitality, Sniper, Surgery, MagDrills and WeaponTreatment experience buffs remain available but are disabled by default.
+1. Close the game and stop the SPT server. Back up `SPT_Runtime/user/profiles/` if you're keeping an existing save.
+2. Extract the release ZIP into your SPT folder, next to `EscapeFromTarkov.exe`. You should end up with `SPT_Runtime/user/mods/ODT-Softcore/`. If you're replacing an older Softcore install, back up its settings and use the files from this release as your starting point.
+3. Start the server. Open [Softcore configurator in your browser](https://127.0.0.1:6969/softcore) to pick your settings before you launch the game. Save any changes and ***restart the server*** first.
 
-## Install
+**A new profile is recommended.** The level 1 stash and waist pouch are starting gear rules. They won't take away the stash upgrades or secure container you already have. You can still use the other features on an existing save.
 
-Extract the release zip next to `EscapeFromTarkov.exe`; it contains `SPT_Runtime/user/mods/ODT-Softcore/`. Softcore is a server mod only.
+## Flea market and economy
 
-Existing profiles:
+The flea opens at **level 5**. It's a "pacifist" market: mostly meds, barter goods, food and info items, with a few exceptions for crafting and barter ingredients, quest gear, headsets and keys. Random-spawn quest keys and marked keys have their own lists, now including the Corpse room and Rusted bloody keys as marked keys. BSG's bans still apply to generated listings unless Softcore explicitly opens the item. Trader offers are separate.
 
-- The progressive stash and secure containers only apply to profiles created after installing.
-- With `Traders.SkierUsesEuros`, Skier's loyalty thresholds are in euros. On an existing profile, open `SPT_Runtime/user/profiles/<id>.json`, find `TradersInfo` → `58330581ace78e27b8b10cee` and divide `salesSum` by the euro price (134 roubles in SPT 4.1.6). Otherwise Skier jumps to a high loyalty level.
+Pay with stuff you've found in raid or crafted. The flea asks for random items around the same value, with enough wiggle room for some frankly ridiculous trades. Check it again after a few raids. You might already have what the next seller wants.
 
-## Configuration
+Softcore uses SPT 4.1's handbook-based price generation and fixes the old market snapshot getting added on top of those prices. Most items start at **1.5× handbook value**, with craft ingredients and some keys worth extra. Generated offers come in pristine condition and ordinary offers cost a bit extra, so there's still a reason to loot or make things yourself. Ammo boxes are priced for the rounds inside, and a Physical Bitcoin has a handbook value of **₽100,000**.
 
-`config.jsonc` holds the settings, one section per game system: `General`, `Economy`, `Flea`, `Traders`, `Insurance`, `Hideout`, `Crafting`, `ScavCase`, `Progression`, `Miscellaneous`. Every section has its own `Enabled`. Multipliers and speeds use 1 for vanilla, and values that may be `null` use `null` for vanilla. Each option is described by a comment in the file; the descriptions come from the code, so the web editor shows the same text and writes the comments back when it saves. A missing `config.jsonc` is recreated with the defaults at the next server start. An existing unreadable or invalid config disables Softcore instead of applying defaults; the file is left untouched and the server log explains the problem. Sections and nested option objects must not be `null`.
+Cash offers are set to **0%** by default. SPT can still fall back to cash if it can't find a suitable barter. Your own listings can sell if they meet the flea rules. You can set a small cash share yourself, stop your listings from selling, or move the flea unlock to **level 99** and leave trader offers and the handbook price changes in place.
 
-The stash settings now belong to `Progression`, so they follow `Progression.Enabled` independently of `Hideout.Enabled`. Item and player/bot settings share `Miscellaneous.Enabled`. Older C# config copies need their four stash keys moved from `Hideout` to `Progression` and their `Items`/`Player` settings combined under `Miscellaneous`; there is no automatic migration for those pre-release layouts.
+## Stash, secure containers and Collector
 
-The balance data lives in `data/`:
+Start at **stash level 1 and with a waist pouch**, whatever edition you picked. The stash sizes go up to **50 / 100 / 150 / 200 / 250 rows** across the supported stash sizes. Upgrade cash costs are divided by 10, and upgrades ask for one less trader loyalty level where applicable. You still need the parts.
 
-| File | Used by | Contents |
-|---|---|---|
-| `prices.jsonc` | `Economy.HandbookPriceFixes` | Absolute handbook prices for single items |
-| `flea.jsonc` | `Flea` | Handbook categories that may be listed, allow-lists, key lists, the classes barters may ask for, per-item barter rules |
-| `traders.jsonc` | `Traders` | Sell price coefficients, buy categories, Fence classes, barter cost edits |
-| `crafts.jsonc` | `Crafting.CraftChanges` | Changes to vanilla recipes |
-| `recipes.jsonc` | `Crafting.NewRecipes`, `Progression.ProgressiveSecureContainers` | Recipes Softcore adds |
-| `scavcase.jsonc` | `ScavCase` | Value tiers, launches, reward pool filters |
-| `items.jsonc` | `Miscellaneous`, `Progression.BiggerStash`, `Progression.BiggerSecureContainers` | Grid sizes, stack sizes, special slot items, SICC extras, examine exceptions |
+Work your way up through **Alpha → Beta → Epsilon → Gamma** with hideout crafts. They're expensive on purpose. Peacekeeper's Beta is off the shelf, and the container crafts work even with the optional Crafting section turned off.
 
-Items, base classes and traders are written as the names of SPT's `ItemTpl`, `BaseClasses` and `Traders` constants (for example `MEDKIT_IFAK_INDIVIDUAL_FIRST_AID_KIT`, `BARTER_ITEM`, `THERAPIST`), or as 24-character hex ids for items added by other mods. Hideout areas are `HideoutAreas` names (`Workbench`, `MedStation`, ...). A name that doesn't resolve is skipped with a warning in the server log and in the startup report (`/softcore/report`). `Note` fields are free text and replace comments, which the web editor can't keep.
+Bigger secure containers are a separate switch: waist pouch **4×2**, Alpha **3×3**, Beta **4×3**, Epsilon **5×3**, Gamma **5×4**, Kappa **5×5**. The Unheard Gamma and desecrated Kappa get the same space as their regular versions. Theta keeps its vanilla layout.
 
-A requirement is one of `{ "Item": ..., "Count": n }`, `{ "Tool": ... }`, `{ "Resource": ..., "Count": n }`, `{ "Area": ..., "Level": n }` or `{ "Quest": "<quest id>" }`. Resource requirements consume resource points rather than whole items. The craft editor retains native validation flags, edition restrictions and unfamiliar requirement types in an optional `Native` record; keep it when editing an existing requirement. Unknown output templates or invalid ingredients, tools and prerequisites reject the entire recipe or craft change, never just its cost or gate.
+**Collector opens at level 10** without the long list of prerequisite quests. You still need the usual hand-ins, plus two extra endgame items. I'm leaving those a surprise.
 
-A craft change names the vanilla recipe by `Recipe` id and repeats its `Product` as a safety check (a mismatch skips the entry). Its operations run in this order: `Requirements` (replace all), `Need` (set the count of a vanilla requirement item), `Swap` (replace a vanilla requirement item by another), `AllCounts` (set every item count), `Add` (extra requirements), then `Count` (output), `Time` (seconds) and `AreaLevel`. Times are before the `Hideout` speed-ups, which apply on top.
+## Hideout and crafting
 
-A new recipe carries a `Group`. Recipes of group `containers` belong to `Progression.ProgressiveSecureContainers` and are added before the hideout speed-up, so `Hideout.CraftSpeed` divides their time (as in 3.11). All other recipes belong to `Crafting.NewRecipes` and keep their time as written. `Disabled: true` keeps an entry in the file without adding it.
+Build and craft **100× faster**. Moonshine, purified water and the Cultist Circle run **10× faster** instead. The generator drinks fuel **10× faster**, too. A full metal tank lasts about two hours before bonuses, so check the gauge before you walk away. Softcore adjusts time-based Crafting XP for the shorter timers and lets you use the gym with severe muscle pain at 25% efficiency. Turn on **All cultist recipes repeatable** (off by default) to get every one-time Cultist Circle reward again and again.
 
-Barter edits (`traders.jsonc` → `Barters`) match every offer of `Trader` selling `Item` whose barter contains `IfRequires`, and set every requirement count of that barter to `SetCount`, or to `round(count / DivideBy) + Add`.
+The Bitcoin Farm gets a **2× base speed-up** and a much bigger boost from each extra GPU. On stock SPT 4.1.6, that's about **20 hours per coin with one GPU** or **47 minutes with 50**. With HideoutBackport's longer base time, it's about **42 hours** or **1 hour 38 minutes**. Empty the farm when it fills up. The usual three-coin cap still applies.
 
-Sell prices (`traders.jsonc` → `SellPrices`): per loyalty level, `buy_price_coef = BaseCoefficient + TraderBonus[trader] - StepPerLevel × (level - 1)`; a lower coefficient means the trader pays more.
+**Crafting is off by default.** Turn it on for rebalanced costs and yields on dozens of recipes. An eTG-change craft makes two, the SOST craft gives you 150 rounds, and yes, toilet paper needed a nerf. The nine added crafts are Ophthalmoscope, CALOK-B, Adrenaline, 3-(b-TG), OLOLO, L1, Trimadol, Meldonin and Obdolbos. There you go. Your own little underground lab.
 
-### Web editor
+Running HideoutBackport? Softcore uses the backported recipes it finds, then applies its edits. It leaves the water bottle, emergency ration, Surv12 and UHF RFID reader recipes alone, and no longer adds its own copies of Zagustin, AHF1-M or Perfotoran. Crafts another mod adds later in startup, such as HideoutBackport's crafts for content-backport items, miss the speed-up and Softcore's edits unless you turn on **Recipes added later** in the Crafting section. The craft editor lists them either way. Finish any older Softcore crafts before replacing the mod: removed recipes already in progress may no longer be collectable.
 
-The SPT server's web UI (`https://127.0.0.1:6969/`, administrator login) gets a Softcore editor at `/softcore`:
+## Scav Case
 
-- Settings, one page per section. Every setting has its description and a control that fits it: a switch, a number with its unit and limits, a "Vanilla/Change" switch for values that can stay vanilla, a from/to pair. Unsaved edits and values that differ from the Softcore default are marked, with buttons to undo the edit or go back to the default. Settings that have no effect with the current values (their section, or the setting they depend on, is off) are greyed out with the reason. A search box finds settings across all sections, and a filter shows only the ones that differ from the default. Each section also shows what its features did at the last server start.
-- Balance data: craft changes (every vanilla recipe next to its change and what the running server has), new recipes, and an editor for every other data file, with item, base class, trader and handbook category pickers by English name, reference lists as chips, and entries as rows or panels.
-- The startup report (`/softcore/report`), feature by feature, with warnings and data problems.
+**Off by default.** Enable the section for runs that are **10× faster** and a reward pool with less junk. **Better Rewards** cuts out cheap attachments you can already buy, along with boss, quest and broken items. **Rebalance** replaces the three cash runs with beer, vodka and whiskey. Moonshine and intel stay. To keep vanilla launches and just clean up the rewards, turn off **Rebalance** and set **Speed** to 1.
 
-Edits are drafts kept by the server across pages, tabs and page reloads, until saved or discarded. The top bar counts them; its button lists every change (old and new value) and saves or discards them all. Saving writes and flushes a complete temporary file before atomically replacing the active file, keeping its previous version as `.bak`, and refuses a file that changed on disk after the editor loaded it (use the reload button first). Shared edits and saves are synchronized; edits arriving during a save remain dirty unless included in its snapshot. Selected craft forms refresh when another tab changes the same recipe; a stale edit is rejected with a retry message rather than overwriting the other tab. `config.jsonc` is written with its comments; data files keep their first line, and their `Note` fields replace other comments.
+| Send the Scavs out with | Common | Rare | Superrare |
+|---|---:|---:|---:|
+| Pevko | 3 | 0 | 0 |
+| Vodka | 3–4 | 0–1 | 0 |
+| Whiskey | 4–5 | 1–2 | 0 |
+| Moonshine | 1–3 | 0–3 | 0–2 |
+| Intelligence folder | 3 | 3–5 | 1 |
 
-Softcore applies its changes during server startup (an early balance pass and a late item pass), not when settings are saved, so saved edits apply after a server restart; the game loads its data at launch, so restart it too. A chip in the top bar says when the saved files differ from what the server is running. All files are also listed in SPT's built-in config editor (`/configs`) as "Softcore: ...", as a raw JSON fallback; saving there drops the comments.
+Common goes up to **₽20,000** in handbook value, rare runs from **₽20,001 to ₽60,000**, and superrare from **₽60,001 to ₽1.2 million**. Send beer for a quick haul, whiskey for a couple of shots at the rare pool, or moonshine if you fancy a gamble. Intel gives you a guaranteed superrare roll. I'd sooner bring the booze home from a raid or make it in the hideout than pay flea prices for it.
 
-## Development
+## Traders and insurance
 
-The mod is built inside the SPT mod workspace (`C:\Projects\SPT`, checked out at `mods/Softcore`): it imports the workspace's root `Directory.Build.props` and `build/*.targets`, which provide the SPT references, deploy and packaging. It doesn't build on its own.
+Traders pay better, and each loyalty level adds **5 percentage points** to the handbook payout for the traders Softcore rebalances. Therapist gets pickier about barter junk and takes medical supplies and household goods. Try Ragman with valuables or Skier with info items. Fence stocks pacifist goods and drops the weapon and gear presets. At **6 Scav karma**, Fence's discount stock costs close to what a max-loyalty Therapist would pay you for it.
 
-- `just build Softcore` builds Debug and deploys to `SPT_Runtime/user/mods/ODT-Softcore`; `just package Softcore` makes the release zip in `dist/`.
-- Debug builds put a `softcore.devpath` file next to the dll pointing at this `Server/` folder. Softcore then reads and writes `config.jsonc` and `data/` here, not in the install, so web edits land in the repository and a deploy can't overwrite them. Release builds don't contain the file.
-- The 3.11 TypeScript source is on the `SPT310` branch; the workspace keeps a read-only checkout at `ref/ODT-Softcore-SPT310`.
-- From the workspace root, `dotnet run --project mods/Softcore/tests/Softcore.Regression -p:SptDeploy=false` runs the offline correctness regressions. It uses upstream reference data and matching installed SPT assemblies read-only, writes only to a unique scratch directory and build outputs, and does not deploy, start the server or access profiles.
+Case deals are cheaper. Peacekeeper's THICC item case, for example, asks for **5 intelligence folders, 7 tapes and 7 flash drives**. Therapist's LEDX dogtag barter takes fewer tags. Purchase limits per restock double for the supported vanilla traders, including Ref. Restocks themselves are unchanged.
 
-Code layout:
+**Skier uses euros by default.** Rouble-priced offers and rouble quest rewards switch to euros. You can still buy euros from Skier with roubles. Turn **Skier uses euros** off and restart to bring back rouble prices. Softcore converts your saved sales total in either direction, once per switch, so it counts correctly towards loyalty. Your wallet and reputation stay put.
 
-- `SoftcoreMod.cs` is the entry point (`OnLoadOrder.TraderCallbacks - 1`, 699999). That is the last slot before SPT generates Fence's assort, which is the first handbook price lookup of the startup, so Softcore sees SPT's `PostDbLoadService` (200000) and every content mod that loads earlier, such as WTT (`Preload + 2`/`+ 3`) and VisitAPI (300000). The load order is in PORTING.md, "Load order (2026-11-27)". It loads the files and runs the modules in a fixed order. Economy runs first, because SPT builds its handbook price cache on the first price lookup and never rebuilds it. Progression and vanilla craft changes run before Hideout; new non-container recipes run after it (see recipe groups above). `SoftcoreLateLoad.cs` runs the idempotent Miscellaneous item/global edits at `OnLoadOrder.PostLoad + 100` and then writes the combined startup summary. That pass covers content that mods add after the main pass, such as WTT's deferred slots, secure-container filters and calibers at `PostLoad`; deliberately later mods can still override it. Ammo, skill and bot-ammo multipliers stay in the early pass and are not repeated.
-- `Modules/` has one class per game system. Each feature is one `run.Feature(name, enabled, () => ...)` call; the runner skips disabled features, catches exceptions, collects warnings and builds the startup report shown on `/softcore/report` and on each section's settings page.
-- `Core/` holds the config and data models, file access, name resolution (`Refs`) and small database helpers (`Db`). The `[Section]`, `[Setting]` and `[Ref]` attributes on the models are the only description of a setting or data field: the web editor builds its forms from them by reflection, and `ConfigWriter` turns them into the comments of `config.jsonc`. A new setting is a property with a `[Setting]` in its options class, plus the code in its module that uses it.
-- `Web/` holds the layout and pages; `Web/Editing` the reflection catalog of settings, the draft session (saved, draft and running version of every file) and change summaries; `Web/Components` the setting row, the generic data editors and the pickers; `SoftcoreConfigProvider` the `/configs` registration.
+<details>
+<summary>Already converted Skier's sales total in an older Softcore build?</summary>
+
+If the saved total is **already in euros**, stop the server and back up `SPT_Runtime/user/profiles/<id>.json`. Add `"odtSoftcoreSkierSalesCurrency": "EUR"` at the top level of that profile before starting this build. Ordinary saves need no edit. Softcore treats an unmarked total as roubles and can't untangle a total that already mixes both currencies.
+
+</details>
+
+| Insurance | Cost (% of handbook value) | Return chance per item |
+|---|---:|---:|
+| Prapor | 25% | 80% |
+| Therapist | 5% | 60% |
+
+I save Prapor for the kit I want back. Therapist is cheap enough for the throwaway quest loadout. New returns are due as soon as the raid ends and delivered on the next check, normally within **10 seconds**, unless you've set a server return-time override. The mail waits **30 days**, and by default half of surviving items skip the attachment-theft roll. **Labs and Labyrinth still have no insurance.**
+
+## The little stuff
+
+- Bigger medicine, food, magazine, item and weapon cases. The key tool gets **5×5**. SICC takes what the Docs case takes, plus its usual extras and the key tool.
+- Dogtag and injector cases, key tools, keycard holders and wallets fit in special slots. Backpacks that used to refuse cases can carry them. Remember that medicine case in 314 you couldn't pick up?
+- **10× ammo stacks**. Roubles stack to **1 million**, euros and dollars to **100,000**, GP coins to **100**. The bot ammo fix cuts the number of oversized spare ammo stacks bots carry.
+- Raid item quantity caps and anti-RMT discard limits are separate switches. Both are removed by default, including discard limits on mod-added items. Backpack nesting and flea listing limits are unchanged.
+- **0.2-second examines**, with an option to bring unexamined items back. Optional XP boosts for Vitality, Sniper, Surgery, Mag Drills and Weapon Treatment are off by default.
+- **Crisis** starts at level 30. **Drip-Out** asks for 10 hand-ins or 20 kills, depending on the part. **Circulate** asks for 50 sales. The keycards for **Colleagues – Part 3** no longer have to be found in raid.
+
+## Change what you like
+
+Open [Softcore on the SPT server's web page](https://127.0.0.1:6969/softcore) while the server is running. Use your server's admin login if prompted. Every section has its own switch. You can keep the stash and trader changes, for example, and leave the flea alone by turning off **Flea** and its matching price changes in **Economy**.
+
+Search for a setting by name, filter for settings you've changed from the defaults, or open **Balance data** to edit prices, lists and recipes. Item pickers use in-game names, so you don't have to look up an ID for every can of beans. The craft editor shows the recipe Softcore started with, your edits and what the server is running. With a backport installed, that starting recipe may already be different from stock SPT. The cultist recipe editor does the same for the Cultist Circle's direct rewards, the fixed rewards for sacrificing exactly the right items: change, remove or add them, and see which one-time rewards your profiles have already received.
+
+Click the **unsaved changes** counter at the top to review, save or discard your edits. You can move between pages without losing your draft. **Restart the server and the game after saving.** If something didn't take, check the [startup report](https://127.0.0.1:6969/softcore/report) before changing the numbers again. It shows what ran and what got skipped or failed.
+
+Prefer a text editor? Use `config.jsonc` and `data/` in `SPT_Runtime/user/mods/ODT-Softcore/`. `config.jsonc` has comments for each setting and every section has an `Enabled` switch. If that file is invalid, Softcore leaves it alone and tells you what's wrong in the server log.
+
+<details>
+<summary>Editing the balance files by hand</summary>
+
+| File in `data/` | What's in it |
+|---|---|
+| `prices.jsonc` | Handbook price overrides |
+| `flea.jsonc` | Listing categories, key and item exceptions, barter request rules (`Price: 0` keeps an item out of requests) |
+| `traders.jsonc` | Sell prices, buy categories, Fence lists and barter costs |
+| `crafts.jsonc` | Changes to existing crafts |
+| `recipes.jsonc` | Added crafts, including secure containers |
+| `cultist.jsonc` | Changed, removed or added Cultist Circle direct rewards |
+| `scavcase.jsonc` | Launch costs, reward tiers and filters |
+| `items.jsonc` | Sizes, stacks, special slots, SICC extras and examine exceptions |
+
+Use SPT's item, class and trader names (such as `MEDKIT_IFAK_INDIVIDUAL_FIRST_AID_KIT`, `BARTER_ITEM` and `THERAPIST`), or a 24-character item ID for modded items. Areas use names like `Workbench` and `MedStation`. Use `Note` for any comments you want the balance editor to keep.
+
+A craft change matches the `Recipe` ID and checks its `Product`. Edits run in this order: `Requirements` (replace the whole list), `Need`, `Swap`, `AllCounts`, `Add`, then output `Count`, `Time` in seconds and `AreaLevel`. Requirements can use an `Item` and `Count`, a `Tool`, a `Resource` and `Count` (resource points), an `Area` and `Level`, or a `Quest` ID. Keep any `Native` fields on existing requirements so SPT's extra rules are preserved.
+
+Times in `crafts.jsonc` are before the Hideout speed-up. For `recipes.jsonc`, use group `containers` for Progressive Secure Containers. Those recipes get the Hideout speed-up, while other added recipes keep the time you write. Use `Disabled: true` to keep a recipe in the file without adding it to the game.
+
+A `cultist.jsonc` entry with `Original` changes the direct reward with that `Sacrifice` and `Reward`. Set a new `Sacrifice`, `Reward`, `Time` in seconds or `Repeatable`, or `Remove: true`, and leave out what stays the same. An entry without `Original` adds a recipe and needs `Sacrifice`, `Reward` and `Time`; it's one-time unless `Repeatable` is true or **All cultist recipes repeatable** is on. List an item twice to need or give two. The sacrifice has to match exactly: everything in the circle counts, including what's in or on a sacrificed item, and a stack counts as one item. Times are before the Cultist Circle speed-up.
+
+</details>
+
+For exact balance numbers, backport quirks and what changed from 3.11, see [PORTING.md](PORTING.md).

@@ -8,7 +8,7 @@
             <MudStack Spacing="0">
                 <MudText Typo="Typo.h4">Craft changes</MudText>
                 <MudText Typo="Typo.body2" Style="color:var(--mud-palette-text-secondary)">
-                    @SoftcoreFiles.CraftsFile, used by Crafting → Craft changes. Pick a vanilla recipe to compare it with its change and edit the change.
+                    @SoftcoreFiles.CraftsFile, used by Crafting → Craft changes. Pick a recipe to compare it with its change and edit the change. Recipes marked "later" were added by other mods after Softcore's main pass; their changes need Crafting → Recipes added later.
                 </MudText>
             </MudStack>
         </MudStack>
@@ -41,7 +41,11 @@
                             <MudTd title="@Refs.ItemName(context.EndProduct)">@Web.ItemNameOf(context.EndProduct)</MudTd>
                             <MudTd>@context.Count</MudTd>
                             <MudTd Style="white-space:nowrap">@SoftcoreWeb.FormatTime(context.ProductionTime)</MudTd>
-                            <MudTd>
+                            <MudTd Style="white-space:nowrap">
+                                @if (IsLate(context))
+                                {
+                                    <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" title="Added by another mod after Softcore's main pass">later</MudChip>
+                                }
                                 @if (ChangeOf(context.Id.ToString()) is { } change)
                                 {
                                     <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" Color="@(IsEdited(change.Recipe) ? Color.Warning : Color.Secondary)">@(IsEdited(change.Recipe) ? "edited" : "changed")</MudChip>
@@ -67,8 +71,17 @@
                         <MudPaper Class="pa-4" Outlined="true">
                             <MudText Typo="Typo.h6">@Web.ItemLabelOf(_selected.EndProduct)</MudText>
                             <MudText Typo="Typo.caption" Style="color:var(--mud-palette-text-secondary)">recipe @_selected.Id, @_selected.AreaType</MudText>
+                            @if (IsLate(_selected))
+                            {
+                                <MudAlert Severity="@(Session.Config.Value.Crafting.LateRecipes ? Severity.Info : Severity.Warning)" Dense="true" Class="mt-2">
+                                    Another mod added this recipe after Softcore's main pass.
+                                    @(Session.Config.Value.Crafting.LateRecipes
+                                        ? "Softcore's late pass applies its change and the Hideout speeds."
+                                        : "Its change applies only with Crafting → Recipes added later on, which also gives it the Hideout speeds.")
+                                </MudAlert>
+                            }
                             <MudGrid Spacing="2" Class="mt-2">
-                                <MudItem xs="12" md="4">@RecipeCard("Vanilla", _selected, [])</MudItem>
+                                <MudItem xs="12" md="4">@RecipeCard(IsLate(_selected) ? "As its mod added it" : "Vanilla", _selected, [])</MudItem>
                                 <MudItem xs="12" md="4">@RecipeCard("With this change", _preview, _previewWarnings)</MudItem>
                                 <MudItem xs="12" md="4">@RecipeCard("Running server", _live, [])</MudItem>
                             </MudGrid>
@@ -201,8 +214,14 @@
         return true;
     }
 
+    private HashSet<MongoId>? _lateIds;
+
+    /// <summary>Added by another mod after the main pass (Crafting → Recipes added later).</summary>
+    private bool IsLate(HideoutProduction recipe) =>
+        (_lateIds ??= Web.State.LateRecipes.Select(late => late.Id).ToHashSet()).Contains(recipe.Id);
+
     private IEnumerable<HideoutProduction> Rows =>
-        Web.State.VanillaRecipes.Where(recipe =>
+        Web.State.VanillaRecipes.Concat(Web.State.LateRecipes).Where(recipe =>
             (_area is null || recipe.AreaType == _area)
             && (!_changedOnly || ChangeOf(recipe.Id.ToString()) is not null || IsEdited(recipe.Id.ToString()))
             && (string.IsNullOrWhiteSpace(_filter) || Web.ItemLabelOf(recipe.EndProduct).Contains(_filter, StringComparison.OrdinalIgnoreCase))
@@ -327,7 +346,7 @@
         Changed();
     }
 
-    /// <summary>Picks one of the selected recipe's vanilla requirement items (Need and Swap keys refer to those).</summary>
+    /// <summary>Picks one of the selected recipe's own requirement items (Need and Swap keys refer to those).</summary>
     private RenderFragment VanillaItemSelect(string? value, Action<string?> set) =>
         @<MudSelect T="string" Label="Vanilla requirement" Value="@value" ValueChanged="@(selected => Edit(() => set(selected)))" Dense="true" Variant="Variant.Outlined" Margin="Margin.Dense" Style="min-width:320px">
             @foreach (var requirement in _selected!.Requirements ?? [])

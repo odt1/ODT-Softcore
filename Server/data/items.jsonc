@@ -43,6 +43,21 @@
         "CellsH": 5,
         "CellsV": 5,
         "Note": "What the cultist circle turns a Kappa into; same size as Kappa"
+      },
+      {
+        "Item": "6aa2cdbc667ebebca605d8df",
+        "CellsH": 5,
+        "CellsV": 4
+      },
+      {
+        "Item": "68f117b8121d878a2303eee0",
+        "CellsH": 5,
+        "CellsV": 4
+      },
+      {
+        "Item": "68f8e04eae031982b00e7aaf",
+        "CellsH": 5,
+        "CellsV": 4
       }
     ],
     "HideoutContainers": [

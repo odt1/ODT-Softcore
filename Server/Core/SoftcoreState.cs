@@ -1,6 +1,7 @@
 using SPTarkov.DI.Annotations;
 using SPTarkov.Server.Core.Models.Common;
 using SPTarkov.Server.Core.Models.Eft.Hideout;
+using SPTarkov.Server.Core.Models.Spt.Config;
 
 namespace Softcore.Core;
 
@@ -17,6 +18,7 @@ public sealed class SoftcoreState
     public TraderData Traders { get; set; } = new();
     public CraftData Crafts { get; set; } = new();
     public RecipeData Recipes { get; set; } = new();
+    public CultistData Cultist { get; set; } = new();
     public ScavCaseData ScavCase { get; set; } = new();
     public ItemData Items { get; set; } = new();
 
@@ -28,8 +30,17 @@ public sealed class SoftcoreState
     /// <summary>Production recipes as SPT loaded them, before any module ran.</summary>
     public IReadOnlyList<HideoutProduction> VanillaRecipes { get; set; } = [];
 
-    /// <summary>BSG's flea blacklist, from SPT's vanilla items.json plus unsellable mod items (BsgFleaBlacklist).</summary>
+    /// <summary>Recipes other mods added after the main pass, as the late pass found them, before Softcore's late edits.</summary>
+    public IReadOnlyList<HideoutProduction> LateRecipes { get; set; } = [];
+
+    /// <summary>Cultist circle direct rewards as Softcore found them, before any module ran.</summary>
+    public IReadOnlyList<DirectRewardSettings> VanillaCultistRewards { get; set; } = [];
+
+    /// <summary>Vanilla flea bans plus unsellable mod items, for the barter and Fence filters.</summary>
     public HashSet<MongoId> FleaBannedItems { get; set; } = [];
+
+    /// <summary>Only confirmed vanilla BSG bans, for flea offer hardening.</summary>
+    public HashSet<MongoId> BsgFleaBannedItems { get; set; } = [];
 
     public DateTimeOffset? AppliedAt { get; set; }
 }

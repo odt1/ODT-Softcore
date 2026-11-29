@@ -10,14 +10,16 @@ namespace Softcore.Modules;
 
 /// <summary>
 /// Hideout pacing: much faster construction and crafts, paid for with fuel, and the bitcoin farm.
-/// Crafting runs after this module, so the recipes it adds keep the times written in recipes.jsonc.
+/// Crafting runs after this module, so the recipes it adds keep the times written in recipes.jsonc. Recipes other mods
+/// add after the main pass get the recipe speeds from Crafting's late pass (SpeedUpLate).
 /// </summary>
 [Injectable]
 public sealed class HideoutModule(
     SoftcoreState state,
     HideoutTable hideout,
     GlobalTable globals,
-    HideoutConfig hideoutConfig
+    HideoutConfig hideoutConfig,
+    TemplateTable templates
 ) : ISoftcoreModule
 {
     /// <summary>Products with their own speed setting, left out of Hideout.CraftSpeed.</summary>
@@ -31,6 +33,9 @@ public sealed class HideoutModule(
     public string Name => "Hideout";
 
     public bool IsEnabled(SoftcoreConfig config) => config.Hideout.Enabled;
+
+    /// <summary>SPT's cultist circle direct rewards, which Cultist recipes edits and the cultist editor shows.</summary>
+    public List<DirectRewardSettings> CultistRewards => hideoutConfig.CultistCircle.DirectRewards;
 
     public void Apply(FeatureRunner run)
     {
@@ -58,28 +63,39 @@ public sealed class HideoutModule(
             "Craft speed",
             options.CraftSpeed != 1,
             () =>
-                SpeedUp(
-                    recipes.Where(recipe => !OwnSpeed.Contains(recipe.EndProduct)),
-                    options.CraftSpeed
-                )
+                $"{SpeedUp(recipes.Where(recipe => !OwnSpeed.Contains(recipe.EndProduct)), options.CraftSpeed)} recipes"
         );
         run.Feature(
             "Moonshine speed",
             options.MoonshineSpeed != 1,
             () =>
-                SpeedUp(
-                    Producing(recipes, ItemTpl.DRINK_BOTTLE_OF_FIERCE_HATCHLING_MOONSHINE),
-                    options.MoonshineSpeed
-                )
+                $"{SpeedUp(Producing(recipes, ItemTpl.DRINK_BOTTLE_OF_FIERCE_HATCHLING_MOONSHINE), options.MoonshineSpeed)} recipes"
         );
         run.Feature(
             "Purified water speed",
             options.PurifiedWaterSpeed != 1,
             () =>
-                SpeedUp(
-                    Producing(recipes, ItemTpl.DRINK_CANISTER_WITH_PURIFIED_WATER),
-                    options.PurifiedWaterSpeed
-                )
+                $"{SpeedUp(Producing(recipes, ItemTpl.DRINK_CANISTER_WITH_PURIFIED_WATER), options.PurifiedWaterSpeed)} recipes"
+        );
+        // Before the speed-up, so the times written in cultist.jsonc get it like the vanilla ones.
+        run.Feature(
+            "Cultist recipes",
+            options.CultistRecipes,
+            () => CultistRecipes.Apply(CultistRewards, state.Cultist, templates.Items, run)
+        );
+        run.Feature(
+            "All cultist recipes repeatable",
+            options.CultistAllRepeatable,
+            () =>
+            {
+                var oneTime = CultistRewards.Where(reward => !reward.Repeatable).ToList();
+                foreach (var reward in oneTime)
+                {
+                    reward.Repeatable = true;
+                }
+
+                return $"{oneTime.Count} of {CultistRewards.Count} direct rewards were one-time";
+            }
         );
         run.Feature(
             "Cultist circle speed",
@@ -117,14 +133,7 @@ public sealed class HideoutModule(
             "Bitcoin farm speed",
             options.BitcoinSpeed != 1,
             () =>
-            {
-                foreach (var recipe in Producing(recipes, ItemTpl.BARTER_PHYSICAL_BITCOIN))
-                {
-                    recipe.ProductionTime = Math.Round(
-                        (recipe.ProductionTime ?? 0) / options.BitcoinSpeed
-                    );
-                }
-            }
+                $"{SpeedUp(Producing(recipes, ItemTpl.BARTER_PHYSICAL_BITCOIN), options.BitcoinSpeed, Math.Round)} recipes"
         );
         run.Feature(
             "GPU efficiency",
@@ -151,16 +160,53 @@ public sealed class HideoutModule(
         MongoId product
     ) => recipes.Where(recipe => recipe.EndProduct == product);
 
-    private static string SpeedUp(IEnumerable<HideoutProduction> recipes, double speed)
+    /// <summary>
+    /// The recipe speeds of Apply, for recipes other mods add after it ran (Crafting → Recipes added later).
+    /// Returns how many recipes got a speed other than 1.
+    /// </summary>
+    public int SpeedUpLate(IReadOnlyCollection<HideoutProduction> recipes)
     {
+        var options = state.Config.Hideout;
+        return SpeedUp(
+                recipes.Where(recipe => !OwnSpeed.Contains(recipe.EndProduct)),
+                options.CraftSpeed
+            )
+            + SpeedUp(
+                Producing(recipes, ItemTpl.DRINK_BOTTLE_OF_FIERCE_HATCHLING_MOONSHINE),
+                options.MoonshineSpeed
+            )
+            + SpeedUp(
+                Producing(recipes, ItemTpl.DRINK_CANISTER_WITH_PURIFIED_WATER),
+                options.PurifiedWaterSpeed
+            )
+            + SpeedUp(
+                Producing(recipes, ItemTpl.BARTER_PHYSICAL_BITCOIN),
+                options.BitcoinSpeed,
+                Math.Round
+            );
+    }
+
+    /// <summary>Divides production times by speed and rounds them up, or with round (bitcoin rounds to nearest).</summary>
+    private static int SpeedUp(
+        IEnumerable<HideoutProduction> recipes,
+        double speed,
+        Func<double, double>? round = null
+    )
+    {
+        if (speed == 1)
+        {
+            return 0;
+        }
+
+        round ??= Math.Ceiling;
         var changed = 0;
         foreach (var recipe in recipes)
         {
-            recipe.ProductionTime = Math.Ceiling((recipe.ProductionTime ?? 0) / speed);
+            recipe.ProductionTime = round((recipe.ProductionTime ?? 0) / speed);
             changed++;
         }
 
-        return $"{changed} recipes";
+        return changed;
     }
 
     private void CultistCircle(double speed)

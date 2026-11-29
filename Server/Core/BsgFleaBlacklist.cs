@@ -20,20 +20,21 @@ public static class BsgFleaBlacklist
         "items.json"
     );
 
-    /// <param name="Items">Vanilla flea-banned items, plus items added by mods that aren't sellable when Softcore loads.</param>
-    /// <param name="Vanilla">How many of them come from the vanilla data.</param>
-    /// <param name="Unlocked">Vanilla flea-banned items that are sellable when Softcore loads: another mod unlocked them.</param>
-    public sealed record Result(HashSet<MongoId> Items, int Vanilla, List<MongoId> Unlocked);
+    /// <param name="Items">Vanilla flea-banned items plus unsellable mod items, for barter and Fence filters.</param>
+    /// <param name="VanillaBanned">Only BSG's bans from the vanilla data, for hardening generated flea offers.</param>
+    /// <param name="Unlocked">Vanilla flea-banned items that are already sellable when Softcore loads.</param>
+    public sealed record Result(HashSet<MongoId> Items, HashSet<MongoId> VanillaBanned, List<MongoId> Unlocked);
 
-    /// <summary>Null if SPT's items.json isn't where the server keeps it.</summary>
-    public static Result? Load(Dictionary<MongoId, TemplateItem> items)
+    /// <summary>Null if the vanilla items.json is missing.</summary>
+    public static Result? Load(Dictionary<MongoId, TemplateItem> items, string? vanillaItemsPath = null)
     {
-        if (!File.Exists(VanillaItemsPath))
+        vanillaItemsPath ??= VanillaItemsPath;
+        if (!File.Exists(vanillaItemsPath))
         {
             return null;
         }
 
-        var (vanillaItems, vanillaBanned) = ReadVanilla(VanillaItemsPath);
+        var (vanillaItems, vanillaBanned) = ReadVanilla(vanillaItemsPath);
         var banned = new HashSet<MongoId>(vanillaBanned);
         var unlocked = vanillaBanned
             .Where(id => items.GetValueOrDefault(id)?.Properties?.CanSellOnRagfair == true)
@@ -51,7 +52,7 @@ public static class BsgFleaBlacklist
             }
         }
 
-        return new Result(banned, vanillaBanned.Count, unlocked);
+        return new Result(banned, vanillaBanned, unlocked);
     }
 
     /// <summary>Items in the database as loaded, for when SPT's items.json can't be read.</summary>

@@ -16,23 +16,19 @@
   </ItemGroup>
 
   <!--
-    Dev data link. Debug builds drop softcore.devpath next to the dll, holding the absolute path of this project folder.
-    The mod then reads and writes config.jsonc and data\ here instead of in the install, so edits made in the web UI
-    land in the repo and the next deploy cannot overwrite them. Release builds never contain the file.
+    The install's config.jsonc and data\ belong to the user: the mod reads and writes only those, next to the dll.
+    A deploy copies them only when the install has none yet, so it never overwrites the user's edits.
   -->
   <Target
-    Name="SoftcoreWriteDevPath"
-    AfterTargets="CopyFilesToOutputDirectory"
+    Name="SoftcoreKeepInstalledFiles"
+    AfterTargets="_SptCollectPayload"
     Condition="'$(Configuration)' == 'Debug'"
   >
-    <WriteLinesToFile
-      File="$(OutDir)softcore.devpath"
-      Lines="$(MSBuildProjectDirectory)"
-      Overwrite="true"
-      WriteOnlyWhenDifferent="true"
-    />
     <ItemGroup>
-      <FileWrites Include="$(OutDir)softcore.devpath" />
+      <_SptPayload
+        Remove="@(_SptPayload)"
+        Condition="('%(RecursiveDir)%(Filename)%(Extension)' == 'config.jsonc' or '%(RecursiveDir)' == 'data\') and Exists('$(SptDeployDir)%(RecursiveDir)%(Filename)%(Extension)')"
+      />
     </ItemGroup>
   </Target>
 </Project>

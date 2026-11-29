@@ -40,7 +40,8 @@ public sealed class SoftcoreConfig
 
     [Section(
         "Hideout",
-        "Much faster construction and crafts, a stronger bitcoin farm, and more fuel use to compensate."
+        "Much faster construction and crafts, a stronger bitcoin farm, and more fuel use to compensate.",
+        Data = "cultist"
     )]
     public HideoutOptions Hideout { get; set; } = new();
 
@@ -360,7 +361,7 @@ public sealed class TradersOptions
 
     [Setting(
         "Skier uses euros",
-        "Skier trades, pays quest rewards and counts loyalty in euros. Existing profiles need their Skier salesSum divided by the euro price (see README)."
+        "Skier trades, pays quest rewards and counts loyalty in euros. Changing this setting converts saved Skier sales totals in either direction after a server restart."
     )]
     public bool SkierUsesEuros { get; set; } = true;
 
@@ -457,7 +458,7 @@ public sealed class HideoutOptions
 
     [Setting(
         "Craft speed",
-        "Base craft times are divided by this, except bitcoin, moonshine and purified water, which have their own speeds. Secure container recipes get it too. SPT's five-second minimum and native time caps still apply.",
+        "Base craft times are divided by this, except bitcoin, moonshine and purified water, which have their own speeds. Secure container recipes get it too, and recipes other mods add later only with Crafting → Recipes added later. SPT's five-second minimum and native time caps still apply.",
         Unit = "x",
         Min = 0.01
     )]
@@ -478,6 +479,19 @@ public sealed class HideoutOptions
         Min = 0.01
     )]
     public double PurifiedWaterSpeed { get; set; } = 10;
+
+    [Setting(
+        "Cultist recipes",
+        "Applies the cultist recipe edits, which change, remove or add direct rewards: the fixed rewards for sacrificing exactly the listed items. Their times are before Cultist circle speed.",
+        Data = "cultist"
+    )]
+    public bool CultistRecipes { get; set; } = true;
+
+    [Setting(
+        "All cultist recipes repeatable",
+        "Removes the one-time flag from every direct reward, including those from the cultist recipe edits: each can be received again and again. Where several rewards share a sacrifice, the circle picks one of them at random every time instead of handing out the one-time ones first."
+    )]
+    public bool CultistAllRepeatable { get; set; }
 
     [Setting(
         "Cultist circle speed",
@@ -545,6 +559,12 @@ public sealed class CraftingOptions
         Data = "recipes"
     )]
     public bool NewRecipes { get; set; } = true;
+
+    [Setting(
+        "Recipes added later",
+        "Other mods can add recipes after Softcore's main pass, such as HideoutBackport's crafts for items from content backports or CratesInAirdrop's contraband box. On: Softcore's late pass (PostLoad + 100) takes them from the running server, applies their craft changes and divides their times by the Hideout speeds, like every other recipe; the craft editor lists them either way. Off: they keep the values their mods gave them."
+    )]
+    public bool LateRecipes { get; set; }
 }
 
 public sealed class ScavCaseOptions

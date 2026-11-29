@@ -1,4 +1,4 @@
-// Changes to vanilla recipes (Crafting.CraftChanges). See README for the format and the order operations run in.
+// Changes to vanilla recipes (Crafting.CraftChanges). See README for the order operations run in.
 {
   "Crafts": [
     {
@@ -26,10 +26,11 @@
     {
       "Recipe": "600ab813d19f85018a7489c4",
       "Product": "BARTER_WATER_FILTER",
-      "Note": "2 gas-mask filters per water filter, as in 3.11. Set for live 1.2 (HideoutBackport: 4 water filters from 10 gas-mask filters); on SPT 4.1.6 data (1 from 4) it raises the cost to 8",
       "Need": {
-        "BARTER_GAS_MASK_AIR_FILTER": 8
-      }
+        "BARTER_GAS_MASK_AIR_FILTER": 4,
+        "BARTER_PRINTER_PAPER": 2
+      },
+      "Count": 2
     },
     {
       "Recipe": "629e1b3a0694b45420210cad",
@@ -44,17 +45,19 @@
     {
       "Recipe": "64b6b5c1c3abf20a9660daad",
       "Product": "STIM_ETGCHANGE_REGENERATIVE_STIMULANT_INJECTOR",
-      "Note": "3.11 also set CALOK-B to 2, but the recipe has had no CALOK-B since at least SPT 3.11.4; 3.11 applied only the count",
+      "Swap": {
+        "DRINK_BOTTLE_OF_NORVINSKY_YADRENIY_PREMIUM_KVASS_06L": "MEDICAL_CALOKB_HEMOSTATIC_APPLICATOR"
+      },
       "Count": 2
     },
     {
       "Recipe": "615c3d27966c85458e4c49cf",
       "Product": "MEDKIT_AFAK_TACTICAL_INDIVIDUAL_FIRST_AID_KIT",
-      "Need": {
-        "MEDKIT_IFAK_INDIVIDUAL_FIRST_AID_KIT": 1
-      },
       "Swap": {
         "MEDICAL_ARMY_BANDAGE": "MEDICAL_CALOKB_HEMOSTATIC_APPLICATOR"
+      },
+      "Need": {
+        "MEDKIT_IFAK_INDIVIDUAL_FIRST_AID_KIT": 1
       }
     },
     {
@@ -73,13 +76,8 @@
       "Recipe": "619eb0eb56579138ec08fed8",
       "Product": "MEDICAL_CMS_SURGICAL_KIT",
       "Need": {
-        "BARTER_MEDICAL_TOOLS": 2
+        "BARTER_MEDICAL_TOOLS": 1
       }
-    },
-    {
-      "Recipe": "5d78d8a03fe9fc21602e16be",
-      "Product": "MEDKIT_GRIZZLY_MEDICAL_KIT",
-      "Count": 1
     },
     {
       "Recipe": "5ede0502879619077751d00a",
@@ -109,11 +107,6 @@
       }
     },
     {
-      "Recipe": "5eda0ad40699b81bb9142aae",
-      "Product": "BARTER_VPX_FLASH_STORAGE_MODULE",
-      "AllCounts": 2
-    },
-    {
       "Recipe": "5ed9ff023a68ec264e5233c2",
       "Product": "BARTER_VIRTEX_PROGRAMMABLE_PROCESSOR",
       "Need": {
@@ -123,13 +116,13 @@
     {
       "Recipe": "5eeca812c4c989140245ae0c",
       "Product": "BARTER_GRAPHICS_CARD",
+      "Swap": {
+        "BARTER_VPX_FLASH_STORAGE_MODULE": "BARTER_VIRTEX_PROGRAMMABLE_PROCESSOR"
+      },
       "Need": {
         "BARTER_VPX_FLASH_STORAGE_MODULE": 1,
         "BARTER_PC_CPU": 1,
         "BARTER_PRINTED_CIRCUIT_BOARD": 1
-      },
-      "Swap": {
-        "BARTER_VPX_FLASH_STORAGE_MODULE": "BARTER_VIRTEX_PROGRAMMABLE_PROCESSOR"
       }
     },
     {
@@ -140,7 +133,6 @@
     {
       "Recipe": "60048c82a7903e00382d9593",
       "Product": "SPECIALSCOPE_FLIR_RS32_2259X_35MM_60HZ_THERMAL_RIFLESCOPE",
-      "Note": "3.11 also swapped the SAS drives for a Vulcan MG scope; live 1.2 (HideoutBackport) has no SAS drive in this recipe",
       "AllCounts": 1
     },
     {
@@ -226,13 +218,17 @@
         },
         {
           "Item": "GRENADE_ZARYA_STUN",
-          "Count": 2
+          "Count": 1
         },
         {
           "Tool": "BARTER_TOOLSET"
         },
         {
           "Tool": "MULTITOOLS_LEATHERMAN_MULTITOOL"
+        },
+        {
+          "Item": "BARTER_SURVL_SURVIVOR_LIGHTER",
+          "Count": 1
         }
       ],
       "Count": 20
@@ -254,53 +250,6 @@
     {
       "Recipe": "61c77d465a98404dee40a77c",
       "Product": "AMMO_45ACP_AP",
-      "Requirements": [
-        {
-          "Area": "Workbench",
-          "Level": 2
-        },
-        {
-          "Item": "AMMO_45ACP_LASERMATCH",
-          "Count": 120
-        },
-        {
-          "Tool": "MULTITOOLS_LEATHERMAN_MULTITOOL"
-        },
-        {
-          "Item": "BARTER_GUNPOWDER_EAGLE",
-          "Count": 1
-        },
-        {
-          "Item": "BARTER_PACK_OF_NAILS",
-          "Count": 1
-        },
-        {
-          "Tool": "BARTER_SET_OF_FILES_MASTER"
-        }
-      ],
-      "Count": 120
-    },
-    {
-      "Recipe": "5d78d81757c9b8484a2bcb99",
-      "Product": "AMMO_556X45_SOST",
-      "Note": "150 HP to 150 SOST; live 1.2 (HideoutBackport) cut the output to 90",
-      "Requirements": [
-        {
-          "Area": "Workbench",
-          "Level": 2
-        },
-        {
-          "Item": "AMMO_556X45_HP",
-          "Count": 150
-        },
-        {
-          "Item": "BARTER_GUNPOWDER_EAGLE",
-          "Count": 1
-        },
-        {
-          "Tool": "BARTER_PLIERS_ELITE"
-        }
-      ],
       "Count": 150
     },
     {
@@ -317,29 +266,14 @@
       "Recipe": "655b5af31273611d2462ab76",
       "Product": "AMMO_12G_AP20",
       "Note": "quest: The Huntsman Path - Outcasts",
-      "Requirements": [
-        {
-          "Area": "Workbench",
-          "Level": 2
-        },
-        {
-          "Item": "AMMO_12G_MAGNUM",
-          "Count": 80
-        },
-        {
-          "Item": "AMMO_9X19_AP_63",
-          "Count": 80
-        },
-        {
-          "Tool": "BARTER_NIPPERS"
-        },
-        {
-          "Tool": "BARTER_FLAT_SCREWDRIVER_LONG"
-        },
-        {
-          "Quest": "6179ad0a6e9dd54ac275e3f2"
-        }
-      ]
+      "Swap": {
+        "BARTER_WD40_400ML": "AMMO_9X19_AP_63"
+      },
+      "Need": {
+        "BARTER_WD40_400ML": 50,
+        "BARTER_GUNPOWDER_EAGLE": 1
+      },
+      "AreaLevel": 2
     },
     {
       "Recipe": "600a9fb7ba91d953182d6a1c",
@@ -370,6 +304,61 @@
       "Recipe": "655b4489065b076eb02c4b45",
       "Product": "AMMO_556X45_M855A1",
       "Count": 180
+    },
+    {
+      "Recipe": "655b4de41f2b6843ec751fd5",
+      "Product": "AMMO_762X54R_LPS",
+      "Count": 70
+    },
+    {
+      "Recipe": "655b457c9db22d43ab42b706",
+      "Product": "AMMO_762X35_M62",
+      "Count": 120
+    },
+    {
+      "Recipe": "655b4669b71eeb7c4168c625",
+      "Product": "AMMO_762X35_AP",
+      "Count": 90
+    },
+    {
+      "Recipe": "63bd4c3964d7e356983c4cf5",
+      "Product": "AMMO_57X28_SS190",
+      "Count": 100
+    },
+    {
+      "Recipe": "63baedefe6ebc10fe0201083",
+      "Product": "AMMO_46X30_AP_SX",
+      "Count": 120
+    },
+    {
+      "Recipe": "655b4a73975a7f3c734661a5",
+      "Product": "AMMO_762X39_BP",
+      "Count": 90
+    },
+    {
+      "Recipe": "5f245f875b664e084523a4ce",
+      "Product": "AMMO_366TKM_APM",
+      "Count": 100
+    },
+    {
+      "Recipe": "655b4f57769de97e1d62d116",
+      "Product": "AMMO_762X54R_BT",
+      "Count": 50
+    },
+    {
+      "Recipe": "5d5c1f25d582a5479d4ec458",
+      "Product": "AMMO_545X39_PP",
+      "Count": 180
+    },
+    {
+      "Recipe": "6558d7894626375d6735670c",
+      "Product": "AMMO_86X70_FMJ",
+      "Count": 50
+    },
+    {
+      "Recipe": "5dc1f4d9e078d303d91b44c7",
+      "Product": "DRINK_BOTTLE_OF_WATER_06L",
+      "Count": 16
     }
   ]
 }
