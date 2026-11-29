@@ -63,6 +63,10 @@ Check(
     SettingsCatalog.Fields.All(field => !string.IsNullOrWhiteSpace(field.Help)),
     "Every setting has player-facing help"
 );
+Check(
+    SettingsCatalog.Sections.Skip(1).Take(2).Select(section => section.Key).SequenceEqual(["Flea", "Economy"]),
+    "Economy follows the Flea market in the configurator"
+);
 var fleaSettings = SettingsCatalog.Section("Flea")!;
 Check(
     fleaSettings.Fields.First(field => !field.IsSectionSwitch) is { Path: "Flea.BarterOnly", Featured: true, Group: "Market rules" },

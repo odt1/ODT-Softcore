@@ -13,19 +13,19 @@
   "Economy": {
     // Off leaves reference prices and flea price calculation to SPT and other mods. Flea rules have their own section.
     "Enabled": true,
-    // Use the game's reference item values to calculate flea prices without adding old market prices on top. Off leaves SPT's price calculation in charge.
+    // Stock SPT uses handbook values to set flea prices. This keeps that method but stops it from adding old market prices on top.
     "FleaPricesFromHandbook": true,
     // Sets the starting flea price as a multiple of handbook value. SPT uses 1.5× for most items; special rates for items and categories still apply.
     "FleaBaseMultiplier": null,
     // Adds to the price multiplier for hideout ingredients. SPT adds 0.8; use 0 to remove the markup.
     "CraftIngredientMarkup": null,
-    // Raise the flea base price if a trader would pay more for the item.
+    // Raise the flea base price if a trader would pay more for the item. Stock SPT: on.
     "NeverBelowTraderPrice": true,
     // Replace reference values for selected items. These values can affect trader payouts, flea prices and Scav Case tiers.
     "HandbookPriceFixes": true,
     // Set the reference value of a full ammo box to the value of the rounds inside.
     "AmmoBoxPricesFromContents": true,
-    // Set the reference value of one bitcoin in roubles. Flea barter requests and co-op extract payments have separate rules.
+    // Handbook value of one Physical Bitcoin. Stock SPT: 1,444,322 ₽. Flea barters and extract payments have their own rules.
     "BitcoinPrice": 100000
   },
 
@@ -35,7 +35,7 @@
     "Enabled": true,
     // Sets the unlock to level 99 and skips the other flea changes on this page. Trader offers remain available.
     "Disabled": false,
-    // Your PMC must reach this level to use the flea.
+    // Your PMC must reach this level to use the flea. Stock SPT: level 15.
     "OpenAtLevel": 5,
     // Limit generated listings to meds, food, barter goods and information items. Listing exceptions can add items back; quest-only items are excluded.
     "PacifistListings": true,
@@ -55,23 +55,23 @@
     "BsgBlacklistHardening": true,
     // Generated flea listings ask for items of similar value instead of money. Very cheap listings or listings without a suitable barter can still ask for cash.
     "BarterOnly": true,
-    // Share of generated listings set to ask for money. Even at 0%, SPT can fall back to cash. Try 5–15% if sellers too often want items you don't have.
+    // Share of generated listings set to ask for money. Stock SPT: 100% cash. Even at 0%, SPT can still fall back to cash; try 5–15% if you want cash offers more often.
     "CashOfferPercent": 0,
-    // How far the requested items' value can be above or below the target price. Higher values allow a wider range of trades.
+    // How far the requested items’ value can be above or below the target price. Stock SPT: ±15% if generated barters are enabled.
     "BarterPriceVariancePercent": 50,
-    // Caps the number of items a generated barter can ask you to hand over.
+    // Caps how many of one item a generated barter can ask you to hand over. Stock SPT: 3 if generated barters are enabled.
     "BarterMaxItemCount": 2,
-    // Sets the usual range of generated listings for one item. Some item categories have their own ranges.
+    // Number of generated listings for one item. Stock SPT: 7–30 for most items; some categories have their own ranges.
     "OfferItemCount": { "Min": 10, "Max": 20 },
-    // Sets how many non-stackable items a single listing can sell. This is what you get, not what you hand over.
+    // How many non-stackable items you get from one listing. Stock SPT: 1–10.
     "NonStackableCount": { "Min": 1, "Max": 2 },
-    // At 1.3×, the normal price range is 30% higher. This does not set prices for your own listings.
+    // Stock SPT usually lists at 80–120% of base price. This multiplies that range: 1.3× raises it by 30%. Your own listings are unchanged.
     "PriceMultiplier": 1.3,
     // Generated listings offer items at full condition rather than used or damaged.
     "PristineOnly": true,
     // Pay for flea barters with items marked Found in Raid, including eligible crafted items. Off lets you reuse bought items and can make resale profits easy.
     "FoundInRaidOnlyBarters": true,
-    // You can still post listings, but nobody will buy them. Off lets your listings sell under the usual flea rules.
+    // You can still post listings, but nobody will buy them. Turn this off to let them sell as in stock SPT.
     "DisablePlayerSales": true
   },
 
@@ -85,13 +85,13 @@
     "AlternativeBuyCategories": true,
     // Fence sells selected supplies instead of weapons or gear presets. Better Scav reputation still gives you better prices.
     "PacifistFence": true,
-    // Set how many listings Fence aims to stock in his regular assortment.
+    // Target number of listings in Fence’s regular stock. Stock SPT: 120.
     "FenceOfferCount": 30,
     // Change selected barters for storage cases and Therapist's dogtag trade for a LEDX.
     "FairCaseBarters": true,
-    // Skier's rouble offers and quest rewards switch to euros. On restart, your saved sales total converts to the new currency. Your cash and reputation stay the same.
+    // Skier uses roubles in stock SPT. This switches his rouble offers and quest rewards to euros. Your sales total converts on restart; cash and reputation stay the same.
     "SkierUsesEuros": true,
-    // Multiply how many you can buy per restock from supported traders, including Ref. Does not increase stock. Edition bonuses still apply.
+    // Multiply purchase limits per restock, including Ref. Use 1× to leave limits alone. Stock and edition bonuses are unchanged.
     "BuyLimitMultiplier": 2
   },
 
@@ -102,32 +102,32 @@
     "Prapor": {
       // Off keeps this trader's own price, return odds and delay. Shared settings still apply.
       "Enabled": true,
-      // Chance for eligible insured gear to come back. Items you extracted with or gear insurance can't recover do not count.
+      // Chance for eligible insured gear to come back. Stock SPT: Prapor 85%, Therapist 95%.
       "ReturnChancePercent": 80,
-      // Earliest a return can be due after a raid. Set both delays to 0 for returns at the next server check. A positive SPT return-time override takes priority.
+      // Base minimum delay after a raid. Stock SPT: Prapor 24 h, Therapist 10 h. Set both delays to 0 for the next check. A server return-time override takes priority.
       "ReturnHoursMin": 0,
-      // Latest a return can be due after a raid, before the server's next check. Keep it at least as high as the shortest delay.
+      // Base maximum delay before the next check. Stock SPT: Prapor 36 h, Therapist 20 h. Keep it at least as high as the shortest delay.
       "ReturnHoursMax": 0,
-      // Insuring an item costs this share of its reference value, rounded up to a whole rouble. The rate is the same at all loyalty levels.
+      // Share of the item’s handbook value you pay, fixed across loyalty levels. Stock SPT at loyalty levels 1–4: Prapor 16/17/18/19%, Therapist 20/21/22/23%.
       "CostPercent": 25
     },
     "Therapist": {
       // Off keeps this trader's own price, return odds and delay. Shared settings still apply.
       "Enabled": true,
-      // Chance for eligible insured gear to come back. Items you extracted with or gear insurance can't recover do not count.
+      // Chance for eligible insured gear to come back. Stock SPT: Prapor 85%, Therapist 95%.
       "ReturnChancePercent": 60,
-      // Earliest a return can be due after a raid. Set both delays to 0 for returns at the next server check. A positive SPT return-time override takes priority.
+      // Base minimum delay after a raid. Stock SPT: Prapor 24 h, Therapist 10 h. Set both delays to 0 for the next check. A server return-time override takes priority.
       "ReturnHoursMin": 0,
-      // Latest a return can be due after a raid, before the server's next check. Keep it at least as high as the shortest delay.
+      // Base maximum delay before the next check. Stock SPT: Prapor 36 h, Therapist 20 h. Keep it at least as high as the shortest delay.
       "ReturnHoursMax": 0,
-      // Insuring an item costs this share of its reference value, rounded up to a whole rouble. The rate is the same at all loyalty levels.
+      // Share of the item’s handbook value you pay, fixed across loyalty levels. Stock SPT at loyalty levels 1–4: Prapor 16/17/18/19%, Therapist 20/21/22/23%.
       "CostPercent": 5
     },
-    // How often the server sends returns that are due. A return can wait up to one more check after it is ready.
+    // How often the server sends due returns. Stock SPT: every 600 seconds (10 minutes).
     "RunIntervalSeconds": 10,
-    // How long an insurance message holds your gear before it expires. Use 0 to keep each trader's own claim window.
+    // Time to claim returned gear before the message expires. Stock SPT: Prapor 4 days, Therapist 6 days. Use 0 to keep each trader’s own window.
     "StorageDays": 30,
-    // Chance a returned item skips all attachment loss rolls. Even if the rolls happen, some attachments may come back.
+    // Chance a returned item skips all attachment loss rolls. Stock SPT: 10%. Even if the rolls happen, some attachments may come back.
     "AttachmentsKeptPercent": 50
   },
 
@@ -137,27 +137,27 @@
     "Enabled": true,
     // At 100×, a 100-minute upgrade takes 1 minute. Use 1× to keep the original time.
     "ConstructionSpeed": 100,
-    // At 100×, a 100-minute craft takes 1 minute. Specialized production has separate settings below. Other mods' late-added crafts need the matching Crafting option.
+    // At 100×, a 100-minute craft takes 1 minute. Use 1× to keep the original time. Special production and other mods’ late-added crafts have separate settings.
     "CraftSpeed": 100,
-    // Shortens each moonshine batch. Ingredient costs stay the same.
+    // Shortens moonshine batches without changing ingredients. Stock SPT: about 3 hours per batch before bonuses.
     "MoonshineSpeed": 10,
-    // Shortens each batch. Faster batches also use less of the filter, which drains over time.
+    // Stock SPT: 5 h 25 min per batch before bonuses. Faster batches use less of the filter because it drains over time.
     "PurifiedWaterSpeed": 10,
     // Change the fixed rewards for sacrificing an exact set of items.
     "CultistRecipes": true,
     // Get one-time rewards again. If one sacrifice matches several rewards, the Circle picks one at random each time instead of prioritizing one-time rewards.
     "CultistAllRepeatable": false,
-    // Shortens rituals, including fixed rewards. An SPT time override for random rewards takes priority.
+    // Shortens rituals, including fixed rewards. Stock random rewards take 6, 12 or 14 hours before bonuses. An SPT time override for random rewards takes priority.
     "CultistCircleSpeed": 10,
-    // Crafting earns XP for time spent crafting. At 10×, it takes one tenth as long to earn a point. Does not affect Hideout Management XP.
+    // Crafting XP tracks time spent crafting. Stock SPT uses an 8-hour interval; at 10× that becomes 48 minutes. Hideout Management XP is separate.
     "HideoutSkillExpMultiplier": 10,
-    // At 2×, one GPU takes about 20 hours per coin in stock SPT or about 42 hours with HideoutBackport. Collect coins when storage fills or production stops.
+    // With one GPU, stock SPT takes about 40 hours per coin; 2× cuts that to 20 hours. With HideoutBackport, 2× takes about 42 hours. A full farm stops production.
     "BitcoinSpeed": 2,
     // Each GPU beyond the first adds this much to production speed (0.5 adds 50% of the one-GPU speed). SPT's rate is about 0.0412.
     "GpuBoostRate": 0.5,
-    // At 10×, a full metal fuel tank lasts about 2 hours before bonuses. This does not change water or air filter drain.
+    // A full metal tank lasts about 21 hours in stock SPT, or 2 hours at 10×, before bonuses. Water and air filter drain are unchanged.
     "FuelConsumptionMultiplier": 10,
-    // Use 1 to lose all workout XP, 0.75 to lose 75%, or 0 to keep all XP. Does not change mild muscle pain.
+    // Stock SPT: 1 (no XP with severe pain). Use 0.75 to lose 75%, or 0 to keep all XP. Mild pain is unchanged.
     "MusclePainGymEffectivity": 0.75
   },
 
@@ -181,7 +181,7 @@
     "BetterRewards": true,
     // Beer, vodka and whiskey replace the cash runs. Moonshine and intelligence still work. Each run has its own mix of reward tiers.
     "Rebalance": true,
-    // At 10×, a 100-minute run takes 10 minutes. Use 1× to keep the original time.
+    // At 10×, a 100-minute run takes 10 minutes. In stock SPT, moonshine takes 4 h 40 min and intelligence takes 5 h 20 min before bonuses.
     "Speed": 10
   },
 
@@ -189,19 +189,19 @@
   "Progression": {
     // Off stops new Softcore progression changes. It does not reset gear or upgrades saved to your profile.
     "Enabled": true,
-    // All editions start at level 1 and unlock space through the hideout. Existing profiles keep their upgrades.
+    // Start at stash level 1 regardless of edition. Stock SPT’s starting stash depends on edition. Existing profiles keep their upgrades.
     "ProgressiveStash": true,
     // Use the configured sizes for each stash tier. Softcore ships with tiers from 50 to 250 rows.
     "BiggerStash": true,
-    // At 10×, stash upgrades cost one tenth as much money. Parts are still required.
+    // At 10×, stash upgrades cost one tenth as much money. Stock SPT: 2.5 million ₽, 8.5 million ₽ and 200,000 € for levels 2–4. Parts are still required.
     "StashCurrencyDivisor": 10,
-    // Lower the required trader loyalty by this many levels.
+    // Lower the required trader loyalty by this many levels. Use 0 to keep stock requirements.
     "StashLoyaltyReduction": 1,
     // New profiles start with a waist pouch, regardless of edition. Craft your way up to Gamma; Peacekeeper no longer sells Beta. Existing profiles keep their gear.
     "ProgressiveSecureContainers": true,
     // Skip the quest prerequisites. You still need the usual hand-ins plus two additional endgame items.
     "CollectorRedone": true,
-    // Your PMC must reach this level before Collector becomes available.
+    // Your PMC must reach this level before Collector opens. Stock SPT has no direct level requirement; it requires completing earlier quests instead.
     "CollectorStartLevel": 10,
     // Increase space in selected containers, from the waist pouch (4×2) to Kappa (5×5). Does not change what you start with.
     "BiggerSecureContainers": true,
@@ -221,21 +221,21 @@
     "SmallCasesInSpecialSlots": true,
     // Bring back item examination for most gear. Items you've already examined stay known.
     "UnexaminedItems": true,
-    // How long it takes to identify an unknown item.
+    // How long it takes to identify an unknown item. Stock SPT: usually 1 second.
     "ExamineTime": 0.2,
     // Backpacks can carry cases and secure containers. Backpack nesting limits are unchanged.
     "RemoveBackpackRestrictions": true,
     // Turn off limits on how many of certain items you can drop in raid, including modded items. Does not change what you can bring in.
     "RemoveDiscardLimit": true,
-    // At 10×, ammo that normally stacks to 60 stacks to 600.
+    // Stock SPT stack sizes vary by ammo. At 10× a stack of 60 becomes 600; use 1× to leave sizes unchanged.
     "AmmoStackMultiplier": 10,
-    // With the shipped sizes, one stack holds 1 million roubles, 100,000 dollars or euros, or 100 GP coins.
+    // Softcore raises dollar and euro stacks from 50,000 to 100,000. Shipped rouble and GP coin stacks match stock SPT: 1 million ₽ and 100 GP coins.
     "CurrencyStacks": true,
     // Turn off limits on how many of certain items, like cash, you can bring into a raid. Does not change what you can drop.
     "RemoveRaidItemLimits": true,
     // Vitality, Sniper Rifles, Surgery and Magazine Drills earn 10× XP. Weapon Maintenance earns 100×.
     "SkillExpBuffs": false,
-    // Cuts the number of spare stacks bots carry in their hidden container so larger ammo stacks don't weigh them down.
+    // Cuts bots’ hidden spare ammo stacks so larger stacks don’t weigh them down. Stock SPT can give them up to 20 stacks.
     "BotAmmoStackFix": true
   },
 
@@ -243,17 +243,17 @@
   "Raid": {
     // Off keeps Softcore from changing raid lengths, train arrivals or extracts.
     "Enabled": true,
-    // At 2×, a 40-minute raid lasts 80 minutes. Works for PMC and Scav raids, uses each map's current time, and rounds to whole minutes.
+    // Use 1× to keep each map’s raid length. Stock Customs is 40 minutes for PMCs, or 80 at 2×. The multiplier also applies to Scav raids.
     "RaidTimeMultiplier": 2,
     // Move Reserve and Lighthouse train arrivals to the same point in the raid, or earlier if needed to depart in time. Platform wait time stays the same. At 1×, there is no change.
     "ScaleTrainSchedule": true,
-    // Pay like at a car extract instead of finding a PMC or Scav partner. Default: one Physical Bitcoin. PMCs still get Fence reputation and a gift.
+    // Stock SPT needs a PMC and a Scav together. With this on, you can pay to leave alone. Softcore ships with a 1 Physical Bitcoin fee. PMCs still get Fence reputation and a gift.
     "PaidCoopExtracts": true,
     // How long the car waits after payment. Stock car extracts usually wait 60 seconds.
     "CarExtractTime": 10,
     // Time until extraction after paying or meeting the normal co-op requirement. Stock co-op exits usually take 8 seconds; Factory Gate on Woods takes 20.
     "CoopExtractTime": null,
-    // Time to stand in other PMC, Scav or secret extracts. Does not change trains.
+    // Time to stand in other PMC, Scav or secret extracts. Stock SPT varies by exit. Does not change trains.
     "ExtractTime": null
   }
 }

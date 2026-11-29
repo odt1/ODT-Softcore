@@ -76,8 +76,7 @@ public static class SoftcoreUi
     public const string Styles = """
         .sc-setting { display: flex; gap: 24px; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--mud-palette-lines-default); }
         .sc-setting:last-child { border-bottom: none; }
-        .sc-setting.sc-featured { background: var(--mud-palette-background-gray); border-inline-start: 3px solid var(--mud-palette-primary); padding-inline-start: 13px; }
-        .sc-setting.sc-pending { box-shadow: inset 0 -2px 0 var(--mud-palette-warning); }
+        .sc-setting.sc-changed { border-inline-start: 3px solid var(--mud-palette-warning); padding-inline-start: 13px; }
         .sc-featured-badge, .sc-edited-badge { font-size: .75rem; font-weight: 600; }
         .sc-featured-badge { color: var(--mud-palette-primary); border: 1px solid currentColor; padding: 0 6px; border-radius: 4px; }
         .sc-edited-badge { color: var(--mud-palette-warning); }

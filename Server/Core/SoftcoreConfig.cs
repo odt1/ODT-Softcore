@@ -17,6 +17,9 @@ public sealed class SoftcoreConfig
     )]
     public FleaOptions Flea { get; set; } = new();
 
+    [Section("Economy", "Change reference item values and how the flea uses them to price listings.", Data = "prices")]
+    public EconomyOptions Economy { get; set; } = new();
+
     [Section("Raids", "Set how long raids last, what co-op extracts cost and how fast you can leave.", Data = "raid")]
     public RaidOptions Raid { get; set; } = new();
 
@@ -25,9 +28,6 @@ public sealed class SoftcoreConfig
 
     [Section("Hideout", "Set build and production speeds, fuel use, and Cultist Circle rewards.", Data = "cultist")]
     public HideoutOptions Hideout { get; set; } = new();
-
-    [Section("Economy", "Change reference item values and how the flea uses them to price listings.", Data = "prices")]
-    public EconomyOptions Economy { get; set; } = new();
 
     [Section(
         "Traders",
@@ -108,7 +108,7 @@ public sealed class EconomyOptions
 
     [Setting(
         "Base flea prices on handbook value",
-        "Use the game's reference item values to calculate flea prices without adding old market prices on top. Off leaves SPT's price calculation in charge.",
+        "Stock SPT uses handbook values to set flea prices. This keeps that method but stops it from adding old market prices on top.",
         Group = "Flea base prices",
         Featured = true
     )]
@@ -136,7 +136,7 @@ public sealed class EconomyOptions
 
     [Setting(
         "Use trader payout as a price floor",
-        "Raise the flea base price if a trader would pay more for the item.",
+        "Raise the flea base price if a trader would pay more for the item. Stock SPT: on.",
         Group = "Flea base prices",
         DependsOn = "FleaPricesFromHandbook"
     )]
@@ -159,7 +159,7 @@ public sealed class EconomyOptions
 
     [Setting(
         "Physical Bitcoin value",
-        "Set the reference value of one bitcoin in roubles. Flea barter requests and co-op extract payments have separate rules.",
+        "Handbook value of one Physical Bitcoin. Stock SPT: 1,444,322 ₽. Flea barters and extract payments have their own rules.",
         Group = "Item values",
         Unit = "₽",
         Min = 1
@@ -205,7 +205,7 @@ public sealed class FleaOptions
 
     [Setting(
         "Flea unlock level",
-        "Your PMC must reach this level to use the flea.",
+        "Your PMC must reach this level to use the flea. Stock SPT: level 15.",
         Group = "Market rules",
         Min = 1,
         Max = 99,
@@ -215,7 +215,7 @@ public sealed class FleaOptions
 
     [Setting(
         "Stop your flea listings from selling",
-        "You can still post listings, but nobody will buy them. Off lets your listings sell under the usual flea rules.",
+        "You can still post listings, but nobody will buy them. Turn this off to let them sell as in stock SPT.",
         Group = "Market rules",
         Featured = true,
         DependsOn = "!Disabled"
@@ -224,7 +224,7 @@ public sealed class FleaOptions
 
     [Setting(
         "Cash listings",
-        "Share of generated listings set to ask for money. Even at 0%, SPT can fall back to cash. Try 5–15% if sellers too often want items you don't have.",
+        "Share of generated listings set to ask for money. Stock SPT: 100% cash. Even at 0%, SPT can still fall back to cash; try 5–15% if you want cash offers more often.",
         Group = "Barter settings",
         Unit = "%",
         Min = 0,
@@ -243,7 +243,7 @@ public sealed class FleaOptions
 
     [Setting(
         "Barter value tolerance",
-        "How far the requested items' value can be above or below the target price. Higher values allow a wider range of trades.",
+        "How far the requested items’ value can be above or below the target price. Stock SPT: ±15% if generated barters are enabled.",
         Group = "Barter settings",
         Unit = "%",
         Min = 0,
@@ -254,7 +254,7 @@ public sealed class FleaOptions
 
     [Setting(
         "Max items requested per barter",
-        "Caps the number of items a generated barter can ask you to hand over.",
+        "Caps how many of one item a generated barter can ask you to hand over. Stock SPT: 3 if generated barters are enabled.",
         Group = "Barter settings",
         Min = 1,
         Max = 10,
@@ -264,7 +264,7 @@ public sealed class FleaOptions
 
     [Setting(
         "Listings per item",
-        "Sets the usual range of generated listings for one item. Some item categories have their own ranges.",
+        "Number of generated listings for one item. Stock SPT: 7–30 for most items; some categories have their own ranges.",
         Group = "Barter settings",
         Min = 1,
         DependsOn = "BarterOnly"
@@ -273,7 +273,7 @@ public sealed class FleaOptions
 
     [Setting(
         "Non-stackable items sold per listing",
-        "Sets how many non-stackable items a single listing can sell. This is what you get, not what you hand over.",
+        "How many non-stackable items you get from one listing. Stock SPT: 1–10.",
         Group = "Barter settings",
         Min = 1,
         DependsOn = "BarterOnly"
@@ -347,7 +347,7 @@ public sealed class FleaOptions
 
     [Setting(
         "Generated listing price multiplier",
-        "At 1.3×, the normal price range is 30% higher. This does not set prices for your own listings.",
+        "Stock SPT usually lists at 80–120% of base price. This multiplies that range: 1.3× raises it by 30%. Your own listings are unchanged.",
         Group = "Prices & condition",
         Unit = "x",
         Min = 0.1,
@@ -371,7 +371,7 @@ public sealed class TradersOptions
 
     [Setting(
         "Skier uses euros",
-        "Skier's rouble offers and quest rewards switch to euros. On restart, your saved sales total converts to the new currency. Your cash and reputation stay the same.",
+        "Skier uses roubles in stock SPT. This switches his rouble offers and quest rewards to euros. Your sales total converts on restart; cash and reputation stay the same.",
         Group = "Currency",
         Featured = true,
         Note = "If an older Softcore build already converted your unmarked sales total to euros, back up your profile. With the server stopped, mark it with \"odtSoftcoreSkierSalesCurrency\": \"EUR\" at the top level of the profile JSON. Ordinary saves need no edit."
@@ -406,7 +406,7 @@ public sealed class TradersOptions
 
     [Setting(
         "Fence listings",
-        "Set how many listings Fence aims to stock in his regular assortment.",
+        "Target number of listings in Fence’s regular stock. Stock SPT: 120.",
         Group = "Buying from traders",
         Min = 0,
         DependsOn = "PacifistFence"
@@ -423,7 +423,7 @@ public sealed class TradersOptions
 
     [Setting(
         "Purchase limits per restock",
-        "Multiply how many you can buy per restock from supported traders, including Ref. Does not increase stock. Edition bonuses still apply.",
+        "Multiply purchase limits per restock, including Ref. Use 1× to leave limits alone. Stock and edition bonuses are unchanged.",
         Group = "Buying from traders",
         Unit = "x",
         Min = 0
@@ -449,7 +449,7 @@ public sealed class InsuranceOptions
 
     [Setting(
         "Time to claim returned gear",
-        "How long an insurance message holds your gear before it expires. Use 0 to keep each trader's own claim window.",
+        "Time to claim returned gear before the message expires. Stock SPT: Prapor 4 days, Therapist 6 days. Use 0 to keep each trader’s own window.",
         Group = "Shared rules",
         Unit = "days",
         Min = 0
@@ -458,7 +458,7 @@ public sealed class InsuranceOptions
 
     [Setting(
         "Chance to keep all attachments",
-        "Chance a returned item skips all attachment loss rolls. Even if the rolls happen, some attachments may come back.",
+        "Chance a returned item skips all attachment loss rolls. Stock SPT: 10%. Even if the rolls happen, some attachments may come back.",
         Group = "Shared rules",
         Unit = "%",
         Min = 0,
@@ -468,7 +468,7 @@ public sealed class InsuranceOptions
 
     [Setting(
         "Time between return checks",
-        "How often the server sends returns that are due. A return can wait up to one more check after it is ready.",
+        "How often the server sends due returns. Stock SPT: every 600 seconds (10 minutes).",
         Group = "Shared rules",
         Unit = "s",
         Min = 1
@@ -486,7 +486,7 @@ public sealed class TraderInsuranceOptions
 
     [Setting(
         "Gear return chance",
-        "Chance for eligible insured gear to come back. Items you extracted with or gear insurance can't recover do not count.",
+        "Chance for eligible insured gear to come back. Stock SPT: Prapor 85%, Therapist 95%.",
         Unit = "%",
         Min = 0,
         Max = 100,
@@ -496,7 +496,7 @@ public sealed class TraderInsuranceOptions
 
     [Setting(
         "Insurance cost",
-        "Insuring an item costs this share of its reference value, rounded up to a whole rouble. The rate is the same at all loyalty levels.",
+        "Share of the item’s handbook value you pay, fixed across loyalty levels. Stock SPT at loyalty levels 1–4: Prapor 16/17/18/19%, Therapist 20/21/22/23%.",
         Unit = "%",
         Min = 0,
         DependsOn = "Enabled"
@@ -505,7 +505,7 @@ public sealed class TraderInsuranceOptions
 
     [Setting(
         "Shortest return delay",
-        "Earliest a return can be due after a raid. Set both delays to 0 for returns at the next server check. A positive SPT return-time override takes priority.",
+        "Base minimum delay after a raid. Stock SPT: Prapor 24 h, Therapist 10 h. Set both delays to 0 for the next check. A server return-time override takes priority.",
         Unit = "h",
         Min = 0,
         DependsOn = "Enabled"
@@ -514,7 +514,7 @@ public sealed class TraderInsuranceOptions
 
     [Setting(
         "Longest return delay",
-        "Latest a return can be due after a raid, before the server's next check. Keep it at least as high as the shortest delay.",
+        "Base maximum delay before the next check. Stock SPT: Prapor 36 h, Therapist 20 h. Keep it at least as high as the shortest delay.",
         Unit = "h",
         Min = 0,
         DependsOn = "Enabled"
@@ -542,7 +542,7 @@ public sealed class HideoutOptions
 
     [Setting(
         "Crafting speed",
-        "At 100×, a 100-minute craft takes 1 minute. Specialized production has separate settings below. Other mods' late-added crafts need the matching Crafting option.",
+        "At 100×, a 100-minute craft takes 1 minute. Use 1× to keep the original time. Special production and other mods’ late-added crafts have separate settings.",
         Group = "Build & craft speed",
         Featured = true,
         Unit = "x",
@@ -552,7 +552,7 @@ public sealed class HideoutOptions
 
     [Setting(
         "Generator fuel use",
-        "At 10×, a full metal fuel tank lasts about 2 hours before bonuses. This does not change water or air filter drain.",
+        "A full metal tank lasts about 21 hours in stock SPT, or 2 hours at 10×, before bonuses. Water and air filter drain are unchanged.",
         Group = "Build & craft speed",
         Featured = true,
         Unit = "x",
@@ -562,7 +562,7 @@ public sealed class HideoutOptions
 
     [Setting(
         "Moonshine speed",
-        "Shortens each moonshine batch. Ingredient costs stay the same.",
+        "Shortens moonshine batches without changing ingredients. Stock SPT: about 3 hours per batch before bonuses.",
         Group = "Build & craft speed",
         Unit = "x",
         Min = 0.01
@@ -571,7 +571,7 @@ public sealed class HideoutOptions
 
     [Setting(
         "Purified water speed",
-        "Shortens each batch. Faster batches also use less of the filter, which drains over time.",
+        "Stock SPT: 5 h 25 min per batch before bonuses. Faster batches use less of the filter because it drains over time.",
         Group = "Build & craft speed",
         Unit = "x",
         Min = 0.01
@@ -580,7 +580,7 @@ public sealed class HideoutOptions
 
     [Setting(
         "Bitcoin production speed",
-        "At 2×, one GPU takes about 20 hours per coin in stock SPT or about 42 hours with HideoutBackport. Collect coins when storage fills or production stops.",
+        "With one GPU, stock SPT takes about 40 hours per coin; 2× cuts that to 20 hours. With HideoutBackport, 2× takes about 42 hours. A full farm stops production.",
         Group = "Bitcoin Farm",
         Unit = "x",
         Min = 0.01
@@ -612,7 +612,7 @@ public sealed class HideoutOptions
 
     [Setting(
         "Cultist Circle speed",
-        "Shortens rituals, including fixed rewards. An SPT time override for random rewards takes priority.",
+        "Shortens rituals, including fixed rewards. Stock random rewards take 6, 12 or 14 hours before bonuses. An SPT time override for random rewards takes priority.",
         Group = "Cultist Circle",
         Unit = "x",
         Min = 0.01
@@ -621,7 +621,7 @@ public sealed class HideoutOptions
 
     [Setting(
         "Crafting skill XP rate",
-        "Crafting earns XP for time spent crafting. At 10×, it takes one tenth as long to earn a point. Does not affect Hideout Management XP.",
+        "Crafting XP tracks time spent crafting. Stock SPT uses an 8-hour interval; at 10× that becomes 48 minutes. Hideout Management XP is separate.",
         Group = "Skills",
         Unit = "x",
         Min = 0.01
@@ -630,7 +630,7 @@ public sealed class HideoutOptions
 
     [Setting(
         "Gym XP lost with severe muscle pain",
-        "Use 1 to lose all workout XP, 0.75 to lose 75%, or 0 to keep all XP. Does not change mild muscle pain.",
+        "Stock SPT: 1 (no XP with severe pain). Use 0.75 to lose 75%, or 0 to keep all XP. Mild pain is unchanged.",
         Group = "Skills",
         Min = 0,
         Max = 1
@@ -697,7 +697,7 @@ public sealed class ScavCaseOptions
 
     [Setting(
         "Scav Case speed",
-        "At 10×, a 100-minute run takes 10 minutes. Use 1× to keep the original time.",
+        "At 10×, a 100-minute run takes 10 minutes. In stock SPT, moonshine takes 4 h 40 min and intelligence takes 5 h 20 min before bonuses.",
         Group = "Runs & rewards",
         Unit = "x",
         Min = 0.01
@@ -732,7 +732,7 @@ public sealed class ProgressionOptions
 
     [Setting(
         "Start new profiles with a level 1 stash",
-        "All editions start at level 1 and unlock space through the hideout. Existing profiles keep their upgrades.",
+        "Start at stash level 1 regardless of edition. Stock SPT’s starting stash depends on edition. Existing profiles keep their upgrades.",
         Group = "Stash",
         Featured = true
     )]
@@ -748,7 +748,7 @@ public sealed class ProgressionOptions
 
     [Setting(
         "Stash upgrade cash discount",
-        "At 10×, stash upgrades cost one tenth as much money. Parts are still required.",
+        "At 10×, stash upgrades cost one tenth as much money. Stock SPT: 2.5 million ₽, 8.5 million ₽ and 200,000 € for levels 2–4. Parts are still required.",
         Group = "Stash",
         Unit = "x",
         Min = 0.01
@@ -757,7 +757,7 @@ public sealed class ProgressionOptions
 
     [Setting(
         "Stash upgrade loyalty discount",
-        "Lower the required trader loyalty by this many levels.",
+        "Lower the required trader loyalty by this many levels. Use 0 to keep stock requirements.",
         Group = "Stash",
         Min = 0,
         Max = 3
@@ -774,7 +774,7 @@ public sealed class ProgressionOptions
 
     [Setting(
         "Collector unlock level",
-        "Your PMC must reach this level before Collector becomes available.",
+        "Your PMC must reach this level before Collector opens. Stock SPT has no direct level requirement; it requires completing earlier quests instead.",
         Group = "Quests",
         Min = 1,
         Max = 79,
@@ -846,7 +846,7 @@ public sealed class MiscellaneousOptions
 
     [Setting(
         "Ammo stack size",
-        "At 10×, ammo that normally stacks to 60 stacks to 600.",
+        "Stock SPT stack sizes vary by ammo. At 10× a stack of 60 becomes 600; use 1× to leave sizes unchanged.",
         Group = "Stacks",
         Unit = "x",
         Min = 1
@@ -855,7 +855,7 @@ public sealed class MiscellaneousOptions
 
     [Setting(
         "Larger currency stacks",
-        "With the shipped sizes, one stack holds 1 million roubles, 100,000 dollars or euros, or 100 GP coins.",
+        "Softcore raises dollar and euro stacks from 50,000 to 100,000. Shipped rouble and GP coin stacks match stock SPT: 1 million ₽ and 100 GP coins.",
         Group = "Stacks",
         Data = "items"
     )]
@@ -863,7 +863,7 @@ public sealed class MiscellaneousOptions
 
     [Setting(
         "Reduce bots' oversized spare ammo stacks",
-        "Cuts the number of spare stacks bots carry in their hidden container so larger ammo stacks don't weigh them down.",
+        "Cuts bots’ hidden spare ammo stacks so larger stacks don’t weigh them down. Stock SPT can give them up to 20 stacks.",
         Group = "Stacks"
     )]
     public bool BotAmmoStackFix { get; set; } = true;
@@ -878,7 +878,7 @@ public sealed class MiscellaneousOptions
 
     [Setting(
         "Time to examine an item",
-        "How long it takes to identify an unknown item.",
+        "How long it takes to identify an unknown item. Stock SPT: usually 1 second.",
         Group = "Examination",
         Unit = "s",
         Min = 0
@@ -900,7 +900,7 @@ public sealed class RaidOptions
 
     [Setting(
         "Raid length multiplier",
-        "At 2×, a 40-minute raid lasts 80 minutes. Works for PMC and Scav raids, uses each map's current time, and rounds to whole minutes.",
+        "Use 1× to keep each map’s raid length. Stock Customs is 40 minutes for PMCs, or 80 at 2×. The multiplier also applies to Scav raids.",
         Group = "Raid length",
         Featured = true,
         Note = "Stock bot waves, bosses and airdrops keep their schedules. Bot Placement System (BPS) 2.1.0 uses the new raid length. For 2× raids, try doubling BPS's per-raid Scav respawn budget (nonWaveSpawnBotsLimitPerPlayer, e.g. 20 to 40), not its limit on Scavs alive at once. Leave stopSpawns alone to keep the same quiet period at the end. For fresh PMCs later, enable BPS's PMC waves and adjust secondsBetweenWaves if needed. Softcore does not edit BPS settings.",
@@ -918,7 +918,7 @@ public sealed class RaidOptions
 
     [Setting(
         "Pay to use co-op extracts alone",
-        "Pay like at a car extract instead of finding a PMC or Scav partner. Default: one Physical Bitcoin. PMCs still get Fence reputation and a gift.",
+        "Stock SPT needs a PMC and a Scav together. With this on, you can pay to leave alone. Softcore ships with a 1 Physical Bitcoin fee. PMCs still get Fence reputation and a gift.",
         Group = "Extracts",
         Featured = true,
         Note = "Fence reputation and Charisma can change the price. Very low Fence reputation can make payment impossible with a non-stackable item. You can set a different item or a cash price for each map.",
@@ -946,7 +946,7 @@ public sealed class RaidOptions
 
     [Setting(
         "Other extract countdowns",
-        "Time to stand in other PMC, Scav or secret extracts. Does not change trains.",
+        "Time to stand in other PMC, Scav or secret extracts. Stock SPT varies by exit. Does not change trains.",
         Group = "Extracts",
         Unit = "s",
         Min = 1

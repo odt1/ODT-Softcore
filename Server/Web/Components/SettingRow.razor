@@ -2,7 +2,7 @@
 @using System.Globalization
 @inject DraftSession Session
 
-<div class="sc-setting @(Pending ? "sc-pending" : "") @(Active ? "" : "sc-inactive") @(Field.Featured ? "sc-featured" : "")">
+<div class="sc-setting @(NonDefault || Pending ? "sc-changed" : "") @(Active ? "" : "sc-inactive")">
     <div class="sc-setting-text">
         <div class="sc-setting-label">
             @Field.Label
