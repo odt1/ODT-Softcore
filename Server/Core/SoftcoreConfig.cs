@@ -7,53 +7,53 @@ namespace Softcore.Core;
 
 public sealed class SoftcoreConfig
 {
-    [Section("General", "Turn Softcore on or off and control server logging.")]
+    [Section("General", "The master switch for the whole overhaul, plus server logging.")]
     public GeneralOptions General { get; set; } = new();
 
     [Section(
         "Flea market",
-        "Choose what appears on the flea, what it costs, and whether your own listings can sell. Trader offers are separate.",
+        "The Flea gets a complete personality transplant: pacifist listings, barter-only deals and found-in-raid payments. Trader offers are separate.",
         Data = "flea"
     )]
     public FleaOptions Flea { get; set; } = new();
 
-    [Section("Economy", "Change reference item values and how the flea uses them to price listings.", Data = "prices")]
+    [Section("Economy", "Clean handbook pricing with no old market snapshots stacked on top, so looting and crafting still beat shopping.", Data = "prices")]
     public EconomyOptions Economy { get; set; } = new();
 
-    [Section("Raids", "Set how long raids last, what co-op extracts cost and how fast you can leave.", Data = "raid")]
+    [Section("Raids", "Longer raids, faster car extracts and co-op extracts you can pay for solo. No friendly Scav required.", Data = "raid")]
     public RaidOptions Raid { get; set; } = new();
 
-    [Section("Progression", "Change starting gear, stash upgrades, secure container crafts and quests.")]
+    [Section("Progression", "Zero to hero: every edition starts from scratch and works its way up to Gamma and the biggest stash. Collector skips the massive quest chain.")]
     public ProgressionOptions Progression { get; set; } = new();
 
-    [Section("Hideout", "Set build and production speeds, fuel use, and Cultist Circle rewards.", Data = "cultist")]
+    [Section("Hideout", "Waiting 14 real-life hours for a virtual workbench in a singleplayer game is a crime. Build and craft speeds, fuel, the Bitcoin Farm and the Cultist Circle live here.", Data = "cultist")]
     public HideoutOptions Hideout { get; set; } = new();
 
     [Section(
         "Traders",
-        "Set what traders buy and sell, what they pay, and which currency Skier uses.",
+        "Traders actually matter: better payouts with every loyalty level, new buying categories, a Pacifist Fence and Skier in euros.",
         Data = "traders"
     )]
     public TradersOptions Traders { get; set; } = new();
 
-    [Section("Insurance", "Set the cost, odds and timing of gear returns. Labs and Labyrinth still have no insurance.")]
+    [Section("Insurance", "Instant returns and a long claim window. Therapist is dirt cheap, Prapor is pricey but reliable. Labs and Labyrinth stay uninsured.")]
     public InsuranceOptions Insurance { get; set; } = new();
 
     [Section(
         "Crafting",
-        "Change ingredients, outputs and requirements for hideout crafts, or add recipes.",
+        "Dozens of recipes tweaked for logic and fun, plus new crafts. Secure container crafts live under Progression.",
         Data = "crafts"
     )]
     public CraftingOptions Crafting { get; set; } = new();
 
     [Section(
         "Scav Case",
-        "Change what you send the Scavs out with, what they bring back and how long it takes.",
+        "Cash runs swapped for lore-friendly booze, junk filtered out and every tier worth running.",
         Data = "scavcase"
     )]
     public ScavCaseOptions ScavCase { get; set; } = new();
 
-    [Section("Inventory & skills", "Change case sizes, stack limits, item handling and skill XP.", Data = "items")]
+    [Section("Inventory & skills", "Singleplayer quality of life: bigger cases, bigger ammo stacks, no anti-RMT limits and quick examines.", Data = "items")]
     public MiscellaneousOptions Miscellaneous { get; set; } = new();
 
     /// <summary>Missing keys use defaults; explicitly null sections and option objects are invalid.</summary>
@@ -398,7 +398,7 @@ public sealed class TradersOptions
     public bool AlternativeBuyCategories { get; set; } = true;
 
     [Setting(
-        "Limit Fence's stock",
+        "Pacifist Fence",
         "Fence sells selected supplies instead of weapons or gear presets. Better Scav reputation still gives you better prices.",
         Group = "Buying from traders",
         Featured = true,
@@ -427,6 +427,7 @@ public sealed class TradersOptions
         "Purchase limits per restock",
         "Multiply purchase limits per restock, including Ref. Use 1× to leave limits alone. Stock and edition bonuses are unchanged.",
         Group = "Buying from traders",
+        Featured = true,
         Unit = "x",
         Min = 0
     )]
@@ -472,6 +473,7 @@ public sealed class InsuranceOptions
         "Time between return checks",
         "How often the server sends due returns. Stock SPT: every 600 seconds (10 minutes).",
         Group = "Shared rules",
+        Featured = true,
         Unit = "s",
         Min = 1
     )]
@@ -492,6 +494,7 @@ public sealed class TraderInsuranceOptions
         Unit = "%",
         Min = 0,
         Max = 100,
+        Featured = true,
         DependsOn = "Enabled"
     )]
     public double ReturnChancePercent { get; set; }
@@ -501,6 +504,7 @@ public sealed class TraderInsuranceOptions
         "Share of the item’s handbook value you pay, fixed across loyalty levels. Stock SPT at loyalty levels 1–4: Prapor 16/17/18/19%, Therapist 20/21/22/23%.",
         Unit = "%",
         Min = 0,
+        Featured = true,
         DependsOn = "Enabled"
     )]
     public double CostPercent { get; set; }
@@ -725,7 +729,7 @@ public sealed class ProgressionOptions
     public bool ProgressiveSecureContainers { get; set; } = true;
 
     [Setting(
-        "Larger secure containers",
+        "Bigger secure containers",
         "Increase space in selected containers, from the waist pouch (4×2) to Kappa (5×5). Does not change what you start with.",
         Group = "Secure containers",
         Data = "items"
@@ -741,7 +745,7 @@ public sealed class ProgressionOptions
     public bool ProgressiveStash { get; set; } = true;
 
     [Setting(
-        "Larger stashes",
+        "Bigger stashes",
         "Use the configured sizes for each stash tier. Softcore ships with tiers from 50 to 250 rows.",
         Group = "Stash",
         Data = "items"
@@ -817,7 +821,7 @@ public sealed class MiscellaneousOptions
     public bool RemoveRaidItemLimits { get; set; } = true;
 
     [Setting(
-        "Larger storage cases",
+        "Bigger storage cases",
         "Increase space in selected stash cases and the key tool.",
         Group = "Cases & slots",
         Data = "items"
@@ -856,7 +860,7 @@ public sealed class MiscellaneousOptions
     public double AmmoStackMultiplier { get; set; } = 10;
 
     [Setting(
-        "Larger currency stacks",
+        "Bigger currency stacks",
         "Softcore raises dollar and euro stacks from 50,000 to 100,000. Shipped rouble and GP coin stacks match stock SPT: 1 million ₽ and 100 GP coins.",
         Group = "Stacks",
         Data = "items"
@@ -920,8 +924,8 @@ public sealed class RaidOptions
     public bool ScaleTrainSchedule { get; set; } = true;
 
     [Setting(
-        "Pay to use co-op extracts alone",
-        "Stock SPT needs a PMC and a Scav together. With this on, you can pay to leave alone. Softcore ships with a 1 Physical Bitcoin fee. PMCs still get Fence reputation and a gift.",
+        "Solo co-op extracts",
+        "Stock SPT needs a PMC and a Scav together. With this on, you can pay to leave alone. Softcore ships with a fee of 1,000 dollars. PMCs still get Fence reputation and a gift.",
         Group = "Extracts",
         Featured = true,
         Note = "Fence reputation and Charisma can change the price. Very low Fence reputation can make payment impossible with a non-stackable item. You can set a different item or a cash price for each map.",
@@ -933,6 +937,7 @@ public sealed class RaidOptions
         "Car extract countdown",
         "How long the car waits after payment. Stock car extracts usually wait 60 seconds.",
         Group = "Extracts",
+        Featured = true,
         Unit = "s",
         Min = 1
     )]

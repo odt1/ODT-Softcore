@@ -2,7 +2,7 @@
 
 Fun, Fair and Rewarding flea market, economy, crafting, and hideout vital **overhaul** mod for definitive single-player RPG experience and progression. Variety of SP-focused and anti-MMO quality of life tweaks included.
 
-The mission of this overhaul mod is to make SPT *feel* like a proper single-player survival-RPG game with as little changes as possible, removing MMO annoyances and cheap flea market abuses, while saving overall tone and vibe, offering fun, thought out, fair and balanced progression and economy experience. 
+The mission of this overhaul mod is to make SPT *feel* like a proper single-player survival-RPG game with as few changes as possible, removing MMO annoyances and cheap flea market abuses, while saving overall tone and vibe, offering fun, thought out, fair and balanced progression and economy experience.
 
 If you are too used to buying all your loadouts, items and keys on (fake)flea market, while totally ignoring trader and quest progression, abusing (fake)flea sales to generate free millions, and bored to death with cheap availability of items in stock SPT, this mod radically changes that aspect of the game. All items, even the cheapest, are valuable now.
 
@@ -25,8 +25,8 @@ While it's *very* opinionated out of the box (yet balanced with default settings
 - **Traders actually matter**: +5% better sell prices per Loyalty Level, shuffled buying categories, Skier trades in Euros, fairer case/LEDX barters, and 2× buy limits.
 - **Zero-to-hero progression**: Start with Stash Level 1 and a Waist Pouch regardless of edition. Craft your way up to Gamma, upgrade your stash for 10× less cash, and unlock Collector at level 10 (with a couple of **[REDACTED]** surprises).
 - **Anti-MMO Hideout**: 100× faster builds and crafts, 10× faster Moonshine/Water/Cultist Circle, GPUs that actually scale, and a generator that burns fuel 10× faster so you can't just leave it running forever.
-- **Rebalanced & New Crafts**: Dozens of recipes tweaked for logic and fun, Cultist Circle fixed-rewards repeatable
-- **Overhauled Scav Case**: Cash runs swapped for lore-friendly booze (*Pevko → Vodka → Whiskey → Moonshine → Intel*), reward pools completely rescaled, 10× faster, junk filtered out, and every tier worth running.
+- **Rebalanced & New Crafts**: Dozens of recipes tweaked for logic and fun, Cultist Circle fixed-rewards repeatable.
+- **Scav Case Rework**: Cash runs swapped for lore-friendly booze (*Pevko → Vodka → Whiskey → Moonshine → Intel*), reward pools completely rescaled, 10× faster, junk filtered out, and every tier worth running.
 - **Reworked Insurance**: Instant returns (10s check) and a 30-day claim window. **Therapist** is dirt cheap (5% cost, 60% return); **Prapor** is pricey but reliable (25% cost, 80% return).
 - **Longer raids & solo co-op extracts**: 2× raid timers, 10-second car extracts, and solo co-op extracts for 1000 dollars.
 - **Singleplayer QoL**: Bigger cases and secure containers, 10× ammo stacks, small cases in special slots, no anti-RMT drop/bring-in limits, and 0.2s examines.
@@ -65,9 +65,9 @@ Waiting 14 real-life hours for a virtual workbench in a singleplayer game is a c
 - **100× faster builds & crafts** — a 100-minute craft takes 1 minute. **Moonshine, Purified Water, and the Cultist Circle** run **10× faster**.
 - **10× fuel burn**: A full metal fuel tank lasts ~2 hours before bonuses. Remember to flick the generator off when you're done crafting!
 - **Bitcoin Farm that scales**: **2× base speed** plus a massive **+50% speed boost per extra GPU** (vs stock ~4.12%). That's ~20 hours per coin with 1 GPU and ~47 minutes with 50 on stock SPT.
-- **Skills & Cultist Circle**: Crafting XP scales **10×** to match shorter timers, severe muscle pain still lets you earn **25% Gym XP**, and you can optionally make all one-time fixed **Cultist Circle** rewards repeatable *(off by default)*.
-- **Rebalanced & New Crafts**: Dozens of recipes tweaked for logic and fun (eTG-change crafts 2, SOST makes 150 rounds, and yes, toilet paper got nerfed), plus **9 new crafts**: Ophthalmoscope, CALOK-B, Adrenaline, 3-(b-TG), OLOLO, L1, Trimadol, Meldonin, and Obdolbos.
-- *Mod compatibility*: Plays nicely with HideoutBackport (respects backported recipes before applying edits). Enable **Include crafts added by other mods later** to speed up late-loaded modded crafts. Always collect in-progress crafts before updating Softcore or removing recipes!
+- **Skills & Cultist Circle**: Crafting XP scales **10×** to match shorter timers, severe muscle pain still lets you earn **25% Gym XP**, and all one-time fixed **Cultist Circle** rewards are repeatable.
+- **Rebalanced & New Crafts**: Dozens of recipes tweaked for logic and fun (eTG-change crafts 2, and yes, toilet paper got nerfed), plus **9 new crafts**: Ophthalmoscope, CALOK-B, Adrenaline, 3-(b-TG), OLOLO, L1, Trimadol, Meldonin, and Obdolbos.
+- *Mod compatibility*: Plays nicely with HideoutBackport (respects backported recipes before applying edits). **Include crafts added by other mods later** (on by default) speeds up late-loaded modded crafts too. Always collect in-progress crafts before updating Softcore or removing recipes!
 
 ### Scav Case Rework
 **10× faster** runs, junk stripped out (**Better Rewards [SPT Fix]** removes cheap buyable attachments plus boss, quest, and broken items), and all cash tiers replaced with lore-friendly booze. Every tier has a clear purpose:
@@ -83,7 +83,7 @@ Waiting 14 real-life hours for a virtual workbench in a singleplayer game is a c
 ### Traders & Insurance
 - **Loyalty pays**: Every Loyalty Level adds **+5%** to trader sell payouts.
 - **Shuffled buying categories**: Therapist wants meds and household goods instead of random barter junk; bring valuables to Ragman and info items to Skier.
-- **Skier uses Euros**: His rouble offers and quest rewards switch to Euros (you can still buy Euros from him with roubles). Toggling this off converts your saved sales total cleanly on restart.
+- **Skier uses Euros**: His rouble offers and quest rewards switch to Euros (you can still buy Euros from him with roubles). Switching it on or off converts your saved sales total cleanly on restart.
 - **Better deals & Pacifist Fence**: Cheaper case barters (e.g. Peacekeeper's THICC case) and Therapist's LEDX dogtag trade, **2× buy limits** per restock (including Ref), and a **Pacifist Fence** stocking 30 curated supply offers instead of broken guns.
 - **Reworked Insurance**: Instant returns (processed every **10 seconds**), **30-day** claim window, and a **50%** chance surviving gear skips attachment-theft rolls. Labs and Labyrinth remain uninsured.
 
@@ -94,7 +94,7 @@ Waiting 14 real-life hours for a virtual workbench in a singleplayer game is a c
 
 ### Raids
 - **2× Raid Length**: Take your time. Factory is 40 minutes, Customs 80, Streets 100 (applies to Scav raids and map mods too). Reserve and Lighthouse trains scale to match.
-- **Solo Co-op Extracts**: No friendly Scav required — hand over **1 Physical Bitcoin** and extract solo while still earning Fence rep and his gift. *(Watch your Fence karma: bad rep drives the price up! Customizable per map.)*
+- **Solo Co-op Extracts**: No friendly Scav required — hand over **1000 dollars** and extract solo while still earning Fence rep and his gift. *(Watch your Fence karma: bad rep drives the price up! Customizable per map.)*
 - **10-Second Car Extracts**: No more sweating behind a bumper for a full minute. Co-op and other extract timers are also configurable.
 
 <details>
@@ -118,7 +118,7 @@ Softcore doesn't reschedule stock bot waves, bosses, or airdrops, though spawn m
 ## Customize Everything
 
 While your SPT server is running, open **[https://127.0.0.1:6969/softcore](https://127.0.0.1:6969/softcore)** in your browser.
-- Every section has its own master switch, search bar, and modified-only filter.
+- Every section has its own master switch, plus a search across every setting and a modified-only filter.
 - Open **Balance data** to edit prices, flea lists, trader barters, crafts, Cultist Circle recipes, Scav Case tiers, item sizes, and co-op extract fees using **in-game item names** (no hunting for 24-character Mongo IDs).
 - Hit **Review & save**, then **restart the server and game**. Something not taking effect? Check the **[Startup Report](https://127.0.0.1:6969/softcore/report)** to see exactly what ran or got skipped.
 
@@ -133,7 +133,7 @@ Prefer a text editor? Everything lives in `SPT_Runtime/user/mods/ODT-Softcore/co
 | `flea.jsonc` | Listing categories, key/item exceptions, barter request rules (`Price: 0` excludes from requests) |
 | `traders.jsonc` | Sell prices, buy categories, Fence lists, barter costs |
 | `crafts.jsonc` | Edits to existing crafts (times are pre-speedup) |
-| `recipes.jsonc` | Added crafts (`containers` group gets Hideout speedup; `Disabled: true` skips) |
+| `recipes.jsonc` | Added crafts (times are pre-speedup; the `containers` group belongs to Progression and works with Crafting off; `Disabled: true` skips) |
 | `cultist.jsonc` | Changed, removed, or added Cultist Circle fixed rewards (times are pre-speedup) |
 | `scavcase.jsonc` | Launch costs, reward tiers, and filters |
 | `items.jsonc` | Case sizes, stacks, special slots, SICC extras, examine exceptions |

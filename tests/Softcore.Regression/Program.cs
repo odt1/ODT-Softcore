@@ -1528,7 +1528,10 @@ foreach (var allRepeatable in new[] { true, false })
             : "Off leaves the one-time flags alone"
     );
 }
-Check(!new SoftcoreConfig().Hideout.CultistAllRepeatable, "All cultist recipes repeatable is off by default");
+Check(
+    !new SoftcoreConfig().Hideout.CultistAllRepeatable && shippedSettings.Hideout.CultistAllRepeatable,
+    "All cultist recipes repeatable: off as the fallback for a missing key, on in the shipped config"
+);
 
 Check(
     Read<CultistData>(System.IO.Path.Combine(source, "data/cultist.jsonc")).Recipes.Count == 0
@@ -1723,8 +1726,8 @@ Exit ExitOf(LocationTable table, string map, string name) =>
 var locationConfig = Read<LocationConfig>(System.IO.Path.Combine(data, "configs/location.json"));
 var shippedRaid = Read<RaidData>(System.IO.Path.Combine(source, "data/raid.jsonc"));
 Check(
-    shippedRaid.CoopPayments is [{ Map: "default", Item: "BARTER_PHYSICAL_BITCOIN", Count: 1 }],
-    "raid.jsonc ships one default co-op payment of 1 physical bitcoin"
+    shippedRaid.CoopPayments is [{ Map: "default", Item: "MONEY_DOLLARS", Count: 1000 }],
+    "raid.jsonc ships one default co-op payment of 1,000 dollars"
 );
 var raidDefaults = new RaidOptions();
 Check(
@@ -1828,14 +1831,14 @@ bool TrainFits(LocationBase map, Exit train) =>
             {
                 PassageRequirement: RequirementState.TransferItem,
                 ExfiltrationType: ExfiltrationType.SharedTimer,
-                Count: 1,
-                CountPVE: 1,
+                Count: 1000,
+                CountPVE: 1000,
                 PlayersCount: 0,
                 RequirementTip: "EXFIL_Item",
             }
-                && exit.Id == ItemTpl.BARTER_PHYSICAL_BITCOIN.ToString()
+                && exit.Id == ItemTpl.MONEY_DOLLARS.ToString()
                 && exit.ExfiltrationTime == time,
-            $"{map} {name}: paid with 1 physical bitcoin on a shared timer, its own countdown kept"
+            $"{map} {name}: paid with 1,000 dollars on a shared timer, its own countdown kept"
         );
     }
     foreach (var (map, name) in vanillaCars)

@@ -27,10 +27,19 @@
     </MudStack>
 </MudStack>
 
-<MudAlert Severity="Severity.Info" Variant="Variant.Outlined" Class="mb-4">
-    <strong>Start here:</strong> Check <MudLink Href="/softcore/settings/Flea">Flea market</MudLink>, <MudLink Href="/softcore/settings/Raid">Raids</MudLink>, <MudLink Href="/softcore/settings/Progression">Progression</MudLink> and <MudLink Href="/softcore/settings/Hideout">Hideout</MudLink> for the biggest changes. A new profile gets the intended starting stash and pouch; existing profiles keep their gear and upgrades. Back up your profile before changing mods.
-    <div class="mt-1">After editing, click <strong>Review &amp; save</strong> in the top bar and save. Restart the server and game to apply the changes. Check the startup report if something didn't apply.</div>
-</MudAlert>
+<MudPaper Outlined="true" Class="pa-4 mb-4">
+    <MudText Typo="Typo.h6">The short version</MudText>
+    <MudText Typo="Typo.caption" Style="color:var(--mud-palette-text-secondary)">What the shipped settings do. Click a feature to open its section.</MudText>
+    <ul class="sc-pitch">
+        @foreach (var (key, label, text) in ShortVersion)
+        {
+            <li><MudLink Href="@($"/softcore/settings/{key}")"><strong>@label</strong></MudLink>: @((MarkupString)text)</li>
+        }
+    </ul>
+    <MudText Typo="Typo.body2" Class="mt-3" Style="color:var(--mud-palette-text-secondary)">
+        A new profile gets the intended starting stash and pouch; existing profiles keep their gear and upgrades. Back up your profile before changing mods. After editing, click <strong>Review &amp; save</strong> in the top bar, then restart the server and game. Check the <MudLink Href="/softcore/report" Typo="Typo.body2">startup report</MudLink> if something didn't apply.
+    </MudText>
+</MudPaper>
 
 <MudText Typo="Typo.overline">Settings</MudText>
 <MudGrid Spacing="3" Class="mb-6">
@@ -84,6 +93,20 @@
     [Inject] private NavigationManager Navigation { get; set; } = default!;
 
     private int Count(FeatureStatus status) => Web.State.Results.Count(result => result.Status == status);
+
+    /// <summary>The README's "short version" (without its configurator line): keep the two in step.</summary>
+    private static readonly (string Section, string Label, string Html)[] ShortVersion =
+    [
+        ("Flea", "Pacifist, barter-only Flea", "Opens at level 5. No guns, armor, or ammo — only meds, food, barter goods, info items, and select keys/essentials, traded strictly for Found-in-Raid loot. Player selling is disabled. <em>Enjoy.</em>"),
+        ("Traders", "Traders actually matter", "+5% better sell prices per Loyalty Level, shuffled buying categories, Skier trades in Euros, fairer case/LEDX barters, and 2× buy limits."),
+        ("Progression", "Zero-to-hero progression", "Start with Stash Level 1 and a Waist Pouch regardless of edition. Craft your way up to Gamma, upgrade your stash for 10× less cash, and unlock Collector at level 10 (with a couple of <strong>[REDACTED]</strong> surprises)."),
+        ("Hideout", "Anti-MMO Hideout", "100× faster builds and crafts, 10× faster Moonshine/Water/Cultist Circle, GPUs that actually scale, and a generator that burns fuel 10× faster so you can't just leave it running forever."),
+        ("Crafting", "Rebalanced & New Crafts", "Dozens of recipes tweaked for logic and fun, Cultist Circle fixed-rewards repeatable."),
+        ("ScavCase", "Scav Case Rework", "Cash runs swapped for lore-friendly booze (<em>Pevko → Vodka → Whiskey → Moonshine → Intel</em>), reward pools completely rescaled, 10× faster, junk filtered out, and every tier worth running."),
+        ("Insurance", "Reworked Insurance", "Instant returns (10s check) and a 30-day claim window. <strong>Therapist</strong> is dirt cheap (5% cost, 60% return); <strong>Prapor</strong> is pricey but reliable (25% cost, 80% return)."),
+        ("Raid", "Longer raids & solo co-op extracts", "2× raid timers, 10-second car extracts, and solo co-op extracts for 1000 dollars."),
+        ("Miscellaneous", "Singleplayer QoL", "Bigger cases and secure containers, 10× ammo stacks, small cases in special slots, no anti-RMT drop/bring-in limits, and 0.2s examines."),
+    ];
 
     private string Summary(string key) =>
         key switch

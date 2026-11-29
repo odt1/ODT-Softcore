@@ -1,7 +1,7 @@
 // Softcore settings. The configurator is available at /softcore on your SPT server.
 // Save changes, then restart the SPT server and game. Separate prices, lists and recipes live in data/*.jsonc.
 {
-  // General: Turn Softcore on or off and control server logging.
+  // General: The master switch for the whole overhaul, plus server logging.
   "General": {
     // Off stops Softcore from making changes. It does not undo changes already saved to a profile.
     "Enabled": true,
@@ -9,7 +9,7 @@
     "Debug": false
   },
 
-  // Economy: Change reference item values and how the flea uses them to price listings.
+  // Economy: Clean handbook pricing with no old market snapshots stacked on top, so looting and crafting still beat shopping.
   "Economy": {
     // Off leaves reference prices and flea price calculation to SPT and other mods. Flea rules have their own section.
     "Enabled": true,
@@ -29,7 +29,7 @@
     "BitcoinPrice": 100000
   },
 
-  // Flea market: Choose what appears on the flea, what it costs, and whether your own listings can sell. Trader offers are separate.
+  // Flea market: The Flea gets a complete personality transplant: pacifist listings, barter-only deals and found-in-raid payments. Trader offers are separate.
   "Flea": {
     // Off keeps Softcore out of flea rules. To also keep SPT's prices, turn off the Economy section.
     "Enabled": true,
@@ -75,7 +75,7 @@
     "DisablePlayerSales": true
   },
 
-  // Traders: Set what traders buy and sell, what they pay, and which currency Skier uses.
+  // Traders: Traders actually matter: better payouts with every loyalty level, new buying categories, a Pacifist Fence and Skier in euros.
   "Traders": {
     // Off leaves trader payouts, inventory and currencies to SPT and other mods.
     "Enabled": true,
@@ -95,7 +95,7 @@
     "BuyLimitMultiplier": 2
   },
 
-  // Insurance: Set the cost, odds and timing of gear returns. Labs and Labyrinth still have no insurance.
+  // Insurance: Instant returns and a long claim window. Therapist is dirt cheap, Prapor is pricey but reliable. Labs and Labyrinth stay uninsured.
   "Insurance": {
     // Change Prapor and Therapist independently. Shared settings still apply if you turn off changes for one trader.
     "Enabled": true,
@@ -131,7 +131,7 @@
     "AttachmentsKeptPercent": 50
   },
 
-  // Hideout: Set build and production speeds, fuel use, and Cultist Circle rewards.
+  // Hideout: Waiting 14 real-life hours for a virtual workbench in a singleplayer game is a crime. Build and craft speeds, fuel, the Bitcoin Farm and the Cultist Circle live here.
   "Hideout": {
     // Off keeps Softcore from changing hideout speeds, fuel, workouts and Cultist Circle rewards.
     "Enabled": true,
@@ -146,7 +146,7 @@
     // Change the fixed rewards for sacrificing an exact set of items.
     "CultistRecipes": true,
     // Get one-time rewards again. If one sacrifice matches several rewards, the Circle picks one at random each time instead of prioritizing one-time rewards.
-    "CultistAllRepeatable": false,
+    "CultistAllRepeatable": true,
     // Shortens rituals, including fixed rewards. Stock random rewards take 6, 12 or 14 hours before bonuses. An SPT time override for random rewards takes priority.
     "CultistCircleSpeed": 10,
     // Crafting XP tracks time spent crafting. Stock SPT uses an 8-hour interval; at 10× that becomes 48 minutes. Hideout Management XP is separate.
@@ -161,7 +161,7 @@
     "MusclePainGymEffectivity": 0.75
   },
 
-  // Crafting: Change ingredients, outputs and requirements for hideout crafts, or add recipes.
+  // Crafting: Dozens of recipes tweaked for logic and fun, plus new crafts. Secure container crafts live under Progression.
   "Crafting": {
     // Change ordinary recipes without affecting secure container crafts under Progression.
     "Enabled": true,
@@ -173,7 +173,7 @@
     "LateRecipes": true
   },
 
-  // Scav Case: Change what you send the Scavs out with, what they bring back and how long it takes.
+  // Scav Case: Cash runs swapped for lore-friendly booze, junk filtered out and every tier worth running.
   "ScavCase": {
     // Off leaves Scav Case payments, rewards and timers to SPT and other mods.
     "Enabled": true,
@@ -185,7 +185,7 @@
     "Speed": 10
   },
 
-  // Progression: Change starting gear, stash upgrades, secure container crafts and quests.
+  // Progression: Zero to hero: every edition starts from scratch and works its way up to Gamma and the biggest stash. Collector skips the massive quest chain.
   "Progression": {
     // Off stops new Softcore progression changes. It does not reset gear or upgrades saved to your profile.
     "Enabled": true,
@@ -209,7 +209,7 @@
     "QuestTweaks": true
   },
 
-  // Inventory & skills: Change case sizes, stack limits, item handling and skill XP.
+  // Inventory & skills: Singleplayer quality of life: bigger cases, bigger ammo stacks, no anti-RMT limits and quick examines.
   "Miscellaneous": {
     // Off leaves inventory rules, examination and skill XP to SPT and other mods.
     "Enabled": true,
@@ -239,7 +239,7 @@
     "BotAmmoStackFix": true
   },
 
-  // Raids: Set how long raids last, what co-op extracts cost and how fast you can leave.
+  // Raids: Longer raids, faster car extracts and co-op extracts you can pay for solo. No friendly Scav required.
   "Raid": {
     // Off keeps Softcore from changing raid lengths, train arrivals or extracts.
     "Enabled": true,
@@ -247,7 +247,7 @@
     "RaidTimeMultiplier": 2,
     // Move Reserve and Lighthouse train arrivals to the same point in the raid, or earlier if needed to depart in time. Platform wait time stays the same. At 1×, there is no change.
     "ScaleTrainSchedule": true,
-    // Stock SPT needs a PMC and a Scav together. With this on, you can pay to leave alone. Softcore ships with a 1 Physical Bitcoin fee. PMCs still get Fence reputation and a gift.
+    // Stock SPT needs a PMC and a Scav together. With this on, you can pay to leave alone. Softcore ships with a fee of 1,000 dollars. PMCs still get Fence reputation and a gift.
     "PaidCoopExtracts": true,
     // How long the car waits after payment. Stock car extracts usually wait 60 seconds.
     "CarExtractTime": 10,

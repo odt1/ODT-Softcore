@@ -97,6 +97,8 @@ public static class SoftcoreUi
         }
         .sc-ref { color: var(--mud-palette-text-secondary); font-size: .75rem; margin-left: 6px; }
         .sc-card { height: 100%; cursor: pointer; transition: border-color .15s; }
+        .sc-pitch { margin: 8px 0 0; padding-inline-start: 20px; }
+        .sc-pitch li { margin-block: 4px; line-height: 1.5; }
         .sc-card:hover { border-color: var(--mud-palette-primary); }
         .sc-entry { border: 1px solid var(--mud-palette-lines-default); border-radius: 6px; padding: 8px 12px; }
         .sc-field-help { color: var(--mud-palette-text-secondary); font-size: .8rem; }

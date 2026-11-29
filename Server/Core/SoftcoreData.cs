@@ -67,7 +67,7 @@ public sealed class TraderData
     )]
     public List<BuyCategoryChange> BuyCategories { get; set; } = [];
 
-    [Setting("Fence sells", "Item types Fence can sell when Limit Fence’s stock is on.")]
+    [Setting("Fence sells", "Item types Fence can sell when Pacifist Fence is on.")]
     [Ref(RefKind.Class)]
     public List<string> FenceAllowedClasses { get; set; } = [];
 
@@ -310,7 +310,7 @@ public sealed class ItemData
     [Setting("Grid sizes")]
     public GridData Grids { get; set; } = new();
 
-    [Setting("Currency stack sizes", "Used when Larger currency stacks is on in Inventory & skills.")]
+    [Setting("Currency stack sizes", "Used when Bigger currency stacks is on in Inventory & skills.")]
     public List<StackEntry> StackSizes { get; set; } = [];
 
     [Setting("Pockets with special slots", "Pockets whose special slots get the items below.")]
@@ -340,10 +340,10 @@ public sealed class GridData
     )]
     public List<GridEntry> SecureContainers { get; set; } = [];
 
-    [Setting("Stash cases", "Used when Larger storage cases is on in Inventory & skills.")]
+    [Setting("Stash cases", "Used when Bigger storage cases is on in Inventory & skills.")]
     public List<GridEntry> HideoutContainers { get; set; } = [];
 
-    [Setting("Stashes", "Used when Larger stashes is on in Progression. Only height (rows) is used.")]
+    [Setting("Stashes", "Used when Bigger stashes is on in Progression. Only height (rows) is used.")]
     public List<GridEntry> Stashes { get; set; } = [];
 }
 
@@ -398,7 +398,7 @@ public sealed class RaidData
 {
     [Setting(
         "Co-op extract payment",
-        "Turn on Pay to use co-op extracts alone in Raids. The payment must fit in one stack. Fence reputation, Charisma and the Mark of the Unknown can change the price, so low reputation can make even a one-item non-stackable payment impossible."
+        "Turn on Solo co-op extracts in Raids. The payment must fit in one stack. Fence reputation, Charisma and the Mark of the Unknown can change the price, so low reputation can make even a one-item non-stackable payment impossible."
     )]
     public List<ExtractPayment> CoopPayments { get; set; } = [];
 }

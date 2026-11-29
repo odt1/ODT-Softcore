@@ -3,8 +3,8 @@
   "CoopPayments": [
     {
       "Map": "default",
-      "Item": "BARTER_PHYSICAL_BITCOIN",
-      "Count": 1
+      "Item": "MONEY_DOLLARS",
+      "Count": 1000
     }
   ]
 }
