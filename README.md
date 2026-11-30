@@ -12,13 +12,18 @@ In a way, it makes the game *easier*. In other ways - **harder**.
 
 But most important of all, it offers fresh, engaging and fun singleplayer Tushonka experience. Enjoy the Softcore!
 
+![Reviews](pics/reviews.jpg)
+
+
 *New profile is highly recommended.*
 
 While it's *very* opinionated out of the box (yet balanced with default settings interacting with each other), it remains *extremely* customizable with UI configurator, where everything can be tweaked or turned off to your liking.
 
 ---
 
-## Softcore 4.0.0 · Built for SPT 4.1.6 · Server mod only
+## Softcore 4.0.0-beta.1 · Built for SPT 4.1.6 · Server mod only
+
+> **Beta:** All systems seem nominal, but not thoroughly playtested.
 
 **The short version:**
 - **Pacifist, barter-only Flea**: Opens at level 5. No guns, armor, or ammo — only meds, food, barter goods, info items, and select keys/essentials, traded strictly for Found-in-Raid loot. Player selling is disabled. *Enjoy.*
@@ -37,7 +42,7 @@ While it's *very* opinionated out of the box (yet balanced with default settings
 ## Installation
 
 1. Close the game and stop the SPT server. Back up `SPT_Runtime/user/profiles/` if you're using an existing save.
-2. Extract the release ZIP into your root SPT folder (next to `EscapeFromTarkov.exe`) so you end up with `SPT_Runtime/user/mods/ODT-Softcore/`.
+2. Extract the release ZIP into your root SPT folder (next to `EscapeFromTushonka.exe`) so you end up with `SPT_Runtime/user/mods/ODT-Softcore/`.
 3. Start the server, open the **[Softcore Configurator](https://127.0.0.1:6969/softcore)** in your browser to tweak anything you want, **save and restart the server**, then raid.
 
 *Starting a fresh profile is strongly recommended. Level 1 stash and Waist Pouch rules only apply to new profiles — existing saves keep their current gear and stash upgrades while still getting everything else.*
@@ -48,7 +53,7 @@ While it's *very* opinionated out of the box (yet balanced with default settings
 
 ### Flea Market & Economy
 The Flea unlocks at **level 5** and gets a complete personality transplant.
-- **Pacifist listings**: Only meds, food, barter goods, and info items appear on the market — plus curated exceptions for craft/barter ingredients, quest gear, headsets, quest keys, and marked keys (including Corpse room and Rusted bloody keys). BSG's original bans still hold unless Softcore explicitly opens an item.
+- **Pacifist listings**: Only meds, food, barter goods, and info items appear on the market — plus curated exceptions for craft/barter ingredients, quest gear, headsets, quest keys, and marked keys (including Corpse room and Rusted bloody keys). The base game's original bans still hold unless Softcore explicitly opens an item.
 - **Barter-only, FiR-only**: Cash listings default to **0%** (SPT only falls back to cash when no suitable barter exists; bump this to 5–15% if you want a softer ride). Listings ask for random FiR or crafted items within a generous **±50%** value swing — check back after a few raids and you might stumble onto a ridiculous steal.
 - **No selling on the Flea**: You can still list items, but nobody will buy them. Don't just flip this back off — the rebalanced traders are your new income stream. Want full hardcore? Flip **Disable the flea market** on to lock it at level 99 while keeping trader offers intact.
 - **Clean handbook pricing**: Fixes old market snapshots stacking onto SPT's handbook pricing. Listings start pristine at **1.5× handbook value** (+0.8× markup on craft ingredients, 1.3× on generated listings, 2× on special/key lists) so looting and crafting still beat shopping. Ammo boxes are priced by the rounds inside, and Physical Bitcoins sit at a **₽100,000** handbook value.

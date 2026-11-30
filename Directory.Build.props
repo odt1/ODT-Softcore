@@ -10,7 +10,7 @@
     <ModName>Softcore</ModName>
     <ModAuthor>ODT</ModAuthor>
     <ModGuid>com.odt.softcore</ModGuid>
-    <Version>4.0.0</Version>
+    <Version>4.0.0-beta.1</Version>
     <ModLicense>MIT</ModLicense>
   </PropertyGroup>
 </Project>
