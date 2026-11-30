@@ -59,7 +59,13 @@
     "STIMULATOR"
   ],
   "FenceExtraBlacklist": [
-    "INFO_ENCRYPTED_FLASH_DRIVE"
+    "INFO_ENCRYPTED_FLASH_DRIVE",
+    "6acc4c757587fb38c508c5fa",
+    "6acc4e8fada0d6309902b04d",
+    "6ac4d528d8aa0d51df01995c",
+    "6acc4af5ada0d6309902b049",
+    "6acc4988059559342f0830d8",
+    "6ac4cfbc99bdd7779608792f"
   ],
   "Barters": [
     {

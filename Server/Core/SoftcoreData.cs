@@ -310,7 +310,7 @@ public sealed class ItemData
     [Setting("Grid sizes")]
     public GridData Grids { get; set; } = new();
 
-    [Setting("Currency stack sizes", "Used when Bigger currency stacks is on in Inventory & skills.")]
+    [Setting("Currency stack sizes", "Used when Bigger currency stacks is on in Inventory.")]
     public List<StackEntry> StackSizes { get; set; } = [];
 
     [Setting("Pockets with special slots", "Pockets whose special slots get the items below.")]
@@ -340,7 +340,7 @@ public sealed class GridData
     )]
     public List<GridEntry> SecureContainers { get; set; } = [];
 
-    [Setting("Stash cases", "Used when Bigger storage cases is on in Inventory & skills.")]
+    [Setting("Stash cases", "Used when Bigger storage cases is on in Inventory.")]
     public List<GridEntry> HideoutContainers { get; set; } = [];
 
     [Setting("Stashes", "Used when Bigger stashes is on in Progression. Only height (rows) is used.")]

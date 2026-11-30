@@ -20,7 +20,7 @@ public sealed class SoftcoreConfig
     [Section("Economy", "Clean handbook pricing with no old market snapshots stacked on top, so looting and crafting still beat shopping.", Data = "prices")]
     public EconomyOptions Economy { get; set; } = new();
 
-    [Section("Raids", "Longer raids, faster car extracts and co-op extracts you can pay for solo. No friendly Scav required.", Data = "raid")]
+    [Section("Raids", "Optional and off by default: longer raids, faster car extracts and co-op extracts you can pay for solo. No friendly Scav required.", Data = "raid")]
     public RaidOptions Raid { get; set; } = new();
 
     [Section("Progression", "Zero to hero: every edition starts from scratch and works its way up to Gamma and the biggest stash. Collector skips the massive quest chain.")]
@@ -53,7 +53,7 @@ public sealed class SoftcoreConfig
     )]
     public ScavCaseOptions ScavCase { get; set; } = new();
 
-    [Section("Inventory & skills", "Singleplayer quality of life: bigger cases, bigger ammo stacks, no anti-RMT limits and quick examines.", Data = "items")]
+    [Section("Inventory", "Singleplayer quality of life: bigger cases, bigger ammo stacks, no anti-RMT limits and quick examines.", Data = "items")]
     public MiscellaneousOptions Miscellaneous { get; set; } = new();
 
     /// <summary>Missing keys use defaults; explicitly null sections and option objects are invalid.</summary>
@@ -116,7 +116,7 @@ public sealed class EconomyOptions
 
     [Setting(
         "Flea base price multiplier",
-        "Sets the starting flea price as a multiple of handbook value. SPT uses 1.5× for most items; special rates for items and categories still apply.",
+        "Sets the starting flea price as a multiple of handbook value. SPT uses 1.5× for most items; special rates for items and categories still apply. To match Softcore 3.x, set 1 and Craft ingredient markup 0. Below 1 has no effect while the trader payout floor is on.",
         Group = "Flea base prices",
         Unit = "x",
         Min = 0,
@@ -126,7 +126,7 @@ public sealed class EconomyOptions
 
     [Setting(
         "Craft ingredient markup",
-        "Adds to the price multiplier for hideout ingredients. SPT adds 0.8; use 0 to remove the markup.",
+        "Adds to the price multiplier for hideout ingredients. SPT adds 0.8; use 0 to remove the markup. To match Softcore 3.x, set 0 and Flea base price multiplier 1.",
         Group = "Flea base prices",
         Unit = "x",
         Min = 0,
@@ -136,7 +136,7 @@ public sealed class EconomyOptions
 
     [Setting(
         "Use trader payout as a price floor",
-        "Raise the flea base price if a trader would pay more for the item. Stock SPT: on.",
+        "Raise the flea base price if a trader would pay more for the item. Stock SPT: on. In SPT 4.1.6 this floor is the full handbook price, because Lightkeeper and Storyteller count as paying 100% for every item. SPT applies the same floor to generated offers even when this is off.",
         Group = "Flea base prices",
         DependsOn = "FleaPricesFromHandbook"
     )]
@@ -799,8 +799,8 @@ public sealed class ProgressionOptions
 public sealed class MiscellaneousOptions
 {
     [Setting(
-        "Enable inventory and skill changes",
-        "Off leaves inventory rules, examination and skill XP to SPT and other mods."
+        "Enable inventory changes",
+        "Off leaves inventory rules, cases, stacks and examination to SPT and other mods."
     )]
     public bool Enabled { get; set; } = true;
 
@@ -892,18 +892,12 @@ public sealed class MiscellaneousOptions
     )]
     public double? ExamineTime { get; set; } = 0.2;
 
-    [Setting(
-        "Faster leveling for selected skills",
-        "Vitality, Sniper Rifles, Surgery and Magazine Drills earn 10× XP. Weapon Maintenance earns 100×.",
-        Group = "Skills"
-    )]
-    public bool SkillExpBuffs { get; set; }
 }
 
 public sealed class RaidOptions
 {
-    [Setting("Enable raid changes", "Off keeps Softcore from changing raid lengths, train arrivals or extracts.")]
-    public bool Enabled { get; set; } = true;
+    [Setting("Enable raid changes", "Off keeps Softcore from changing raid lengths, train arrivals or extracts. Softcore ships with every raid change off.")]
+    public bool Enabled { get; set; }
 
     [Setting(
         "Raid length multiplier",
@@ -914,14 +908,14 @@ public sealed class RaidOptions
         Unit = "x",
         Min = 0.1
     )]
-    public double RaidTimeMultiplier { get; set; } = 2;
+    public double RaidTimeMultiplier { get; set; } = 1;
 
     [Setting(
         "Match train arrivals to raid length",
         "Move Reserve and Lighthouse train arrivals to the same point in the raid, or earlier if needed to depart in time. Platform wait time stays the same. At 1×, there is no change.",
         Group = "Raid length"
     )]
-    public bool ScaleTrainSchedule { get; set; } = true;
+    public bool ScaleTrainSchedule { get; set; }
 
     [Setting(
         "Solo co-op extracts",
@@ -931,7 +925,7 @@ public sealed class RaidOptions
         Note = "Fence reputation and Charisma can change the price. Very low Fence reputation can make payment impossible with a non-stackable item. You can set a different item or a cash price for each map.",
         Data = "raid"
     )]
-    public bool PaidCoopExtracts { get; set; } = true;
+    public bool PaidCoopExtracts { get; set; }
 
     [Setting(
         "Car extract countdown",
@@ -941,7 +935,7 @@ public sealed class RaidOptions
         Unit = "s",
         Min = 1
     )]
-    public double? CarExtractTime { get; set; } = 10;
+    public double? CarExtractTime { get; set; }
 
     [Setting(
         "Co-op extract countdown",

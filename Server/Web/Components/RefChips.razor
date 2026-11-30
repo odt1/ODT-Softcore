@@ -6,7 +6,7 @@
         @foreach (var reference in Items.ToList())
         {
             var option = Web.Find(Kind, reference);
-            <MudTooltip Text="@(option is null ? $"Unknown {Kind.ToString().ToLowerInvariant()}, skipped at startup" : reference)">
+            <MudTooltip Text="@(option is null ? $"Not a known {Kind.ToString().ToLowerInvariant()} on this server; this entry has no effect" : reference)">
                 <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" Color="@(option is null ? Color.Error : Color.Default)"
                          OnClose="@(_ => Remove(reference))">@(option?.Name ?? reference)</MudChip>
             </MudTooltip>

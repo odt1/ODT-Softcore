@@ -28,7 +28,7 @@ While it's *very* opinionated out of the box (yet balanced with default settings
 - **Rebalanced & New Crafts**: Dozens of recipes tweaked for logic and fun, Cultist Circle fixed-rewards repeatable.
 - **Scav Case Rework**: Cash runs swapped for lore-friendly booze (*Pevko → Vodka → Whiskey → Moonshine → Intel*), reward pools completely rescaled, 10× faster, junk filtered out, and every tier worth running.
 - **Reworked Insurance**: Instant returns (10s check) and a 30-day claim window. **Therapist** is dirt cheap (5% cost, 60% return); **Prapor** is pricey but reliable (25% cost, 80% return).
-- **Longer raids & solo co-op extracts**: 2× raid timers, 10-second car extracts, and solo co-op extracts for 1000 dollars.
+- **Longer raids & solo co-op extracts** *(optional, off by default)*: Turn on 2× raid timers, 10-second car extracts, or solo co-op extracts for 1000 dollars.
 - **Singleplayer QoL**: Bigger cases and secure containers, 10× ammo stacks, small cases in special slots, no anti-RMT drop/bring-in limits, and 0.2s examines.
 - **[Built-in Browser Configurator](https://127.0.0.1:6969/softcore)**: Toggle, tweak, or completely disable **EVERYTHING** with a clean UI — no JSON hunting required.
 
@@ -92,7 +92,9 @@ Waiting 14 real-life hours for a virtual workbench in a singleplayer game is a c
 | **Therapist** | 5% | 60% | Dirt-cheap throwaway & quest kits |
 | **Prapor** | 25% | 80% | Expensive loadouts you actually want back |
 
-### Raids
+### Raids *(optional, off by default)*
+Every raid setting ships **off**. Switch on the Raids section in the configurator and pick what you want; these are the recommended values.
+
 - **2× Raid Length**: Take your time. Factory is 40 minutes, Customs 80, Streets 100 (applies to Scav raids and map mods too). Reserve and Lighthouse trains scale to match.
 - **Solo Co-op Extracts**: No friendly Scav required — hand over **1000 dollars** and extract solo while still earning Fence rep and his gift. *(Watch your Fence karma: bad rep drives the price up! Customizable per map.)*
 - **10-Second Car Extracts**: No more sweating behind a bumper for a full minute. Co-op and other extract timers are also configurable.
@@ -111,7 +113,6 @@ Softcore doesn't reschedule stock bot waves, bosses, or airdrops, though spawn m
 - **10× ammo stacks** (with a bot ammo fix so AI aren't crushed by massive spare stacks) and **100,000** USD/EUR stacks (roubles stay 1M, GP coins 100).
 - **No anti-RMT nonsense**: Raid drop limits and bring-in quantity caps are both removed by default (separate toggles, covers modded items too).
 - **0.2s Examines**: Brings back examining unknown gear at a snappy 0.2 seconds (already examined items stay known).
-- **Optional Skill XP Boosts** *(off by default)*: 10× XP for Vitality, Sniper Rifles, Surgery, and Magazine Drills; 100× for Weapon Maintenance.
 
 ---
 

@@ -7,8 +7,8 @@ using SPTarkov.Server.Core.Models.Spt.Tables;
 namespace Softcore.Modules;
 
 /// <summary>
-/// Item quality-of-life (container sizes, special slots, examining, stacks, restrictions), skill leveling and the
-/// bot side of bigger ammo stacks. Multipliers run early once; absolute item edits run later through ApplyLate.
+/// Item quality-of-life (container sizes, special slots, examining, stacks, restrictions) and the bot
+/// side of bigger ammo stacks. Multipliers run early once; absolute item edits run later through ApplyLate.
 /// </summary>
 [Injectable]
 public sealed class MiscellaneousModule(
@@ -46,23 +46,6 @@ public sealed class MiscellaneousModule(
                 }
             }
         );
-        run.Feature(
-            "Skill exp buffs",
-            options.SkillExpBuffs,
-            () =>
-            {
-                var skills = globals.Configuration.SkillsSettings;
-                skills.Vitality.DamageTakenAction *= 10;
-                skills.Sniper.WeaponShotAction *= 10;
-                skills.Surgery.SurgeryAction *= 10;
-                skills.WeaponTreatment.SkillPointsPerRepair *= 100;
-
-                // 3.11 meant to multiply these by 10 too, but its code never changed them (see PORTING.md).
-                skills.MagDrills.RaidLoadedAmmoAction *= 10;
-                skills.MagDrills.RaidUnloadedAmmoAction *= 10;
-                skills.MagDrills.MagazineCheckAction *= 10;
-            }
-        );
         // 3.11 divided once per ammo item, which drove the value to 0; this divides once (see PORTING.md).
         run.Feature(
             "Bot ammo stack fix",
@@ -80,7 +63,7 @@ public sealed class MiscellaneousModule(
 
     /// <summary>
     /// Idempotent item/global edits, applied after ordinary PostLoad mods have added their content. Never calls Apply:
-    /// multiplying ammo stacks, skills or the bot spare-ammo count twice would compound their changes.
+    /// multiplying ammo stacks or the bot spare-ammo count twice would compound their changes.
     /// </summary>
     public void ApplyLate(FeatureRunner run)
     {

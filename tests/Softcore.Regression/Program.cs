@@ -197,10 +197,6 @@ Check(
     File.Exists(configPath) && startupState.Config.General.Enabled,
     "Only a missing first-run config is initialized with enabled defaults"
 );
-Check(
-    files.Load<SoftcoreConfig>(SoftcoreFiles.ConfigFile, []).Miscellaneous.SkillExpBuffs == false,
-    "Skill buffs remain opt-in"
-);
 
 // 3/6: reject missing templates and invalid required entries, never publish incomplete costs or gates.
 var absent = "ffffffffffffffffffffffff";
@@ -1729,20 +1725,46 @@ Check(
     shippedRaid.CoopPayments is [{ Map: "default", Item: "MONEY_DOLLARS", Count: 1000 }],
     "raid.jsonc ships one default co-op payment of 1,000 dollars"
 );
-var raidDefaults = new RaidOptions();
-Check(
-    raidDefaults is
+bool RaidOff(RaidOptions raid) =>
+    raid is
     {
-        Enabled: true,
-        RaidTimeMultiplier: 2,
-        ScaleTrainSchedule: true,
-        PaidCoopExtracts: true,
-        CarExtractTime: 10,
+        Enabled: false,
+        RaidTimeMultiplier: 1,
+        ScaleTrainSchedule: false,
+        PaidCoopExtracts: false,
+        CarExtractTime: null,
         CoopExtractTime: null,
         ExtractTime: null,
-    },
-    "Raid defaults: x2 raids, trains follow, paid co-op extracts, 10 s cars, other timers vanilla"
+    };
+Check(
+    RaidOff(new RaidOptions()) && RaidOff(shippedSettings.Raid),
+    "Raid ships off: section switch, raid length, trains, paid co-op extracts and every timer"
 );
+// The tests below start from the values Raid shipped with until 2026-11-30: x2 raids, trains follow, paid co-op
+// extracts and 10-second car extracts.
+SoftcoreState RaidState(List<ExtractPayment>? payments = null)
+{
+    var local = new SoftcoreState { Raid = new RaidData { CoopPayments = payments ?? Clone(shippedRaid.CoopPayments) } };
+    local.Config.Raid.Enabled = true;
+    local.Config.Raid.RaidTimeMultiplier = 2;
+    local.Config.Raid.ScaleTrainSchedule = true;
+    local.Config.Raid.PaidCoopExtracts = true;
+    local.Config.Raid.CarExtractTime = 10;
+    return local;
+}
+{
+    var local = new SoftcoreState { Raid = Clone(shippedRaid) };
+    var table = Locations();
+    var run = Runner();
+    new RaidModule(local, table, locationConfig, templates).ApplyRaidTime(run);
+    new RaidModule(local, table, locationConfig, templates).Apply(run);
+    Check(
+        run.Results.Count == 6
+            && run.Results.All(result => result.Status == FeatureStatus.Disabled)
+            && Snapshot(table) == Snapshot(Locations()),
+        "With the shipped Raid values every raid feature is off and the maps stay vanilla"
+    );
+}
 var vanillaMaps = Locations();
 var vanillaCoops = vanillaMaps
     .GetDictionary()
@@ -1769,7 +1791,7 @@ Check(
     List<ExtractPayment>? payments = null
 )
 {
-    var local = new SoftcoreState { Raid = new RaidData { CoopPayments = payments ?? Clone(shippedRaid.CoopPayments) } };
+    var local = RaidState(payments);
     configure(local.Config.Raid);
     var table = Locations();
     var run = Runner();
@@ -1957,7 +1979,7 @@ Check(
 );
 foreach (var (softcoreOn, raidOn) in new[] { (true, true), (true, false), (false, true) })
 {
-    var local = new SoftcoreState { Raid = Clone(shippedRaid) };
+    var local = RaidState();
     local.Config.General.Enabled = softcoreOn;
     local.Config.Raid.Enabled = raidOn;
     var earlier = new FeatureResult("Hideout", "Earlier", FeatureStatus.Applied, null, []);
@@ -2002,7 +2024,7 @@ foreach (var (softcoreOn, raidOn) in new[] { (true, true), (true, false), (false
 
 // Late map edits: use the current train window and the actual rounded ratio; leave a changed raid length alone.
 {
-    var local = new SoftcoreState { Raid = Clone(shippedRaid) };
+    var local = RaidState();
     local.Config.Raid.RaidTimeMultiplier = 1.5;
     var table = Locations();
     MapOf(table, "rezervbase").EscapeTimeLimit = 41;
@@ -2060,7 +2082,7 @@ foreach (var (softcoreOn, raidOn) in new[] { (true, true), (true, false), (false
     );
 }
 
-// "Vanilla" (null) on a setting whose default isn't null (Raid.CarExtractTime 10, Miscellaneous.ExamineTime 0.2)
+// "Vanilla" (null) on a setting whose default isn't null (Hideout.MusclePainGymEffectivity 0.75, Miscellaneous.ExamineTime 0.2)
 // survives the draft copy and the save: SPT's JSON options leave nulls out when writing.
 {
     var nullState = new SoftcoreState();
@@ -2069,10 +2091,10 @@ foreach (var (softcoreOn, raidOn) in new[] { (true, true), (true, false), (false
         files,
         new SoftcoreWeb(nullState, files, templates, originalHideout, null!, cloner, null!)
     );
-    nullSession.Config.Value.Raid.CarExtractTime = null;
+    nullSession.Config.Value.Hideout.MusclePainGymEffectivity = null;
     nullSession.Config.Value.Miscellaneous.ExamineTime = null;
     Check(
-        files.Clone(nullSession.Config.Value) is { Raid.CarExtractTime: null, Miscellaneous.ExamineTime: null },
+        files.Clone(nullSession.Config.Value) is { Hideout.MusclePainGymEffectivity: null, Miscellaneous.ExamineTime: null },
         "A draft copy keeps explicit nulls"
     );
     Check(
@@ -2083,8 +2105,84 @@ foreach (var (softcoreOn, raidOn) in new[] { (true, true), (true, false), (false
     );
     Check(
         files.Load<SoftcoreConfig>(SoftcoreFiles.ConfigFile, [])
-            is { Raid.CarExtractTime: null, Miscellaneous.ExamineTime: null },
+            is { Hideout.MusclePainGymEffectivity: null, Miscellaneous.ExamineTime: null },
         "The saved file keeps null, not the default"
+    );
+}
+
+// Class lists ([Ref(RefKind.Class)]) match an item by its parent classes only; SPT's ItemBaseClassService never lists
+// an item as its own class, so an item id in one matches nothing (the AGS-30 in the scav case list until 2026-11-30).
+// Every shipped entry must be a class node of vanilla 4.1.6.
+{
+    var notClasses = new List<string>();
+    void WalkClassRefs(object? node, string path)
+    {
+        switch (node)
+        {
+            case null or string:
+                return;
+            case System.Collections.IDictionary dictionary:
+                foreach (System.Collections.DictionaryEntry entry in dictionary)
+                {
+                    WalkClassRefs(entry.Value, $"{path}.{entry.Key}");
+                }
+                return;
+            case System.Collections.IEnumerable list:
+                var index = 0;
+                foreach (var element in list)
+                {
+                    WalkClassRefs(element, $"{path}[{index++}]");
+                }
+                return;
+        }
+        if (node.GetType().Namespace?.StartsWith("Softcore") != true)
+        {
+            return;
+        }
+        foreach (var property in node.GetType().GetProperties(BindingFlags.Public | BindingFlags.Instance))
+        {
+            var value = property.GetValue(node);
+            if (property.GetCustomAttribute<RefAttribute>()?.Kind != RefKind.Class)
+            {
+                WalkClassRefs(value, $"{path}.{property.Name}");
+                continue;
+            }
+            List<string> texts = value switch
+            {
+                string text => [text],
+                IEnumerable<string> many => [.. many],
+                _ => [],
+            };
+            notClasses.AddRange(
+                texts
+                    .Where(text => !Refs.TryClass(text, out var id) || templates.Items.GetValueOrDefault(id)?.Type != "Node")
+                    .Select(text => $"{path}.{property.Name}: {text}")
+            );
+        }
+    }
+    var dataFiles = new (string File, Type Type)[]
+    {
+        (SoftcoreFiles.PricesFile, typeof(PriceData)),
+        (SoftcoreFiles.FleaFile, typeof(FleaData)),
+        (SoftcoreFiles.TradersFile, typeof(TraderData)),
+        (SoftcoreFiles.CraftsFile, typeof(CraftData)),
+        (SoftcoreFiles.RecipesFile, typeof(RecipeData)),
+        (SoftcoreFiles.CultistFile, typeof(CultistData)),
+        (SoftcoreFiles.ScavCaseFile, typeof(ScavCaseData)),
+        (SoftcoreFiles.ItemsFile, typeof(ItemData)),
+        (SoftcoreFiles.RaidFile, typeof(RaidData)),
+    };
+    foreach (var (file, type) in dataFiles)
+    {
+        WalkClassRefs(
+            JsonSerializer.Deserialize(File.ReadAllText(System.IO.Path.Combine(source, file)), type, options),
+            file
+        );
+    }
+    Check(
+        dataFiles.Length == Directory.GetFiles(System.IO.Path.Combine(source, "data"), "*.jsonc").Length
+            && notClasses.Count == 0,
+        $"Every class in the shipped data files is a class, not an item: {string.Join(", ", notClasses)}"
     );
 }
 

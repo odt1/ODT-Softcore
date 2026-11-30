@@ -15,11 +15,11 @@
     "Enabled": true,
     // Stock SPT uses handbook values to set flea prices. This keeps that method but stops it from adding old market prices on top.
     "FleaPricesFromHandbook": true,
-    // Sets the starting flea price as a multiple of handbook value. SPT uses 1.5× for most items; special rates for items and categories still apply.
+    // Sets the starting flea price as a multiple of handbook value. SPT uses 1.5× for most items; special rates for items and categories still apply. To match Softcore 3.x, set 1 and Craft ingredient markup 0. Below 1 has no effect while the trader payout floor is on.
     "FleaBaseMultiplier": null,
-    // Adds to the price multiplier for hideout ingredients. SPT adds 0.8; use 0 to remove the markup.
+    // Adds to the price multiplier for hideout ingredients. SPT adds 0.8; use 0 to remove the markup. To match Softcore 3.x, set 0 and Flea base price multiplier 1.
     "CraftIngredientMarkup": null,
-    // Raise the flea base price if a trader would pay more for the item. Stock SPT: on.
+    // Raise the flea base price if a trader would pay more for the item. Stock SPT: on. In SPT 4.1.6 this floor is the full handbook price, because Lightkeeper and Storyteller count as paying 100% for every item. SPT applies the same floor to generated offers even when this is off.
     "NeverBelowTraderPrice": true,
     // Replace reference values for selected items. These values can affect trader payouts, flea prices and Scav Case tiers.
     "HandbookPriceFixes": true,
@@ -209,9 +209,9 @@
     "QuestTweaks": true
   },
 
-  // Inventory & skills: Singleplayer quality of life: bigger cases, bigger ammo stacks, no anti-RMT limits and quick examines.
+  // Inventory: Singleplayer quality of life: bigger cases, bigger ammo stacks, no anti-RMT limits and quick examines.
   "Miscellaneous": {
-    // Off leaves inventory rules, examination and skill XP to SPT and other mods.
+    // Off leaves inventory rules, cases, stacks and examination to SPT and other mods.
     "Enabled": true,
     // Increase space in selected stash cases and the key tool.
     "BiggerHideoutContainers": true,
@@ -233,24 +233,22 @@
     "CurrencyStacks": true,
     // Turn off limits on how many of certain items, like cash, you can bring into a raid. Does not change what you can drop.
     "RemoveRaidItemLimits": true,
-    // Vitality, Sniper Rifles, Surgery and Magazine Drills earn 10× XP. Weapon Maintenance earns 100×.
-    "SkillExpBuffs": false,
     // Cuts bots’ hidden spare ammo stacks so larger stacks don’t weigh them down. Stock SPT can give them up to 20 stacks.
     "BotAmmoStackFix": true
   },
 
-  // Raids: Longer raids, faster car extracts and co-op extracts you can pay for solo. No friendly Scav required.
+  // Raids: Optional and off by default: longer raids, faster car extracts and co-op extracts you can pay for solo. No friendly Scav required.
   "Raid": {
-    // Off keeps Softcore from changing raid lengths, train arrivals or extracts.
-    "Enabled": true,
+    // Off keeps Softcore from changing raid lengths, train arrivals or extracts. Softcore ships with every raid change off.
+    "Enabled": false,
     // Use 1× to keep each map’s raid length. Stock Customs is 40 minutes for PMCs, or 80 at 2×. The multiplier also applies to Scav raids.
-    "RaidTimeMultiplier": 2,
+    "RaidTimeMultiplier": 1,
     // Move Reserve and Lighthouse train arrivals to the same point in the raid, or earlier if needed to depart in time. Platform wait time stays the same. At 1×, there is no change.
-    "ScaleTrainSchedule": true,
+    "ScaleTrainSchedule": false,
     // Stock SPT needs a PMC and a Scav together. With this on, you can pay to leave alone. Softcore ships with a fee of 1,000 dollars. PMCs still get Fence reputation and a gift.
-    "PaidCoopExtracts": true,
+    "PaidCoopExtracts": false,
     // How long the car waits after payment. Stock car extracts usually wait 60 seconds.
-    "CarExtractTime": 10,
+    "CarExtractTime": null,
     // Time until extraction after paying or meeting the normal co-op requirement. Stock co-op exits usually take 8 seconds; Factory Gate on Woods takes 20.
     "CoopExtractTime": null,
     // Time to stand in other PMC, Scav or secret extracts. Stock SPT varies by exit. Does not change trains.
